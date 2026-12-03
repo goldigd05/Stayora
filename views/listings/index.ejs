@@ -2,11 +2,16 @@
 
 
         <body>
-            <h1>All Listings</h1>
+            <h1><%= q ? `Search results for "${q}"` : "All Listings" %></h1>
             <!-- <form method="GET" action="/listings/new">
             <button>Create New Listing</button>
         </form>   humne acchr tag clickpr route call kr diya hai alg btn click ni krn ahai -->
             <div class="row row-cols-lg-3 row-cols-lg-2 row-cols-lg-1 row-cols-xs-1">
+                <% if (allListings.length === 0) { %>
+                    <p class="text-muted">
+                        <%= q ? "No listings matched your search. Try another title, location, or country." : "No listings yet." %>
+                    </p>
+                <% } %>
                 <% for(let listing of allListings){ %>
                     <a href="/listings/<%= listing._id %>" class="listing-links">
                         <div class=" card list-card ">

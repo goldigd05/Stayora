@@ -1,4 +1,4 @@
-<nav class="navbar navbar-expand-md  bg-body-light border-bottom sticky-top">
+<nav class="navbar navbar-expand-md bg-body-light border-bottom sticky-top">
     <div class="container-fluid">
         <a class="navbar-brand" href="/"><i class="fa-regular fa-compass"></i></a>
 
@@ -12,8 +12,17 @@
                 <a class="nav-link" href="/">Home</a>
                 <a class="nav-link" href="/listings">All Listings</a>
                 <a class="nav-link" href="/listings/new">Create New Listings</a>
-
             </div>
+            <form class="d-flex ms-md-auto navbar-search" role="search" action="/listings" method="GET">
+                <div class="input-group">
+                    <input class="form-control navbar-search-input" type="search" name="q"
+                        value="<%= typeof q !== 'undefined' ? q : '' %>" placeholder="Search destinations or stays"
+                        aria-label="Search listings">
+                    <button class="btn btn-danger navbar-search-button" type="submit" aria-label="Submit search">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 </nav>

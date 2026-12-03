@@ -21,10 +21,21 @@ const validateListing = (req, res, next) => {
     // }
 }
 // all product photos  page, all pages here 
-router.get("/", async (req, res) => {
-    const allListings = await Listing.find({});
-    res.render("./listings/index.ejs", { allListings });
-})
+router.get("/", wrapAsync(async (req, res) => {
+    const q = typeof req.query.q === "string" ? req.query.q.trim() : "";
+    const searchRegex = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+    const filter = q
+        ? {
+            $or: [
+                { title: searchRegex },
+                { location: searchRegex },
+                { country: searchRegex },
+            ],
+        }
+        : {};
+    const allListings = await Listing.find(filter);
+    res.render("./listings/index.ejs", { allListings, q });
+}))
 //just for undderstandigs
 // Listing.find({}).then((res) => {   
 //     //ye listing name ke collection me jo data ya model ya collection  hai use lekr frotnd ko rner kr rhi hai ye jsut data  import krke pass kr rh hai 

@@ -13,6 +13,26 @@ body {
     background-color: white;
 }
 
+.navbar-search {
+    width: min(100%, 28rem);
+}
+
+.navbar-search-input {
+    border-radius: 999px 0 0 999px !important;
+    padding-left: 1rem;
+}
+
+.navbar-search-button {
+    border-radius: 0 999px 999px 0 !important;
+    padding-inline: 1.1rem;
+}
+
+@media (max-width: 767.98px) {
+    .navbar-search {
+        margin: 0.75rem 0;
+    }
+}
+
 .fa-compass {
     color: #fe424d;
     font-size: 2rem;
