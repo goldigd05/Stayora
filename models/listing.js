@@ -12,10 +12,9 @@ const listingSchema = new Schema({
         type: String,
     },
     image: {
-        type: String,
-        default: "https://unsplash.com",
-        set: (v) => v === "" ? "https://unsplash.com" : v
-    },
+  url: String,
+  filename: String,
+},
     //set taki image user ne di pr kahli hai link uska bn hi nhi paya to ye use ,,default me jo agr koi image den ahi bhul jyae kkoi upload hi na ho to ye dikhana 
     price: Number,
     location: String,

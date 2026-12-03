@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
+
 const initData = require("./data.js");
-require("dotenv").config({ path: "../.env" });
+require("dotenv").config();
 //databse setup code 
 const Listing = require("../models/listing.js");
 const MONGO_URL = process.env.MONGO_URL;
