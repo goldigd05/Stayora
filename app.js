@@ -40,10 +40,6 @@ const sessionOptions = {
         httpOnly: true,
     }
 }
-app.get("/", (req, res) => {
-    res.send("Hii its root url");  //frontend ko response 
-})
-
 app.use(session(sessionOptions))
 app.use(flash());
 
@@ -53,6 +49,9 @@ app.use((req, res, next) => {
     next();
 });
 //root url fisrt interface to user -home page
+app.get("/", (req, res) => {
+    res.render("home.ejs");
+});
 
 
 app.use("/listings", listings);

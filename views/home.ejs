@@ -1,0 +1,81 @@
+<% layout("./layouts/boilerplate") %>
+
+<main class="home-page py-4 py-lg-5">
+    <section class="home-hero">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-5 home-hero-copy">
+                <span class="home-eyebrow"><i class="fa-solid fa-sparkles"></i> YOUR NEXT GETAWAY STARTS HERE</span>
+                <h1>Find a place<br>that feels like <em>you.</em></h1>
+                <p class="home-hero-description">
+                    From slow mornings by the sea to bright city weekends, discover a stay worth looking forward to.
+                </p>
+                <form class="home-search" action="/listings" method="GET" role="search">
+                    <label class="visually-hidden" for="home-search-input">Search stays by title or destination</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fa-solid fa-location-dot"></i></span>
+                        <input class="form-control" id="home-search-input" type="search" name="q"
+                            placeholder="Where would you like to go?">
+                        <button class="btn btn-danger" type="submit">Explore <i
+                                class="fa-solid fa-arrow-right ms-1"></i></button>
+                    </div>
+                </form>
+                <div class="home-quick-links">
+                    <span>Start with</span>
+                    <a href="/listings?q=beach">Beach stays</a>
+                    <a href="/listings?q=mountain">Mountain escapes</a>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="home-hero-image-wrap">
+                    <img class="home-hero-image"
+                        src="https://images.unsplash.com/photo-1552733407-5d5c46c3bb3b?auto=format&fit=crop&w=1400&q=85"
+                        alt="A peaceful tropical beach and island getaway">
+                    <div class="home-image-note">
+                        <span class="home-image-note-icon"><i class="fa-solid fa-heart"></i></span>
+                        <span><strong>Make room for wonder</strong><small>There’s a stay for every kind of trip.</small></span>
+                    </div>
+                    <span class="home-image-tag"><i class="fa-solid fa-sun"></i> Your kind of escape</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="home-discover" aria-labelledby="home-discover-title">
+        <div class="home-section-heading">
+            <div>
+                <span class="home-eyebrow">A LITTLE INSPIRATION</span>
+                <h2 id="home-discover-title">What are you in the mood for?</h2>
+            </div>
+            <a class="home-view-all" href="/listings">See all stays <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+        <div class="row g-3 g-md-4">
+            <div class="col-md-4">
+                <a class="home-category-card" href="/listings?q=beach">
+                    <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80"
+                        alt="Sunny coastline and clear blue water" loading="lazy">
+                    <span class="home-category-overlay"></span>
+                    <span class="home-category-label"><small>UNWIND BY THE WATER</small><strong>Beach days</strong></span>
+                    <span class="home-category-arrow"><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a class="home-category-card" href="/listings?q=mountain">
+                    <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80"
+                        alt="Mountain peaks beneath a clear sky" loading="lazy">
+                    <span class="home-category-overlay"></span>
+                    <span class="home-category-label"><small>FIND YOUR QUIET</small><strong>Mountain air</strong></span>
+                    <span class="home-category-arrow"><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a class="home-category-card" href="/listings?q=city">
+                    <img src="https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=900&q=80"
+                        alt="A lively city skyline at dusk" loading="lazy">
+                    <span class="home-category-overlay"></span>
+                    <span class="home-category-label"><small>TAKE THE SCENIC ROUTE</small><strong>City breaks</strong></span>
+                    <span class="home-category-arrow"><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+                </a>
+            </div>
+        </div>
+    </section>
+</main>
