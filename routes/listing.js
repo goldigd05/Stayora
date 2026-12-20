@@ -5,6 +5,7 @@ const ExpressError = require("../utils/ExpressError.js");
 const ejs = require("ejs");
 const Listing = require("../models/listing.js");
 const router = express.Router();
+const { isLoggedIn } = require("../middleware.js");
 const validateListing = (req, res, next) => {
     let { error } = listingSchema.validate(req.body);
     // body ki chije aur  scheme me jo chije constrian set hai validate kro ki sahi hai ya glt amtch hai ya eror 
@@ -41,10 +42,11 @@ router.get("/", wrapAsync(async (req, res) => {
 //     //ye listing name ke collection me jo data ya model ya collection  hai use lekr frotnd ko rner kr rhi hai ye jsut data  import krke pass kr rh hai 
 //     console.log(res); 
 // });
-router.get("/new", async (req, res) => {
+router.get("/new",isLoggedIn,  async (req, res) => {
+    
     res.render("./listings/new.ejs");
 });
-router.post("/", validateListing,
+router.post("/", validateListing,isLoggedIn, 
     wrapAsync(async (req, res, next) => {
 
 
@@ -53,14 +55,14 @@ router.post("/", validateListing,
         // if (!newListing.title) {
         //     throw new ExpressError(400, "Send valid title for listing");
         // }
-
+      newListing.owner = req.user._id; // Set the owner of the listing to the currently logged-in user
         await newListing.save();
         req.flash("success", "New Listing Created");
         res.redirect("/listings");
 
     })
 );
-router.get("/:id/edit", wrapAsync(async (req, res) => {
+router.get("/:id/edit", isLoggedIn, wrapAsync(async (req, res) => {
     let { id } = req.params;
     const listing = await Listing.findById(id);
     if (!listing) {
@@ -72,7 +74,7 @@ router.get("/:id/edit", wrapAsync(async (req, res) => {
 })
 );
 router.put("/:id",
-    validateListing,
+    validateListing,isLoggedIn, 
     wrapAsync(async (req, res) => {
 
         let { id } = req.params;
@@ -85,7 +87,7 @@ router.put("/:id",
 
 router.get("/:id", async (req, res) => {
     let { id } = req.params;
-    const listing = await Listing.findById(id).populate("reviews");
+    const listing = await Listing.findById(id).populate("reviews").populate("owner");//yaha populate krke reviews aur owner ka data bhi lekr aaya hai jo ki refrence me hai id ke form me to uska data bhi lekr aaya hai
     if (!listing) {
         req.flash("error", "This listing does not exist");
         return res.redirect("/listings");
@@ -93,7 +95,7 @@ router.get("/:id", async (req, res) => {
     //databse se nikal air sb ek varibale me krke aage bhej diya aur vo rende rho bhi gya so cute
     res.render("./listings/show.ejs", { listing });
 });
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", isLoggedIn, async (req, res) => {
     let { id } = req.params;
     let deletedListing = await Listing.findByIdAndDelete(id);
     console.log(deletedListing);

@@ -7,13 +7,20 @@ const methodOverride = require("method-override");
 const ejsMate = require('ejs-mate');
 const ExpressError = require("./utils/ExpressError.js");
 const ejs = require("ejs");
-const listings = require("./routes/listing.js");
-const reviews = require("./routes/review.js");
+const listingsRouter = require("./routes/listing.js");
+
+const reviewsRouter = require("./routes/review.js");
 const session = require("express-session");
 const flash = require("connect-flash")
+const passport = require("passport");
+const LocalStrategy = require("passport-local");
+const userRouter=require("./routes/user.js");
+const User = require("./models/user.js");
 const { truncate } = require("fs");
 //database set up code
 const MONGO_URL = process.env.MONGO_URL;
+
+
 main().then(() => {
     console.log("Connected to db");
 })
@@ -42,20 +49,27 @@ const sessionOptions = {
 }
 app.use(session(sessionOptions))
 app.use(flash());
+app.use(passport.initialize());
+app.use(passport.session());
+passport.use(new LocalStrategy(User.authenticate()));
+passport.serializeUser(User.serializeUser());
+passport.deserializeUser(User.deserializeUser());
 
 app.use((req, res, next) => {
     res.locals.success = req.flash("success");
     res.locals.error = req.flash("error");
+    res.locals.currentUser = req.user;
     next();
+    // yaha sari local chijehai jo aag e use krna hai 
 });
-//root url fisrt interface to user -home page
 app.get("/", (req, res) => {
     res.render("home.ejs");
 });
 
 
-app.use("/listings", listings);
-app.use("/listings/:id/reviews", reviews);
+app.use("/listings", listingsRouter);
+app.use("/listings/:id/reviews", reviewsRouter);
+app.use("/", userRouter);
 //ab agar uper kisi bhi api se kaam nhi hua to ye chlega agr koi bhi reqest wali url nhi mili random url mili toye chlega 
 //api for all type url request 
 
@@ -70,8 +84,8 @@ app.use((err, req, res, next) => {
     // res.status(statusCode).send(message);
 });
 
-app.listen(8080, () => {
-    console.log("Server listening at port  8080");
+app.listen(3000, () => {
+    console.log("Server listening at port  3000");
 });
 
 // app.get("/testListing", async (req, res) => {
