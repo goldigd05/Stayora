@@ -7,9 +7,7 @@ const express = require("express");
 // Async route errors ko Express error middleware tak forward karta hai; utils/wrapAsync.js me define hai.
 const wrapAsync = require("../utils/wrapAsync.js");
 // Listing form body ke rules; schema.js me define hai.
-const { listingSchema } = require("../schema.js");
 // Validation errors ko status code ke saath represent karta hai; utils/ExpressError.js me define hai.
-const ExpressError = require("../utils/ExpressError.js");
 // NOTE: ejs import yahan directly use nahi hota; Express render() templates render karta hai.
 const ejs = require("ejs");
 // Listing MongoDB model; models/listing.js me define hai.
@@ -18,28 +16,13 @@ const Listing = require("../models/listing.js");
 const router = express.Router();
 // Authentication guard; middleware.js me define hai aur protected listing endpoints me use hota hai.
 const { isLoggedIn } = require("../middleware.js");
-
+const { isOwner } = require("../middleware.js");
+const { validateListing } = require("../middleware.js");
 // Request body me listing data ko schema.js ke listingSchema se check karta hai.
 // Kab chalta hai: POST /listings aur PUT /listings/:id par route handler se pehle.
 // Input req.body; valid ho to next(), invalid ho to ExpressError throw karke error page flow me bhejta hai.
 // routes/listing.js ke create/update route isi file ke middleware ko use karte hain.
-const validateListing = (req, res, next) => {
-    let { error } = listingSchema.validate(req.body);
-    // body ki chije aur  scheme me jo chije constrian set hai validate kro ki sahi hai ya glt amtch hai ya eror 
 
-    if (error) {
-        let errMsg = error.details.map((el) => el.message).join(",")
-        // NOTE: errMsg banaya gaya hai par response me use nahi hota; error object hi ExpressError ko diya ja raha hai.
-        // NOTE: Joi error object ko message banana simple readable validation text render na kare.
-        throw new ExpressError(400, error);
-    }
-    else {
-        next();
-    }
-    // if (!req.body.Lisiting) {
-    //     throw new ExpressError(400, "Send valid data  for listing");
-    // }
-}
 // all product photos  page, all pages here 
 // GET /listings: optional q search term se title/location/country match karke listing index render karta hai.
 // Input req.query.q; output listings/index.ejs ko allListings aur q locals ke saath render karta hai.
@@ -95,7 +78,7 @@ router.post("/", validateListing,isLoggedIn,
 // GET /listings/:id/edit: ID se listing load karke edit form render karta hai.
 // Input req.params.id; output listings/edit.ejs + listing, ya missing listing par flash message ke saath /listings redirect.
 // NOTE: Database lookup error ko wrapAsync me wrap nahi kiya gaya hai, isliye async error forwarding ka standard helper yahan nahi hai.
-router.get("/:id/edit", isLoggedIn, wrapAsync(async (req, res) => {
+router.get("/:id/edit", isLoggedIn,isOwner, wrapAsync(async (req, res) => {
     let { id } = req.params;
     const listing = await Listing.findById(id);
     if (!listing) {
@@ -109,13 +92,16 @@ router.get("/:id/edit", isLoggedIn, wrapAsync(async (req, res) => {
 // PUT /listings/:id: valid submitted listing fields se record update karta hai.
 // Input req.params.id aur req.body.listing; success flash ke baad /listings/:id par redirect karta hai.
 router.put("/:id",
-    validateListing,isLoggedIn, 
+    isLoggedIn,
+    isOwner,
+    validateListing, 
     wrapAsync(async (req, res) => {
 
-        let { id } = req.params;
+       
         // NOTE: Update se pehle record ke existence/ownership ka check nahi hai; yeh comment observation hai, behavior change nahi.
+        
+   let { id } = req.params;
         await Listing.findByIdAndUpdate(id, { ...req.body.listing });
-
         req.flash("success", "listing updated");
         res.redirect(`/listings/${id}`);
     })
@@ -128,7 +114,13 @@ router.put("/:id",
 router.get("/:id", async (req, res) => {
     let { id } = req.params;
     // Reviews aur owner ke reference IDs ke bajaye related documents bhi query me fetch karta hai.
-    const listing = await Listing.findById(id).populate("reviews").populate("owner");//yaha populate krke reviews aur owner ka data bhi lekr aaya hai jo ki refrence me hai id ke form me to uska data bhi lekr aaya hai
+    const listing = await Listing.findById(id)
+    .populate({ 
+        path: "reviews",
+        populate: { 
+            path: "author", },
+     }).populate("owner");
+    //yaha populate krke reviews aur owner ka data bhi lekr aaya hai jo ki refrence me hai id ke form me to uska data bhi lekr aaya hai
     if (!listing) {
         req.flash("error", "This listing does not exist");
         return res.redirect("/listings");
@@ -140,7 +132,7 @@ router.get("/:id", async (req, res) => {
 // Input req.params.id; model ka post-hook models/listing.js me associated reviews ko bhi delete karta hai.
 // Output success flash aur /listings redirect hai.
 // NOTE: Is route me isLoggedIn/owner authorization aur async wrapper nahi laga hai.
-router.delete("/:id", isLoggedIn, async (req, res) => {
+router.delete("/:id", isLoggedIn,isOwner, async (req, res) => {
     let { id } = req.params;
     let deletedListing = await Listing.findByIdAndDelete(id);
     console.log(deletedListing);

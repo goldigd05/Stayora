@@ -42,7 +42,7 @@ const listingSchema = new Schema({
   ],
   // Listing banane wale User document ka ObjectId reference.
   owner: {
-    type: Schema.Types.ObjectId,
+    type: Schema.Types.ObjectId,//ye user ka id save kr rha hai jo aaya  hai file me jb user signup krta hai to uska id save ho jata hai aur ye owner me save ho jata hai
     ref: "User",
   },
 });

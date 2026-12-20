@@ -40,8 +40,7 @@ Isme shared layout, listing values aur PUT override form hai; routes/listing.js 
                         <label for="image" class="form-label">Image URL</label>
                         <%# Current image URL ko edit karne ke liye value field me dikhata hai. %>
                         <!-- NOTE: Is form ka listing[image] field schema ke string rule se match ho sakta hai, par model image object me url rakhta hai. -->
-                        <input name="listing[image]" value="<%= listing.image.url %>" type="text" class="form-control"
-                            required>
+                       <input name="listing[image][url]" value="<%= listing.image.url %>" type="text" class="form-control" required>
                         <div class="valid-feedback">
                             Image URl added
                         </div>

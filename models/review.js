@@ -29,6 +29,11 @@ const reviewSchema = new Schema({
         // NOTE: Date.now() yahan schema banate waqt ek baar call hota hai; dynamic default ke liye function reference aam taur par use hota hai.
         default: Date.now()
     },
+    author: {
+        // Review banane wale User document ka ObjectId reference.
+        type: Schema.Types.ObjectId,
+        ref: "User",
+    },
 });
 // Schema se Review collection ka model banata hai; routes/review.js aur models/listing.js me import hota hai.
 const Review = mongoose.model("Review", reviewSchema);  //yaha se just table struction pass kiye hai bnayaa table and index.js me pass kiya aur uss table me data index.js ne hi  data.js se lekr insert kiya 
