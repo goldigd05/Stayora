@@ -1,6 +1,10 @@
+<%# File overview: Stayora homepage par hero search aur suggested travel categories dikhata hai.
+Isme shared layout, GET search form, Unsplash images aur /listings?q=... links hain; app.js ka GET / route ise render karta hai. %>
 <% layout("./layouts/boilerplate") %>
 
+<%# Homepage ka semantic main content; home-page classes public/css/style.css me style hoti hain. %>
 <main class="home-page py-4 py-lg-5">
+    <%# Hero section me intro copy, search field aur destination image rakhe hain. %>
     <section class="home-hero">
         <div class="row align-items-center g-4">
             <div class="col-lg-5 home-hero-copy">
@@ -9,6 +13,7 @@
                 <p class="home-hero-description">
                     From slow mornings by the sea to bright city weekends, discover a stay worth looking forward to.
                 </p>
+                <%# GET form q query parameter ko /listings route tak bhejta hai, jahan routes/listing.js search karta hai. %>
                 <form class="home-search" action="/listings" method="GET" role="search">
                     <label class="visually-hidden" for="home-search-input">Search stays by title or destination</label>
                     <div class="input-group">
@@ -25,6 +30,7 @@
                     <a href="/listings?q=mountain">Mountain escapes</a>
                 </div>
             </div>
+            <%# Decorative hero photo aur text overlay homepage visual ko complete karte hain. %>
             <div class="col-lg-7">
                 <div class="home-hero-image-wrap">
                     <img class="home-hero-image"
@@ -40,6 +46,7 @@
         </div>
     </section>
 
+    <%# Category cards user ko common search terms ke saath listing results par le jaate hain. %>
     <section class="home-discover" aria-labelledby="home-discover-title">
         <div class="home-section-heading">
             <div>

@@ -1,3 +1,5 @@
+<%# File overview: Sabhi EJS pages ke liye shared HTML shell, metadata, CSS/JS assets aur reusable partials provide karta hai.
+Pages layout() ke zariye ise select karte hain; navbar, flash, body content aur footer ko ek common page me jodta hai. %>
 <!-- boiler plate is like tamplate page as html jo fix and imp rhta hai -->
 <!DOCTYPE html>
 <html lang="en">
@@ -6,6 +8,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Stayora</title>
+    <%# CSS aur Bootstrap styles page ke HTML content se pehle load hote hain. %>
     <link rel="stylesheet" href="/css/style.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
@@ -17,13 +20,17 @@
 </head>
 
 <body>
+    <%# Unescaped include compiled navbar partial ko HTML ke roop me page me insert karta hai. %>
     <%- include("../includes/navbar.ejs") %> <!-- ye hr webstie pr same rhega-->
         <div class="container">
             <!-- ye hr webstite pr cintnt ke acording change h jaha jo contentdalna hai lga do  -->
+            <%# Flash partial messages dikhata hai; body layout engine se current page ka HTML leta hai. %>
             <%- include("../includes/flash.ejs") %>
                 <%- body %>
         </div>
+        <%# Shared footer ko page body ke baad include karta hai. %>
         <%- include("../includes/footer.ejs") %>
+            <%# Bootstrap bundle interactive components ke liye aur local script form validation ke liye load hoti hai. %>
             <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
                 integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
                 crossorigin="anonymous"></script>

@@ -1,3 +1,6 @@
+<%# File overview: Shared navigation, authentication links aur listing search bar render karta hai.
+layouts/boilerplate.ejs is partial ko har page par include karta hai; currentUser/q locals app.js aur listing route se aate hain. %>
+<%# Navbar ke brand, mobile toggle aur page navigation links yahan defined hain. %>
 <nav class="navbar navbar-expand-md bg-body-light border-bottom sticky-top">
     <div class="container-fluid">
         <a class="navbar-brand" href="/"><i class="fa-regular fa-compass"></i></a>
@@ -14,6 +17,7 @@
                 <a class="nav-link" href="/listings/new">Create New Listings</a>
             </div>
             <div class="navbar-nav ms-md-auto">
+                <%# currentUser nahi ho to guest ko login/signup; warna logged-in user ko logout link dikhata hai. %>
                 <% if(!currentUser) { %>  
                   <!-- mean agr user loin nhi hai if me false aaya to loin sign dikhao -->
                 <a class="nav-link" href="/login">Login</a>
@@ -22,10 +26,12 @@
                 <a class="nav-link" href="/logout">Logout</a>
             </div>
             <% } %>
+            <%# GET search form q query ko /listings par bhejta hai; q na ho to input blank render hota hai. %>
             <form class="d-flex ms-md-auto navbar-search" role="search" action="/listings" method="GET">
                 <div class="input-group">
                     <input class="form-control navbar-search-input" type="search" name="q"
                         value="<%= typeof q !== 'undefined' ? q : '' %>" placeholder="Search destinations or stays"
+                        <%# Escaped EJS output deta hai; isliye query text HTML attribute me safe rahta hai. %>
                         aria-label="Search listings">
                     <button class="btn btn-danger navbar-search-button" type="submit" aria-label="Submit search">
                         <i class="fa-solid fa-magnifying-glass"></i>

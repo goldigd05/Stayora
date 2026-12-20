@@ -1,5 +1,8 @@
+<%# File overview: Nayi property listing banane ke liye input form render karta hai.
+Isme listing fields aur client-side validation classes hain; routes/listing.js ka GET /new ise render karta hai aur POST /listings data receive karta hai. %>
 <% layout("./layouts/boilerplate") %>
 
+    <%# Form POST /listings par bhejta hai; input names listing[field] Express body me nested listing object banate hain. %>
     <body>
 
         <div class="row">
@@ -9,7 +12,8 @@
                 <h1>Welcome, Create New Listings</h1>
                 <br>
                 <form method="POST" action="/listings" novalidate class="needs-validation">
-                    <!-- non validate jo hai vo defualt setting ko  validon ki browser wali hta rha hai  -->
+                    <!-- novalidate browser validation UI ko rokta hai; needs-validation + script.js Bootstrap feedback dikhate hain. -->
+                    <%# Listing title required hai; feedback elements client-side validation state ke hisaab se dikhte hain. %>
                     <div class="mb-3">
                         <label for="title" class="form-label">Title</label>
                         <input name="listing[title]" type="text" class="form-control " required>
@@ -21,6 +25,7 @@
                         </div>
 
                     </div>
+                    <%# Description ko listing[description] naam se server par bhejta hai. %>
                     <div class="mb-3"><label for="description" class="form-label">Description</label>
                         <textarea name="listing[description]" type="text" class="form-control " required></textarea>
                         <div class="valid-feedback">
@@ -31,8 +36,10 @@
                         </div>
 
                     </div>
+                    <%# Image URL ko nested listing.image.url field me bhejta hai. %>
                     <div class="mb-3">
                         <label for="image" class="form-label">Image URL</label>
+                        <!-- NOTE: Schema listing.image ko string validate karta hai, jabki model me image nested object hai. -->
                         <input name="listing[image.url]" type="text" class="form-control ">
                         <div class="valid-feedback">
                             Image URl added
@@ -43,6 +50,7 @@
 
                     </div>
 
+                    <%# Price aur country fields Bootstrap grid me side-by-side dikhte hain. %>
                     <div class="row">
                         <div class="mb-3 col-md-4">
                             <label for="price" class="form-label">Price</label>
@@ -65,6 +73,7 @@
                         </div>
                     </div>
 
+                    <%# Location field listing[location] ke roop me submit hota hai. %>
                     <div class="mb-3"><label for="location" class="form-label">Location</label>
                         <input name="listing[location]" type="text" class="form-control" required>
                         <div class="invalid-feedback">

@@ -1,4 +1,8 @@
 
+<!-- File overview: Stayora project ka overview, features, setup steps aur folder structure batata hai.
+Isme project documentation hai; app.js aur project ke package scripts/dependencies se iska sambandh hai,
+lekin ise runtime par koi file import nahi karti. -->
+
 # Stayora
 
 An Airbnb-style full stack web application where users can browse, create, edit and delete property listings and leave reviews on them.

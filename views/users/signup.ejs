@@ -1,7 +1,11 @@
+<%# File overview: Stayora ke liye username, email aur password signup form render karta hai.
+Isme POST /signup form aur Bootstrap validation feedback hai; routes/user.js ka GET /signup ise render karta hai aur POST /signup account create karta hai. %>
 <% layout("./layouts/boilerplate") %>
+<%# Signup form fields req.body.username/email/password ke roop me server ko submit hote hain. %>
 <div class="row mt-3">
   <div class="col-8 offset-2">
     <h1 class="mb-3">Sign Up on Stayora</h1>
+    <%# novalidate native browser popup rokta hai; needs-validation ko public/js/script.js validate karta hai. %>
     <form action="/signup" method="POST" class="needs-validation" novalidate>
         <div class="mb-3">
          <label for="username" class="form-label">Username</label>

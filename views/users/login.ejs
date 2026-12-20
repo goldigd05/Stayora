@@ -1,7 +1,11 @@
+<%# File overview: Username/password login form dikhata hai.
+Isme POST /login form aur Bootstrap validation feedback hai; routes/user.js ka GET /login ise render karta hai aur POST /login credentials verify karta hai. %>
 <% layout("./layouts/boilerplate") %>
+<%# Login page ka form username aur password ko named fields me server par bhejta hai. %>
 <div class="row mt-3">
   <div class="col-8 offset-2">
     <h1 class="mb-3">Login to Stayora</h1>
+    <%# novalidate native browser popup rokta hai; needs-validation ko public/js/script.js validate karta hai. %>
     <form action="/login" method="POST" class="needs-validation" novalidate>
         <div class="mb-3">
          <label for="username" class="form-label">Username</label>

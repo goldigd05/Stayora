@@ -1,10 +1,13 @@
+<%# File overview: Express error middleware se mila error message user ko error alert me dikhata hai.
+Is template me shared boilerplate layout aur err.message output hai; app.js ke error handler se render hota hai. %>
 <% layout("./layouts/boilerplate") %>
 
+    <%# Error response ka main body: Bootstrap row/alert status ki wajah se nahi, message ki wajah se render hota hai. %>
     <body>
         <div class="row mt-3">
             <div class="alert alert-danger col-6 offset-3" role="alert">
                 <p class="alert-heading">
-                    <%= err.message %>
+                    <%= err.message %><%# Escaped EJS output message ko HTML ke roop me interpret hone se bachata hai. %>
                 </p>
             </div>
         </div>

@@ -350,3 +350,4 @@ const sampleListings = [
 ];
 
 module.exports = { data: sampleListings };
+// Yeh file database seeding ke liye sample listing data export karti hai; init/index.js ise load karke MongoDB me insert karta hai.

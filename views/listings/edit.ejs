@@ -1,5 +1,8 @@
+<%# File overview: Existing listing fields ko edit karne ka form dikhata hai.
+Isme shared layout, listing values aur PUT override form hai; routes/listing.js ka GET /:id/edit ise listing local ke saath render karta hai. %>
 <% layout("/layouts/boilerplate") -%>
 
+    <%# Edit form listing ID ke saath POST bhejta hai; _method=PUT ko method-override middleware PUT request banata hai. %>
     <body>
         <div class="row mt-5">
             <div class="col-8 offset-2">
@@ -10,6 +13,7 @@
                     class="needs-validation">
                     <div class="mb-3">
                         <label for="title" class="form-label">Title</label>
+                        <%# listing.* values escaped output ke roop me form fields me pehle se bhare jaate hain. %>
                         <input name="listing[title]" value="<%= listing.title %>" type="text" class="form-control"
                             required>
                         <div class="valid-feedback">
@@ -21,6 +25,7 @@
 
                     </div>
                     <div class="mb-3"><label for="description" class="form-label">Description</label>
+                        <%# Textarea me current description set hota hai; submit hone par listing[description] req.body me aata hai. %>
                         <textarea name="listing[description]" type="text" class="form-control"
                             required><%= listing.description %></textarea>
                         <div class="valid-feedback">
@@ -33,6 +38,8 @@
                     </div>
                     <div class="mb-3">
                         <label for="image" class="form-label">Image URL</label>
+                        <%# Current image URL ko edit karne ke liye value field me dikhata hai. %>
+                        <!-- NOTE: Is form ka listing[image] field schema ke string rule se match ho sakta hai, par model image object me url rakhta hai. -->
                         <input name="listing[image]" value="<%= listing.image.url %>" type="text" class="form-control"
                             required>
                         <div class="valid-feedback">
@@ -44,6 +51,7 @@
 
                     </div>
 
+                    <%# Price aur country fields ek responsive Bootstrap row me aate hain. %>
                     <div class="row">
                         <div class="mb-3 col-md-4">
                             <label for="price" class="form-label">Price</label>
@@ -66,6 +74,7 @@
                         </div>
                     </div>
 
+                    <%# Listing destination/location ko editable text field ke roop me rakhta hai. %>
                     <div class="mb-3"><label for="location" class="form-label">Location</label>
                         <input name="listing[location]" value="<%= listing.location %>" type="text" class="form-control"
                             required>

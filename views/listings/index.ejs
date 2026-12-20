@@ -1,20 +1,26 @@
+<%# File overview: Listing search results ya sabhi listings ko card grid me dikhata hai.
+Isme q heading, empty state aur allListings loop hai; routes/listing.js ka GET / ise allListings/q locals ke saath render karta hai. %>
 <% layout("./layouts/boilerplate") %>
 
 
         <body>
+            <%# q maujood ho to search query ka heading, warna generic listing heading dikhata hai. %>
             <h1><%= q ? `Search results for "${q}"` : "All Listings" %></h1>
             <!-- <form method="GET" action="/listings/new">
             <button>Create New Listing</button>
         </form>   humne acchr tag clickpr route call kr diya hai alg btn click ni krn ahai -->
             <div class="row row-cols-lg-3 row-cols-lg-2 row-cols-lg-1 row-cols-xs-1">
+                <%# Search ya database se koi result na mile to relevant empty-state text render hota hai. %>
                 <% if (allListings.length === 0) { %>
                     <p class="text-muted">
                         <%= q ? "No listings matched your search. Try another title, location, or country." : "No listings yet." %>
                     </p>
                 <% } %>
+                <%# Har listing ke liye detail link aur card render karta hai; listing._id URL me jata hai. %>
                 <% for(let listing of allListings){ %>
                     <a href="/listings/<%= listing._id %>" class="listing-links">
                         <div class=" card list-card ">
+                            <%# Listing ki image URL aur fields escaped EJS output se card me dikhte hain. %>
                             <img src="<%= listing.image.url %>" class="card-img-top" alt="listing_image"
                                 style="height:20rem;">
                             <div class="card-img-overlay">

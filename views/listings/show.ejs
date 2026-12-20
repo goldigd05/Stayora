@@ -1,5 +1,9 @@
+<%# File overview: Ek listing ki detail, owner actions, review form aur existing reviews dikhata hai.
+Isme listing/review loops, owner-based edit/delete controls aur review POST/DELETE forms hain.
+routes/listing.js ka GET /:id listing local ke saath ise render karta hai; review requests routes/review.js ko jaati hain. %>
 <% layout("/layouts/boilerplate") -%>
 
+    <%# Detail page par listing title, image aur populated owner/listing fields render hote hain. %>
     <body>
         <div class="row">
             <div class="col-8 offset-3 mt-5">
@@ -9,10 +13,12 @@
                 </h3>
             </div>
             <div class="card col-6 offset-3 show-card list-card ">
+                <!-- NOTE: Existing image tag me `<<img` likha hai; markup concern hai, code ko user ke kehne par badla nahi gaya. -->
                 <<img src="<%= listing.image.url %>" class="card-img-top"  alt="listing_image">
                 <div class="card-body">
                     <p class="card-text">
                       
+                          <%# listing.owner populated document se username dikhata hai. %>
                           <p> <i> Owned by <%= listing.owner.username %></i></p>                        
                      
                        <p><%= listing.description %></p>
@@ -26,6 +32,7 @@
 
                 </div>
             </div>
+            <%# Edit/Delete controls sirf logged-in user aur listing owner ke IDs match hone par dikhte hain. %>
             <% if ( currentUser && currentUser._id.equals(listing.owner._id)) { %>
             <div class="btns">
                 <a href="/listings/<%= listing._id %>/edit" class="btn btn-dark  add-btn mb-4 col-1 offset-3">Edit</a>
@@ -35,11 +42,13 @@
             </div>
             <% } %>
             <hr />
+            <%# Review form listing ID ke saath POST request bhejta hai; route reviewSchema se body validate karta hai. %>
             <div class="col-8 offset-3 mt-5 mb-3">
                 <h4>Leave a Review</h4><br>
                 <form novalidate class="needs-validation" action="/listings/<%= listing.id %>/reviews " method="POST">
                     <div class="mb-3 mt-3">
                         <label for="rating" class="form-label">Rating</label>
+                        <%# Rating slider 1-5 integer value review[rating] ke roop me bhejta hai. %>
                         <input type="range" id="rating" min="1" max="5" name="review[rating]" class="form-range"
                             required>
                     </div>
@@ -59,6 +68,7 @@
                 <hr />
                 <p><b>All Review</b></p>
                 <div class="row">
+                    <%# Populated reviews array ke har review ka comment aur rating card me dikhata hai. %>
                     <% for(review of listing.reviews) { %>
                         <div class=" cols-5 ms-3 mb-3 card" style="width: 18rem;">
                             <div class="card-body">
@@ -70,6 +80,7 @@
                                     <%= review.rating %> Stars
                                 </p>
                             </div>
+                            <%# POST + _method=DELETE review route ko reviewId ke saath delete request bhejta hai. %>
                             <form class="mb-3" method="POST"
                                 action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE">
                                 <button class="btn btn-sm btn-dark">DELETE</button>
