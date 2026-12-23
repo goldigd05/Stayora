@@ -8,6 +8,17 @@ Pages layout() ke zariye ise select karte hain; navbar, flash, body content aur 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Stayora</title>
+    <%# NEW: Saved theme CSS se pehle set hoti hai taaki har route par wrong-theme flash na aaye. %>
+    <script>
+        try {
+            const savedTheme = localStorage.getItem("stayora-theme");
+            if (savedTheme === "dark" || savedTheme === "light") {
+                document.documentElement.dataset.theme = savedTheme;
+            }
+        } catch (error) {
+            console.error("Stayora theme preference could not be loaded.", error);
+        }
+    </script>
     <%# CSS aur Bootstrap styles page ke HTML content se pehle load hote hain. %>
     <link rel="stylesheet" href="/css/style.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"

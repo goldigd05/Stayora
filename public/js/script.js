@@ -24,3 +24,49 @@
         }, false)
     })
 })()
+
+/* NEW: Mobile compact search pill ko toggle karta hai taaki search form chhoti screen par jagah bachaye. */
+const stayoraSearchArea = document.querySelector('.stayora-search-area')
+const stayoraSearchToggle = document.querySelector('.stayora-search-toggle')
+
+if (stayoraSearchArea && stayoraSearchToggle) {
+    stayoraSearchToggle.addEventListener('click', () => {
+        const isOpen = stayoraSearchArea.classList.toggle('is-open')
+        stayoraSearchToggle.setAttribute('aria-expanded', String(isOpen))
+    })
+}
+
+/* NEW: Theme selection sab routes par apply karke browser storage me yaad rakhta hai. */
+const stayoraThemeToggle = document.querySelector('.stayora-theme-toggle')
+
+if (stayoraThemeToggle) {
+    const themeIcon = stayoraThemeToggle.querySelector('i')
+    const themeLabel = stayoraThemeToggle.querySelector('span')
+
+    /* NEW: Theme button ka label, icon aur accessibility state current theme se sync karta hai. */
+    function applyStayoraTheme(theme) {
+        const isDark = theme === 'dark'
+        document.documentElement.dataset.theme = isDark ? 'dark' : 'light'
+        stayoraThemeToggle.setAttribute('aria-pressed', String(isDark))
+        stayoraThemeToggle.setAttribute('aria-label', `Switch to ${isDark ? 'light' : 'dark'} theme`)
+        themeLabel.textContent = isDark ? 'Light mode' : 'Dark mode'
+        themeIcon.classList.toggle('fa-moon', !isDark)
+        themeIcon.classList.toggle('fa-sun', isDark)
+    }
+
+    applyStayoraTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light')
+
+    stayoraThemeToggle.addEventListener('click', () => {
+        const nextTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'
+        applyStayoraTheme(nextTheme)
+
+        try {
+            localStorage.setItem('stayora-theme', nextTheme)
+        } catch (error) {
+            console.error('Stayora theme preference could not be saved.', error)
+        }
+
+        const menu = stayoraThemeToggle.closest('details')
+        if (menu) menu.open = false
+    })
+}

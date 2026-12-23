@@ -1,88 +1,73 @@
-<%# File overview: Stayora homepage par hero search aur suggested travel categories dikhata hai.
-Isme shared layout, GET search form, Unsplash images aur /listings?q=... links hain; app.js ka GET / route ise render karta hai. %>
+<%# File overview: Stayora homepage ke experience cards, guest-favourite stays aur fee notice render karta hai.
+Shared layout is page ko wrap karta hai; card content public/js/home-data.js se aata hai aur backend routes badle bina load hota hai. %>
 <% layout("./layouts/boilerplate") %>
 
-<%# Homepage ka semantic main content; home-page classes public/css/style.css me style hoti hain. %>
-<main class="home-page py-4 py-lg-5">
-    <%# Hero section me intro copy, search field aur destination image rakhe hain. %>
-    <section class="home-hero">
-        <div class="row align-items-center g-4">
-            <div class="col-lg-5 home-hero-copy">
-                <span class="home-eyebrow"><i class="fa-solid fa-sparkles"></i> YOUR NEXT GETAWAY STARTS HERE</span>
-                <h1>Find a place<br>that feels like <em>you.</em></h1>
-                <p class="home-hero-description">
-                    From slow mornings by the sea to bright city weekends, discover a stay worth looking forward to.
-                </p>
-                <%# GET form q query parameter ko /listings route tak bhejta hai, jahan routes/listing.js search karta hai. %>
-                <form class="home-search" action="/listings" method="GET" role="search">
-                    <label class="visually-hidden" for="home-search-input">Search stays by title or destination</label>
-                    <div class="input-group">
-                        <span class="input-group-text"><i class="fa-solid fa-location-dot"></i></span>
-                        <input class="form-control" id="home-search-input" type="search" name="q"
-                            placeholder="Where would you like to go?">
-                        <button class="btn btn-danger" type="submit">Explore <i
-                                class="fa-solid fa-arrow-right ms-1"></i></button>
-                    </div>
-                </form>
-                <div class="home-quick-links">
-                    <span>Start with</span>
-                    <a href="/listings?q=beach">Beach stays</a>
-                    <a href="/listings?q=mountain">Mountain escapes</a>
-                </div>
-            </div>
-            <%# Decorative hero photo aur text overlay homepage visual ko complete karte hain. %>
-            <div class="col-lg-7">
-                <div class="home-hero-image-wrap">
-                    <img class="home-hero-image"
-                        src="https://images.unsplash.com/photo-1552733407-5d5c46c3bb3b?auto=format&fit=crop&w=1400&q=85"
-                        alt="A peaceful tropical beach and island getaway">
-                    <div class="home-image-note">
-                        <span class="home-image-note-icon"><i class="fa-solid fa-heart"></i></span>
-                        <span><strong>Make room for wonder</strong><small>There’s a stay for every kind of trip.</small></span>
-                    </div>
-                    <span class="home-image-tag"><i class="fa-solid fa-sun"></i> Your kind of escape</span>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <%# Category cards user ko common search terms ke saath listing results par le jaate hain. %>
-    <section class="home-discover" aria-labelledby="home-discover-title">
+<%# CHANGED: Homepage sections ko warm, compact layout me organize karta hai; sticky search shared navbar me hi rehta hai. %>
+<main class="home-page py-3 py-lg-4">
+    <%# NEW: Nearby experience cards ko swipe/scroll track aur loading-empty-error status ke saath dikhata hai. %>
+    <section class="home-section" id="experiences" aria-labelledby="home-experiences-title">
         <div class="home-section-heading">
             <div>
-                <span class="home-eyebrow">A LITTLE INSPIRATION</span>
-                <h2 id="home-discover-title">What are you in the mood for?</h2>
+                <span class="home-eyebrow">LOCAL THINGS TO DO</span>
+                <h1 id="home-experiences-title">Explore experiences nearby</h1>
             </div>
-            <a class="home-view-all" href="/listings">See all stays <i class="fa-solid fa-arrow-right"></i></a>
-        </div>
-        <div class="row g-3 g-md-4">
-            <div class="col-md-4">
-                <a class="home-category-card" href="/listings?q=beach">
-                    <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80"
-                        alt="Sunny coastline and clear blue water" loading="lazy">
-                    <span class="home-category-overlay"></span>
-                    <span class="home-category-label"><small>UNWIND BY THE WATER</small><strong>Beach days</strong></span>
-                    <span class="home-category-arrow"><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
-                </a>
-            </div>
-            <div class="col-md-4">
-                <a class="home-category-card" href="/listings?q=mountain">
-                    <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80"
-                        alt="Mountain peaks beneath a clear sky" loading="lazy">
-                    <span class="home-category-overlay"></span>
-                    <span class="home-category-label"><small>FIND YOUR QUIET</small><strong>Mountain air</strong></span>
-                    <span class="home-category-arrow"><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
-                </a>
-            </div>
-            <div class="col-md-4">
-                <a class="home-category-card" href="/listings?q=city">
-                    <img src="https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=900&q=80"
-                        alt="A lively city skyline at dusk" loading="lazy">
-                    <span class="home-category-overlay"></span>
-                    <span class="home-category-label"><small>TAKE THE SCENIC ROUTE</small><strong>City breaks</strong></span>
-                    <span class="home-category-arrow"><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
-                </a>
+            <div class="home-carousel-controls">
+                <button class="home-scroll-button" type="button" data-home-scroll="experiences" data-scroll-direction="-1"
+                    aria-label="Scroll experiences left"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+                <button class="home-scroll-button" type="button" data-home-scroll="experiences" data-scroll-direction="1"
+                    aria-label="Scroll experiences right"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
             </div>
         </div>
+        <div class="home-experience-track" data-home-collection="experiences" aria-label="Nearby experiences" aria-busy="true">
+            <%# NEW: Data load hone tak fixed-size skeleton cards layout ko stable rakhte hain. %>
+            <% for (let i = 0; i < 7; i++) { %>
+                <div class="home-experience-card home-skeleton-card" aria-hidden="true">
+                    <span class="home-skeleton home-skeleton-image"></span>
+                    <span class="home-skeleton home-skeleton-label"></span>
+                </div>
+            <% } %>
+        </div>
+        <p class="home-data-state" data-home-state="experiences" role="status" hidden></p>
     </section>
+
+    <%# NEW: Favourite home cards me image, badge, wishlist, title, place, price aur rating render hote hain. %>
+    <section class="home-section home-homes-section" id="homes" aria-labelledby="home-homes-title">
+        <div class="home-section-heading">
+            <div>
+                <span class="home-eyebrow">STAYS PEOPLE LOVE</span>
+                <h2 id="home-homes-title">Guest favourite homes</h2>
+                <p class="home-section-subtitle">Well-loved places for your next little getaway.</p>
+            </div>
+            <div class="home-carousel-controls">
+                <button class="home-scroll-button" type="button" data-home-scroll="homes" data-scroll-direction="-1"
+                    aria-label="Scroll homes left"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+                <button class="home-scroll-button" type="button" data-home-scroll="homes" data-scroll-direction="1"
+                    aria-label="Scroll homes right"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+            </div>
+        </div>
+        <div class="home-homes-track" data-home-collection="homes" aria-label="Guest favourite homes" aria-busy="true">
+            <%# NEW: Home data load hone tak responsive placeholder cards dikhte hain. %>
+            <% for (let i = 0; i < 6; i++) { %>
+                <div class="home-property-card home-skeleton-card" aria-hidden="true">
+                    <span class="home-skeleton home-skeleton-property-image"></span>
+                    <span class="home-skeleton home-skeleton-line"></span>
+                    <span class="home-skeleton home-skeleton-line home-skeleton-line-short"></span>
+                </div>
+            <% } %>
+        </div>
+        <p class="home-data-state" data-home-state="homes" role="status" hidden></p>
+    </section>
+
+    <%# NEW: Fee notice content flow me rehta hai aur close button se dismiss kiya ja sakta hai. %>
+    <aside class="home-fees-notice" id="home-fees-notice" aria-label="Price information">
+        <i class="fa-solid fa-tag" aria-hidden="true"></i>
+        <p><strong>Prices include all fees</strong><span>What you see is what you pay.</span></p>
+        <button type="button" data-dismiss-fees aria-label="Dismiss price notice">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+    </aside>
 </main>
+
+<%# NEW: Homepage-only sample content aur interactions alag scripts me hain; backend data contract untouched hai. %>
+<script src="/js/home-data.js"></script>
+<script src="/js/home.js"></script>
