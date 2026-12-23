@@ -18,33 +18,27 @@ const router = express.Router();
 const { isLoggedIn } = require("../middleware.js");
 const { isOwner } = require("../middleware.js");
 const { validateListing } = require("../middleware.js");
+const listingController = require("../controllers/listing.js");
+
+const multer = require("multer");
+const {storage}=require("../cloudConfig.js");
+const upload=multer({storage});
 // Request body me listing data ko schema.js ke listingSchema se check karta hai.
 // Kab chalta hai: POST /listings aur PUT /listings/:id par route handler se pehle.
 // Input req.body; valid ho to next(), invalid ho to ExpressError throw karke error page flow me bhejta hai.
 // routes/listing.js ke create/update route isi file ke middleware ko use karte hain.
 
 // all product photos  page, all pages here 
-// GET /listings: optional q search term se title/location/country match karke listing index render karta hai.
+// GET /listings: optional q search term se title/location/country match karke li sting index render karta hai.
 // Input req.query.q; output listings/index.ejs ko allListings aur q locals ke saath render karta hai.
 // app.js router ko /listings par mount karta hai.
-router.get("/", wrapAsync(async (req, res) => {
-    // Search query string hi accept hoti hai; whitespace hata kar empty value ko no-search maana jata hai.
-    const q = typeof req.query.q === "string" ? req.query.q.trim() : "";
-    // User ke regex-special characters escape hote hain, taaki search plain text jaise behave kare.
-    const searchRegex = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
-    // $or me title, location ya country me se kisi bhi field ka match listing ko include karta hai.
-    const filter = q
-        ? {
-            $or: [
-                { title: searchRegex },
-                { location: searchRegex },
-                { country: searchRegex },
-            ],
-        }
-        : {};
-    const allListings = await Listing.find(filter);
-    res.render("./listings/index.ejs", { allListings, q });
-}))
+router
+.route("/")
+.get(wrapAsync(listingController.index)) 
+.post(isLoggedIn,upload.single("listing[image]"),
+wrapAsync(listingController.createListing)
+);
+
 //just for undderstandigs
 // Listing.find({}).then((res) => {   
 //     //ye listing name ke collection me jo data ya model ya collection  hai use lekr frotnd ko rner kr rhi hai ye jsut data  import krke pass kr rh hai 
@@ -52,93 +46,36 @@ router.get("/", wrapAsync(async (req, res) => {
 // });
 // GET /listings/new: authenticated user ko naya listing form dikhata hai.
 // Input URL path hai; output listings/new.ejs render hota hai, aur isLoggedIn zaroorat par /login redirect karta hai.
-router.get("/new",isLoggedIn,  async (req, res) => {
-    
-    res.render("./listings/new.ejs");
-});
+router.get("/new",isLoggedIn,  wrapAsync(listingController.renderNewForm));
+router.route("/:id")
+.get( wrapAsync(listingController.showListing))
+.put( isLoggedIn,isOwner,upload.single("listing[image]"),validateListing,wrapAsync(listingController.updateListing)
+)
+.delete( isLoggedIn,isOwner, wrapAsync(listingController.destroyListing));
+
+
+
 // POST /listings: valid form se nayi listing banata hai; login aur validation dono required hain.
 // Input req.body.listing aur req.user; saved document ke baad flash success aur /listings redirect response deta hai.
-router.post("/", validateListing,isLoggedIn, 
-    wrapAsync(async (req, res, next) => {
 
-
-        const newListing = new Listing(req.body.listing);
-        //way 1
-        // if (!newListing.title) {
-        //     throw new ExpressError(400, "Send valid title for listing");
-        // }
-      // Logged-in user ko listing ka owner reference banata hai; User model models/user.js me defined hai.
-      newListing.owner = req.user._id; // Set the owner of the listing to the currently logged-in user
-        await newListing.save();
-        req.flash("success", "New Listing Created");
-        res.redirect("/listings");
-
-    })
-);
 // GET /listings/:id/edit: ID se listing load karke edit form render karta hai.
 // Input req.params.id; output listings/edit.ejs + listing, ya missing listing par flash message ke saath /listings redirect.
 // NOTE: Database lookup error ko wrapAsync me wrap nahi kiya gaya hai, isliye async error forwarding ka standard helper yahan nahi hai.
-router.get("/:id/edit", isLoggedIn,isOwner, wrapAsync(async (req, res) => {
-    let { id } = req.params;
-    const listing = await Listing.findById(id);
-    if (!listing) {
-        req.flash("error", "This listing does not exist");
-        return res.redirect("/listings");
-    }
-    res.render("./listings/edit.ejs", { listing });
-
-})
+router.get("/:id/edit", isLoggedIn,isOwner, wrapAsync(listingController.renderEditForm)
 );
 // PUT /listings/:id: valid submitted listing fields se record update karta hai.
 // Input req.params.id aur req.body.listing; success flash ke baad /listings/:id par redirect karta hai.
-router.put("/:id",
-    isLoggedIn,
-    isOwner,
-    validateListing, 
-    wrapAsync(async (req, res) => {
 
-       
-        // NOTE: Update se pehle record ke existence/ownership ka check nahi hai; yeh comment observation hai, behavior change nahi.
-        
-   let { id } = req.params;
-        await Listing.findByIdAndUpdate(id, { ...req.body.listing });
-        req.flash("success", "listing updated");
-        res.redirect(`/listings/${id}`);
-    })
-);
 
 // GET /listings/:id: listing, uske review references aur owner details load karke detail page dikhata hai.
 // Input req.params.id; output listings/show.ejs ko listing ke saath render karta hai ya missing ID par /listings redirect.
 // populate() ObjectId references ko related Review/User documents se replace karta hai.
 // NOTE: Is async handler ko wrapAsync se wrap nahi kiya gaya hai aur listing.owner null ho sakta hai.
-router.get("/:id", async (req, res) => {
-    let { id } = req.params;
-    // Reviews aur owner ke reference IDs ke bajaye related documents bhi query me fetch karta hai.
-    const listing = await Listing.findById(id)
-    .populate({ 
-        path: "reviews",
-        populate: { 
-            path: "author", },
-     }).populate("owner");
-    //yaha populate krke reviews aur owner ka data bhi lekr aaya hai jo ki refrence me hai id ke form me to uska data bhi lekr aaya hai
-    if (!listing) {
-        req.flash("error", "This listing does not exist");
-        return res.redirect("/listings");
-    }
-    //databse se nikal air sb ek varibale me krke aage bhej diya aur vo rende rho bhi gya so cute
-    res.render("./listings/show.ejs", { listing });
-});
+
 // DELETE /listings/:id: listing remove karke list page par wapas bhejta hai.
 // Input req.params.id; model ka post-hook models/listing.js me associated reviews ko bhi delete karta hai.
 // Output success flash aur /listings redirect hai.
 // NOTE: Is route me isLoggedIn/owner authorization aur async wrapper nahi laga hai.
-router.delete("/:id", isLoggedIn,isOwner, async (req, res) => {
-    let { id } = req.params;
-    let deletedListing = await Listing.findByIdAndDelete(id);
-    console.log(deletedListing);
-    req.flash("success", "new listing deleted");
-    res.redirect("/listings");
-});
 
 // Listing router ko app.js me /listings prefix ke neeche mount karne ke liye export karta hai.
 module.exports = router;

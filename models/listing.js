@@ -8,6 +8,9 @@ const mongoose = require("mongoose");
 const Schema = mongoose.Schema;
 // Review model; models/review.js me define hai aur listing delete hone par related reviews saaf karne ke kaam aata hai.
 const Review = require("./review.js");
+const { string } = require("joi");
+const DEFAULT_IMAGE =
+  "https://images.unsplash.com/photo-1507525428034-b723cf961d3e";
 //ek listing me kya kya proper hogi kaya kya item hoa vo chij yaha implenet hai kya lsit ki chije rkhini hai db mwe
 const listingSchema = new Schema({
   title: {
@@ -20,11 +23,12 @@ const listingSchema = new Schema({
     type: String,
   },
   image: {
-    // Image metadata ka nested object, jisme image URL aur storage filename ho sakta hai.
-    // URL ko String ke roop me store karta hai.
-    url: String,
-    // Image storage par file ka naam String ke roop me rakhta hai.
-    filename: String,
+    filename: { type: String, default: "listingimage" },
+    url: {
+      type: String,
+      default: DEFAULT_IMAGE,
+      set: (v) => (v === "" ? DEFAULT_IMAGE : v),
+    },
   },
   //set taki image user ne di pr kahli hai link uska bn hi nhi paya to ye use ,,default me jo agr koi image den ahi bhul jyae kkoi upload hi na ho to ye dikhana
   // Listing ka per-day price number ke roop me store karta hai.

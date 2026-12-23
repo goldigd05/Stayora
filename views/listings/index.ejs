@@ -19,13 +19,12 @@ Isme q heading, empty state aur allListings loop hai; routes/listing.js ka GET /
                 <%# Har listing ke liye detail link aur card render karta hai; listing._id URL me jata hai. %>
                 <% for(let listing of allListings){ %>
                     <a href="/listings/<%= listing._id %>" class="listing-links">
-                        <div class=" card list-card ">
-                            <%# Listing ki image URL aur fields escaped EJS output se card me dikhte hain. %>
+                        <div class=" card col listing-card ">
+                            <%# Data URI image ko listing.image se seedha render karta hai. %>
                             <img src="<%= listing.image.url %>" class="card-img-top" alt="listing_image"
                                 style="height:20rem;">
-                            <div class="card-img-overlay">
-                                <h5 class="card-title">view</h5>
-                            </div>
+                        
+                             <div class="card-img-overlay"></div>
                             <div class="card-body">
                                 <p class="card-text">
                                     <b style="font-weight: bolder;">

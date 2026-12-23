@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
+  <rect width="800" height="500" fill="#f1eee9"/>
+  <path d="M0 390 210 190l135 130 105-100 350 280H0Z" fill="#d8d1c6"/>
+  <circle cx="590" cy="145" r="52" fill="#e5b870"/>
+  <text x="400" y="455" fill="#625b52" font-family="sans-serif" font-size="24" text-anchor="middle">No image uploaded</text>
+</svg>

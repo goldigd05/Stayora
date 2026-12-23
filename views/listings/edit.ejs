@@ -10,7 +10,7 @@ Isme shared layout, listing values aur PUT override form hai; routes/listing.js 
                 <h1>Welcome, Update Listings</h1>
                 <br>
                 <form method="POST" action="/listings/<%= listing._id %>?_method=PUT" novalidate
-                    class="needs-validation">
+                    class="needs-validation" enctype="multipart/form-data">
                     <div class="mb-3">
                         <label for="title" class="form-label">Title</label>
                         <%# listing.* values escaped output ke roop me form fields me pehle se bhare jaate hain. %>
@@ -37,17 +37,16 @@ Isme shared layout, listing values aur PUT override form hai; routes/listing.js 
 
                     </div>
                     <div class="mb-3">
-                        <label for="image" class="form-label">Image URL</label>
-                        <%# Current image URL ko edit karne ke liye value field me dikhata hai. %>
-                        <!-- NOTE: Is form ka listing[image] field schema ke string rule se match ho sakta hai, par model image object me url rakhta hai. -->
-                       <input name="listing[image][url]" value="<%= listing.image.url %>" type="text" class="form-control" required>
-                        <div class="valid-feedback">
-                            Image URl added
-                        </div>
-                        <div class="invalid-feedback">
-                            please enter image link address
-                        </div>
-
+                        <label for="image" class="form-label">Replace with new image (optional)</label>
+                       <div class="mb-3">
+                          Current listing image
+                          <img src ="<%= originalImageUrl   %>"  />
+                       </div>
+                     
+                     
+                       <input id="image" name="listing[image]" type="file" accept="image/*" class="form-control">
+                    
+                    
                     </div>
 
                     <%# Price aur country fields ek responsive Bootstrap row me aate hain. %>
@@ -92,7 +91,7 @@ Isme shared layout, listing values aur PUT override form hai; routes/listing.js 
         <!-- <form method="POST" action="/listings/<%= listing._id %>?_method=PUT">
             <input name="listing[title]" value="<%= listing.title %>" type="text"><br>
             <textarea name="listing[description]" type="text"></textarea><br>
-            <input name="listing[image]" value="<%= listing.image %>" type="text"><br>
+            <input name="listing[image]" type="file" accept="image/*"><br>
             <input name="listing[price]" value="<%= listing.price %>" type="number"><br>
             <input name="listing[location]" value="<%= listing.location %>" type="text"><br>
             <input name="listing[country]" value="<%= listing.country %>" type="text"><br>

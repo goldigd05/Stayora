@@ -5,8 +5,8 @@
 // Login required routes par authentication check karta hai; unauthenticated user ko URL yaad rakhkar /login bhejta hai.
 // Input: Express req/res/next; success par next() aur failure par flash message ke saath redirect response deta hai.
 // Export: routes/listing.js ise new/create/edit/update/delete listing routes me use karta hai.
-const { Listing } = require("./models/listing.js");
-const { Review } = require("./models/review.js");
+const  Listing  = require("./models/listing.js");
+const  Review  = require("./models/review.js");
 const { listingSchema } = require("./schema.js");
 const { reviewSchema } = require("./schema.js");
 // Validation errors ko status code ke saath represent karta hai; utils/ExpressError.js me define hai.
@@ -40,8 +40,8 @@ module.exports.isOwner = async (req, res, next) => {
         next();   
 };
 module.exports.isReviewAuthor = async (req, res, next) => {
- let { id,reviewid } = req.params;
-        let review = await Review.findById(reviewid);
+ let { id,reviewId } = req.params;
+        let review = await Review.findById(reviewId);
         if(!review.author.equals(res.locals.currentUser._id)){
             req.flash("error", "You are not the author of this review");
             return res.redirect(`/listings/${id}`);

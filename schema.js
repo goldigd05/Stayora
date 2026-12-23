@@ -18,12 +18,7 @@ module.exports.listingSchema = Joi.object({
     country: Joi.string().required(),
     // Per-day price integer aur zero ya usse zyada ho sakti hai.
     price: Joi.number().integer().min(0),
-    // Image value string ho sakti hai, ya optional/empty value ke liye ""/null bhi allowed hai.
-    // NOTE: Listing model image ko nested { url, filename } object rakhta hai, isliye schema aur model ka shape alag ho sakta hai.
-    image: Joi.object({
-      url: Joi.string().allow("", null),
-    }).allow(null),
-    }).required(),
+  }).required(),
 });
 // Review create request ka expected body shape aur validation rules define karta hai.
 // Is schema ko routes/review.js ka validateReview middleware use karta hai.

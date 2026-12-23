@@ -32,11 +32,14 @@ async function main() {
 const initDB = async () => {
     // NOTE: Yeh command database ke tamam Listing documents delete karti hai; ise sirf intentional full reseed ke waqt run karein.
     await Listing.deleteMany({});  //phle sb delete kro then 
-    initData.data=initData.data.map((obj) => ({
-            ...obj,
-           // NOTE: Yeh fixed owner ID environment-specific hai; seed data me valid User ID hona zaroori hai.
-           owner: "6b12f7ad8bc5904dcae17a00" // Replace with the actual user ID you want to set as the owner
-    }));
+    initData.data = initData.data.map((obj) => {
+        const listingData = { ...obj };
+        return {
+            ...listingData,
+            // NOTE: Yeh fixed owner ID environment-specific hai; seed data me valid User ID hona zaroori hai.
+            owner: "6b12f7ad8bc5904dcae17a00",
+        };
+    });
   
     await Listing.insertMany(initData.data);  //all data inserted  here from importing data from data.js
     //ab vo data  isme hai jo humne alg sead don kiya hai 

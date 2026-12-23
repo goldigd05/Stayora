@@ -7,11 +7,12 @@ lekin ise runtime par koi file import nahi karti. -->
 
 An Airbnb-style full stack web application where users can browse, create, edit and delete property listings and leave reviews on them.
 
-> Status: actively being built. Authentication, owner permissions and image upload are in progress.
+> Status: actively being built. Authentication and owner permissions are in progress.
 
 ## Features
 
 - Browse all listings with title, image, price and location
+- Upload listing images to Cloudinary and store the direct secure URL in `listing.image`
 - Create, view, edit and delete listings (full CRUD)
 - Add and delete reviews with a 1 to 5 star rating on each listing
 - Deleting a listing also deletes all of its reviews (Mongoose post-middleware)
@@ -29,7 +30,7 @@ An Airbnb-style full stack web application where users can browse, create, edit 
 | Styling | Bootstrap 5, custom CSS |
 | Validation | Joi |
 | Sessions and messages | express-session, connect-flash |
-| Other | method-override, dotenv |
+| Other | method-override, dotenv, Cloudinary image uploads |
 
 ## Project Structure
 
@@ -65,6 +66,9 @@ Stayora/
    ```
    MONGO_URL=your_mongodb_connection_string
    SECRET=your_session_secret
+   CLOUDINARY_CLOUD_NAME=your_cloudinary_cloud_name
+   CLOUDINARY_API_KEY=your_cloudinary_api_key
+   CLOUDINARY_API_SECRET=your_cloudinary_api_secret
    ```
 
 4. (Optional) Seed the database with sample listings
@@ -85,7 +89,7 @@ Stayora/
 
 - [ ] User signup and login (Passport.js)
 - [ ] Owner-only edit and delete permissions
-- [ ] Image upload (Multer with cloud storage)
+- [x] Listing image upload (Multer memory storage with image bytes in MongoDB)
 - [ ] Map view for listing locations
 - [ ] Search and category filters
 - [ ] Deployment with a live demo link

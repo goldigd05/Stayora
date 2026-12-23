@@ -106,6 +106,13 @@ app.get("/", (req, res) => {
     res.render("home.ejs");
 });
 
+
+
+
+
+
+
+
 // /listings se shuru hone wale requests listing router routes/listing.js ko bhejta hai.
 app.use("/listings", listingsRouter);
 // /listings/:id/reviews se shuru hone wale requests review router routes/review.js ko bhejta hai.
@@ -121,12 +128,11 @@ app.all("/*splat", (req, res, next) => {
 // Central error handling section: route/middleware errors ko status code ke saath error page me render karta hai.
 // Routes ya middleware se aaye errors ko status code ke saath error.ejs page me render karta hai.
 app.use((err, req, res, next) => {
-    let { statusCode = 500, message = "Something went wrong" } = err;
+    console.log(err);
+    if (res.headersSent) return next(err);
+    const { statusCode = 500 } = err;
     res.status(statusCode).render("error.ejs", { err });
-
-    // res.status(statusCode).send(message);
 });
-
 // Port 3000 par HTTP server shuru karta hai; NOTE: README me port 8080 likha hai, dono jagah ka port alag hai.
 app.listen(3000, () => {
     console.log("Server listening at port  3000");

@@ -16,6 +16,7 @@ listing object banate hain. %>
         action="/listings"
         novalidate
         class="needs-validation"
+        enctype="multipart/form-data"
       >
         <!-- novalidate browser validation UI ko rokta hai; needs-validation + script.js Bootstrap feedback dikhate hain. -->
         <%# Listing title required hai; feedback elements client-side validation
@@ -44,16 +45,20 @@ listing object banate hain. %>
           <div class="valid-feedback">Description is lookes detailed</div>
           <div class="invalid-feedback">please enter detailed description</div>
         </div>
-        <%# Image URL ko nested listing.image.url field me bhejta hai (name me
-        [image][url] likhne se Express nested object banata hai). %>
+        <%# Uploaded image ko multipart request me listing[image] field ke roop me bhejta hai. %>
         <div class="mb-3">
-          <label for="image" class="form-label">Image URL</label>
-          <!-- Schema aur model dono me image ek object hai jisme url aata hai, isliye form ka name bhi usi shape ka hai. -->
-          <input name="listing[image][url]" type="text" class="form-control" />
-          <div class="valid-feedback">Image URl added</div>
-          <div class="invalid-feedback">please enter image link address</div>
+          <label for="image" class="form-label">Listing image</label>
+          <input
+            id="image"
+            name="listing[image]"
+            type="file"
+            accept="image/*"
+            class="form-control"
+            required
+          />
+          <div class="valid-feedback">Image Listing Image</div>
+          <div class="invalid-feedback">Please choose an image file</div>
         </div>
-
         <%# Price aur country fields Bootstrap grid me side-by-side dikhte hain.
         %>
         <div class="row">
