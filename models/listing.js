@@ -49,6 +49,15 @@ const listingSchema = new Schema({
     type: Schema.Types.ObjectId,//ye user ka id save kr rha hai jo aaya  hai file me jb user signup krta hai to uska id save ho jata hai aur ye owner me save ho jata hai
     ref: "User",
   },
+ geometry: {
+    type: {
+        type: String,
+        enum: ["Point"],
+    },
+    coordinates: {
+        type: [Number],
+    },
+},
 });
 // findOneAndDelete operation ke baad chalta hai, taaki listing ke saath uske reviews bhi remove ho jaayen.
 // `listing` deleted document hai; reviews ki IDs se Review collection me matching records delete hote hain.

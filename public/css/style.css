@@ -459,3 +459,8 @@ views/listings/index.ejs aur views/listings/show.ejs me in classes ka use hota h
 .listing-cards {
     border: 1px solid black
 }
+/* map */
+#map {
+   height: 500px;
+   width:80vh ;
+}
