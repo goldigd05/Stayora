@@ -1,0 +1,63 @@
+<%# NEW: Contact page shared layout me replaceable sample support details aur quick answers deta hai. %>
+<% layout("./layouts/boilerplate") %>
+
+<%# NEW: Contact intro me friendly message aur listing page tak direct CTA hai. %>
+<main class="contact-page py-4 py-lg-5">
+    <section class="contact-hero">
+        <span class="home-eyebrow">WE'RE HERE TO HELP</span>
+        <h1>Let’s make your next stay feel easy.</h1>
+        <p>Questions about a place, a booking, or hosting? Reach out and our small support team will point you in the right direction.</p>
+        <a class="contact-primary-link" href="/listings">Explore stays <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+    </section>
+
+    <%# NEW: Example support channels ko click-to-email/phone cards me dikhata hai. %>
+    <section class="contact-channel-grid" aria-label="Contact Stayora">
+        <article class="contact-channel-card">
+            <span class="contact-channel-icon"><i class="fa-regular fa-envelope" aria-hidden="true"></i></span>
+            <h2>Guest support</h2>
+            <p>Need help with a stay or a booking question? Send our guest team a note.</p>
+            <a href="mailto:hello@stayora.example">hello@stayora.example</a>
+        </article>
+        <article class="contact-channel-card">
+            <span class="contact-channel-icon"><i class="fa-solid fa-house" aria-hidden="true"></i></span>
+            <h2>Hosting with us</h2>
+            <p>We can help with getting your place ready and making your listing shine.</p>
+            <a href="mailto:hosts@stayora.example">hosts@stayora.example</a>
+        </article>
+        <article class="contact-channel-card">
+            <span class="contact-channel-icon"><i class="fa-solid fa-phone" aria-hidden="true"></i></span>
+            <h2>Call our team</h2>
+            <p>Example hours: Monday–Saturday, 9:00 AM–6:00 PM IST.</p>
+            <a href="tel:+910000000000">+91 00000 00000</a>
+        </article>
+    </section>
+
+    <%# NEW: Office address ko sample label ke saath rakhta hai, taaki publish se pehle replace ho. %>
+    <section class="contact-location-card">
+        <div>
+            <span class="home-eyebrow">COME SAY HELLO</span>
+            <h2>Our little corner in Goa</h2>
+            <p>21 Palm Grove Lane, Panjim, Goa 403001</p>
+            <span class="contact-sample-note">Example address — replace with your real contact details before publishing.</span>
+        </div>
+        <span class="contact-location-icon" aria-hidden="true"><i class="fa-solid fa-location-dot"></i></span>
+    </section>
+
+    <%# NEW: Common questions bina backend form ke quick contact guidance dete hain. %>
+    <section class="contact-faq" aria-labelledby="contact-faq-title">
+        <span class="home-eyebrow">A FEW QUICK ANSWERS</span>
+        <h2 id="contact-faq-title">Good to know</h2>
+        <details>
+            <summary>How do I ask about a specific stay?</summary>
+            <p>Open the stay’s detail page and use the guest support email above. Include the listing title and your question.</p>
+        </details>
+        <details>
+            <summary>How can I add my place to Stayora?</summary>
+            <p>Choose “Become a host” in the navigation and follow the existing listing form. For a hand, email the hosting team.</p>
+        </details>
+        <details>
+            <summary>Are these contact details final?</summary>
+            <p>No. These are sample details for the page layout. Replace the email, phone, address, and support hours with your real information.</p>
+        </details>
+    </section>
+</main>

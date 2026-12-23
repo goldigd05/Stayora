@@ -459,10 +459,28 @@ views/listings/index.ejs aur views/listings/show.ejs me in classes ka use hota h
 .listing-cards {
     border: 1px solid black
 }
-/* map */
+/* CHANGED: Map viewport listing detail ke column me responsive width aur height use karta hai. */
 #map {
-   height: 500px;
-   width:80vh ;
+    width: 100%;
+    height: clamp(18rem, 55vh, 32rem);
+    overflow: hidden;
+    border-radius: 1rem;
+    background: #e9efec;
+}
+
+/* NEW: Map config/network issue ho to status text map ke neeche readable rahta hai. */
+.map-status {
+    margin: 0.6rem 0 0;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid #e3e7e4;
+    border-radius: 0.75rem;
+    background: #f5f7f5;
+    color: #555f5b;
+    font-size: 0.86rem;
+}
+
+.map-status[hidden] {
+    display: none !important;
 }
 
 /* CHANGED: Stayora header, category tabs aur account menu ko existing shared navbar ke liye style karta hai. */
@@ -1655,4 +1673,481 @@ html[data-theme="dark"] .card-img-overlay:hover {
     html[data-theme="dark"] footer {
         transition: none;
     }
+}
+
+/* NEW: Listing results ko clean responsive cards me dikhata hai aur existing detail links preserve karta hai. */
+.listings-page-heading {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.listings-page-heading h1 {
+    margin: 0.3rem 0 0;
+    color: #293330;
+    font-size: clamp(1.7rem, 3vw, 2.4rem);
+    font-weight: 700;
+    letter-spacing: -0.045em;
+}
+
+.listings-page-heading p {
+    margin: 0.45rem 0 0;
+    color: #727a77;
+}
+
+.listings-create-link,
+.contact-primary-link {
+    display: inline-flex;
+    min-height: 2.75rem;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.65rem 1rem;
+    border-radius: 999px;
+    background: #0f766e;
+    color: #fff;
+    font-size: 0.88rem;
+    font-weight: 650;
+    text-decoration: none;
+    transition: background-color 0.18s ease, transform 0.18s ease;
+}
+
+.listings-create-link:hover,
+.contact-primary-link:hover {
+    transform: translateY(-1px);
+    background: #0b625c;
+    color: #fff;
+}
+
+.listing-card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: 1.25rem;
+}
+
+.listing-property-card {
+    overflow: hidden;
+    border: 1px solid #e6e9e5;
+    border-radius: 1rem;
+    background: #fffefa;
+    box-shadow: 0 0.4rem 1.2rem rgba(35, 48, 45, 0.06);
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.listing-property-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0.8rem 1.8rem rgba(35, 48, 45, 0.12);
+}
+
+.listing-property-image-link {
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 1.35 / 1;
+    background: #edf1ee;
+}
+
+.listing-property-image-link img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.35s ease;
+}
+
+.listing-property-card:hover .listing-property-image-link img {
+    transform: scale(1.04);
+}
+
+.listing-property-content {
+    padding: 0.9rem 1rem 1rem;
+}
+
+.listing-property-title {
+    color: #293330;
+    text-decoration: none;
+}
+
+.listing-property-title h2 {
+    overflow: hidden;
+    margin: 0;
+    font-size: 1.02rem;
+    font-weight: 680;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.listing-property-title:hover {
+    color: #0f766e;
+}
+
+.listing-property-location {
+    overflow: hidden;
+    margin: 0.45rem 0 0;
+    color: #707875;
+    font-size: 0.84rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.listing-property-location i {
+    margin-right: 0.25rem;
+    color: #0f766e;
+}
+
+.listing-property-description {
+    display: -webkit-box;
+    overflow: hidden;
+    min-height: 2.4rem;
+    margin: 0.5rem 0 0;
+    color: #737b78;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.listing-property-price {
+    display: flex;
+    align-items: baseline;
+    gap: 0.25rem;
+    margin: 0.75rem 0 0;
+    color: #737b78;
+    font-size: 0.78rem;
+}
+
+.listing-property-price strong {
+    color: #293330;
+    font-size: 0.96rem;
+}
+
+.listings-empty-state {
+    display: grid;
+    justify-items: center;
+    margin: 2rem auto;
+    padding: clamp(1.5rem, 5vw, 3rem);
+    border: 1px solid #e6e9e5;
+    border-radius: 1.25rem;
+    background: #f6f8f5;
+    text-align: center;
+}
+
+.listings-empty-icon {
+    display: grid;
+    width: 3rem;
+    height: 3rem;
+    place-items: center;
+    border-radius: 50%;
+    background: #e6f1ed;
+    color: #0f766e;
+    font-size: 1.2rem;
+}
+
+.listings-empty-state h2 {
+    margin: 1rem 0 0.35rem;
+    color: #293330;
+    font-size: 1.25rem;
+}
+
+.listings-empty-state p {
+    max-width: 34rem;
+    margin: 0 0 1rem;
+    color: #727a77;
+}
+
+.listings-empty-state > a {
+    color: #0f766e;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+/* NEW: Contact page ke intro, sample channels aur FAQ ko cohesive Stayora cards me style karta hai. */
+.contact-hero {
+    padding: clamp(1.5rem, 5vw, 3.5rem);
+    border: 1px solid #dfeae5;
+    border-radius: 1.5rem;
+    background: linear-gradient(130deg, #edf6f1, #fffefa 75%);
+}
+
+.contact-hero h1 {
+    max-width: 42rem;
+    margin: 0.65rem 0 0;
+    color: #293330;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 720;
+    letter-spacing: -0.055em;
+    line-height: 1.08;
+}
+
+.contact-hero p {
+    max-width: 40rem;
+    margin: 1rem 0 1.25rem;
+    color: #69736e;
+    font-size: 1rem;
+    line-height: 1.7;
+}
+
+.contact-channel-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 1.5rem;
+}
+
+.contact-channel-card {
+    padding: 1.25rem;
+    border: 1px solid #e6e9e5;
+    border-radius: 1rem;
+    background: #fffefa;
+    box-shadow: 0 0.4rem 1.2rem rgba(35, 48, 45, 0.05);
+}
+
+.contact-channel-icon,
+.contact-location-icon {
+    display: grid;
+    width: 2.75rem;
+    height: 2.75rem;
+    place-items: center;
+    border-radius: 0.9rem;
+    background: #eaf3ef;
+    color: #0f766e;
+    font-size: 1.05rem;
+}
+
+.contact-channel-card h2 {
+    margin: 1rem 0 0;
+    color: #293330;
+    font-size: 1.1rem;
+    font-weight: 680;
+}
+
+.contact-channel-card p {
+    min-height: 3.25rem;
+    margin: 0.5rem 0;
+    color: #727a77;
+    font-size: 0.86rem;
+    line-height: 1.5;
+}
+
+.contact-channel-card > a {
+    color: #0f766e;
+    font-size: 0.88rem;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+    text-decoration: none;
+}
+
+.contact-location-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 1rem;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid #e2e9e4;
+    border-radius: 1rem;
+    background: #f4f7f3;
+}
+
+.contact-location-card h2,
+.contact-faq h2 {
+    margin: 0.35rem 0;
+    color: #293330;
+    font-size: 1.3rem;
+    font-weight: 680;
+}
+
+.contact-location-card p {
+    margin: 0.25rem 0;
+    color: #626c67;
+}
+
+.contact-sample-note {
+    color: #7a827f;
+    font-size: 0.78rem;
+}
+
+.contact-location-icon {
+    width: 3.5rem;
+    height: 3.5rem;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    font-size: 1.25rem;
+}
+
+.contact-faq {
+    max-width: 52rem;
+    margin: 2rem auto 1rem;
+}
+
+.contact-faq > .home-eyebrow {
+    display: block;
+}
+
+.contact-faq details {
+    border-bottom: 1px solid #e2e7e3;
+}
+
+.contact-faq summary {
+    padding: 1rem 0.15rem;
+    color: #343c3a;
+    cursor: pointer;
+    font-weight: 620;
+}
+
+.contact-faq details p {
+    max-width: 46rem;
+    margin: 0 0 1rem;
+    color: #727a77;
+    line-height: 1.6;
+}
+
+/* NEW: Home se contact page ka CTA ko mobile par bhi readable rakhta hai. */
+.home-contact-cta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 1.25rem 0;
+    padding: 1rem 1.2rem;
+    border: 1px solid #e2e9e4;
+    border-radius: 1rem;
+    background: #f4f7f3;
+}
+
+.home-contact-cta > div {
+    display: grid;
+    gap: 0.15rem;
+}
+
+.home-contact-cta strong {
+    color: #343c3a;
+    font-size: 0.92rem;
+}
+
+.home-contact-cta span {
+    color: #727a77;
+    font-size: 0.82rem;
+}
+
+.home-contact-cta > a {
+    flex: 0 0 auto;
+    color: #0f766e;
+    font-size: 0.85rem;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+/* CHANGED: Naye listing/contact cards dark theme me bhi black-gray palette me rehte hain. */
+html[data-theme="dark"] .listings-page-heading h1,
+html[data-theme="dark"] .listing-property-title,
+html[data-theme="dark"] .listing-property-title h2,
+html[data-theme="dark"] .listing-property-price strong,
+html[data-theme="dark"] .listings-empty-state h2,
+html[data-theme="dark"] .contact-hero h1,
+html[data-theme="dark"] .contact-channel-card h2,
+html[data-theme="dark"] .contact-location-card h2,
+html[data-theme="dark"] .contact-faq h2,
+html[data-theme="dark"] .contact-faq summary,
+html[data-theme="dark"] .home-contact-cta strong {
+    color: var(--stayora-text);
+}
+
+html[data-theme="dark"] .listings-page-heading p,
+html[data-theme="dark"] .listing-property-location,
+html[data-theme="dark"] .listing-property-description,
+html[data-theme="dark"] .listing-property-price,
+html[data-theme="dark"] .listings-empty-state p,
+html[data-theme="dark"] .contact-hero p,
+html[data-theme="dark"] .contact-channel-card p,
+html[data-theme="dark"] .contact-location-card p,
+html[data-theme="dark"] .contact-sample-note,
+html[data-theme="dark"] .contact-faq details p,
+html[data-theme="dark"] .home-contact-cta span {
+    color: var(--stayora-muted);
+}
+
+html[data-theme="dark"] .listing-property-card,
+html[data-theme="dark"] .contact-channel-card {
+    border-color: var(--stayora-border);
+    background: var(--stayora-surface);
+    box-shadow: 0 0.4rem 1.2rem rgba(0, 0, 0, 0.22);
+}
+
+html[data-theme="dark"] .listings-empty-state,
+html[data-theme="dark"] .contact-hero,
+html[data-theme="dark"] .contact-location-card,
+html[data-theme="dark"] .home-contact-cta {
+    border-color: var(--stayora-border);
+    background: var(--stayora-surface);
+}
+
+html[data-theme="dark"] .contact-location-icon,
+html[data-theme="dark"] .contact-channel-icon,
+html[data-theme="dark"] .listings-empty-icon {
+    background: var(--stayora-surface-raised);
+    color: var(--stayora-accent);
+}
+
+html[data-theme="dark"] .contact-channel-card > a,
+html[data-theme="dark"] .contact-faq > .home-eyebrow,
+html[data-theme="dark"] .home-contact-cta > a,
+html[data-theme="dark"] .listings-empty-state > a {
+    color: var(--stayora-accent);
+}
+
+html[data-theme="dark"] .contact-faq details {
+    border-color: var(--stayora-border);
+}
+
+html[data-theme="dark"] .listings-create-link,
+html[data-theme="dark"] .contact-primary-link {
+    border-color: var(--stayora-accent);
+    background: var(--stayora-accent);
+    color: #111;
+}
+
+html[data-theme="dark"] .listings-create-link:hover,
+html[data-theme="dark"] .contact-primary-link:hover {
+    background: #e6e6e6;
+    color: #111;
+}
+
+@media (max-width: 767.98px) {
+    .listings-page-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .contact-channel-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .contact-channel-card p {
+        min-height: 0;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .home-contact-cta {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .contact-location-card {
+        padding: 1rem;
+    }
+}
+
+/* CHANGED: Map placeholder aur error status dark theme me bhi black-gray palette match karte hain. */
+html[data-theme="dark"] #map {
+    background: var(--stayora-surface);
+}
+
+html[data-theme="dark"] .map-status {
+    border-color: var(--stayora-border);
+    background: var(--stayora-surface);
+    color: var(--stayora-muted);
 }

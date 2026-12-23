@@ -2,13 +2,6 @@
     routes/listing.js ka GET /:id ise listing local ke saath render karta hai;
     review requests routes/review.js ko jaati hain. %>
 <% layout("/layouts/boilerplate") -%>
-<script>
-const mapToken= "<%= process.env.MAP_TOKEN %> " ;
-const listing="<%- JSON.stringify(listing) %>";
-
-
-
-</script>
 <div class="row">
     <div class="col-8 offset-3 mt-5">
         <h3><%= listing.title %></h3>
@@ -101,7 +94,15 @@ const listing="<%- JSON.stringify(listing) %>";
     <%# Map section %>
     <div class="col-8 offset-3 mb-3">
         <h4>Where you'll be</h4>
-        <div id="map"></div>
+        <%# CHANGED: Escaped map config DOM attributes se JS tak jata hai, isliye token/listing globals missing nahi hote. %>
+        <div id="map"
+            data-map-token="<%= process.env.MAP_TOKEN || '' %>"
+            data-coordinates="<%= JSON.stringify(listing.geometry && listing.geometry.coordinates ? listing.geometry.coordinates : []) %>"
+            data-map-query="<%= [listing.location, listing.country].filter(Boolean).join(', ') %>"
+            data-listing-title="<%= listing.title %>"
+            aria-label="Map showing <%= listing.location %>"></div>
+        <%# NEW: Token, coordinates ya map service me issue ho to user ko visible status dikhata hai. %>
+        <p class="map-status" id="map-status" role="status" hidden></p>
     </div>
 </div>
 

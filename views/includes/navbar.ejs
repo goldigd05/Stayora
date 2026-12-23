@@ -11,7 +11,8 @@
             <a class="stayora-category-tab is-active" href="/listings" aria-current="page">
                 <i class="fa-solid fa-compass" aria-hidden="true"></i><span>All</span>
             </a>
-            <a class="stayora-category-tab" href="/listings">
+            <%# CHANGED: Homes tab seedha existing homepage par le jata hai; All tab listing index kholta hai. %>
+            <a class="stayora-category-tab" href="/">
                 <i class="fa-solid fa-house" aria-hidden="true"></i><span>Homes</span>
             </a>
             <a class="stayora-category-tab" href="/#experiences">
@@ -37,6 +38,8 @@
                 <div class="stayora-menu-panel">
                     <a href="/listings">All homes</a>
                     <a href="/listings/new">Create a listing</a>
+                    <%# NEW: Contact page shared navigation menu se har route par available hai. %>
+                    <a href="/contact">Contact us</a>
                     <%# NEW: Shared menu me theme control har page par light/dark mode switch karta hai. %>
                     <button class="stayora-theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false">
                         <i class="fa-solid fa-moon" aria-hidden="true"></i>
@@ -86,7 +89,8 @@
     <a class="is-active" href="/listings" aria-current="page">
         <i class="fa-solid fa-compass" aria-hidden="true"></i><span>All</span>
     </a>
-    <a href="/listings">
+    <%# CHANGED: Mobile Homes tab bhi landing page / kholta hai. %>
+    <a href="/">
         <i class="fa-solid fa-house" aria-hidden="true"></i><span>Homes</span>
     </a>
     <a href="/#experiences">

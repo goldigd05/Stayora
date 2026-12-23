@@ -106,7 +106,10 @@ app.get("/", (req, res) => {
     res.render("home.ejs");
 });
 
-
+// NEW: GET /contact shared layout ke saath static contact page render karta hai; koi form/API data write nahi hota.
+app.get("/contact", (req, res) => {
+    res.render("contact.ejs");
+});
 
 
 
