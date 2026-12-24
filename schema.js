@@ -17,7 +17,7 @@ module.exports.listingSchema = Joi.object({
     // Listing ka country string hona aur dena zaroori hai.
     country: Joi.string().required(),
     // Per-day price integer aur zero ya usse zyada ho sakti hai.
-    price: Joi.number().integer().min(0),
+     price: Joi.number().integer().min(0).required(),
   }).required(),
 });
 // Review create request ka expected body shape aur validation rules define karta hai.

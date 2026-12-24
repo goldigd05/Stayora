@@ -48,32 +48,19 @@ module.exports.isReviewAuthor = async (req, res, next) => {
         }
         next();   
 };
-      module.exports.validateListing = (req, res, next) => {
-    let { error } = listingSchema.validate(req.body);
-    // body ki chije aur  scheme me jo chije constrian set hai validate kro ki sahi hai ya glt amtch hai ya eror 
-
-    if (error) {
-        let errMsg = error.details.map((el) => el.message).join(",")
-        // NOTE: errMsg banaya gaya hai par response me use nahi hota; error object hi ExpressError ko diya ja raha hai.
-        // NOTE: Joi error object ko message banana simple readable validation text render na kare.
-        throw new ExpressError(400, error);
-    }
-    else {
-        next();
-    }
-    // if (!req.body.Lisiting) {
-    //     throw new ExpressError(400, "Send valid data  for listing");
-    // }
-}
+     module.exports.validateListing = (req, res, next) => {
+  const { error } = listingSchema.validate(req.body || {});
+  if (error) {
+    const errMsg = error.details.map((el) => el.message).join(", ");
+    throw new ExpressError(400, errMsg);
+  }
+  next();
+};
 module.exports.validateReview = (req, res, next) => {
-    let { error } = reviewSchema.validate(req.body);
-    if (error) {
-        let errMsg = error.details.map((el) => el.message).join(",")
-        // NOTE: errMsg create hota hai par throw kiye gaye error me use nahi hota.
-        // NOTE: Joi error object ko message dene se user-facing error text readable na ho sakta hai.
-        throw new ExpressError(400, error);
-    }
-    else {
-        next();
-    }
-}
+  const { error } = reviewSchema.validate(req.body || {});
+  if (error) {
+    const errMsg = error.details.map((el) => el.message).join(", ");
+    throw new ExpressError(400, errMsg);
+  }
+  next();
+};

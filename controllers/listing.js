@@ -88,3 +88,11 @@ module.exports.destroyListing = async (req, res) => {
     req.flash("success", "Listing Deleted");
     res.redirect("/listings");
 };
+module.exports.validateListing = (req, res, next) => {
+  const { error } = listingSchema.validate(req.body || {});
+  if (error) {
+    const errMsg = error.details.map((el) => el.message).join(", ");
+    throw new ExpressError(400, errMsg);
+  }
+  next();
+};
