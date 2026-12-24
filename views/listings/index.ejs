@@ -1,51 +1,42 @@
-<%# Saari listings cards mein. GET /listings isse render karta hai; q = search text. %>
+<%# Landing page: property / plot list karne walon aur dekhne walon ke liye %>
 <% layout("/layouts/boilerplate") %>
 
-<main class="listings-page py-4 py-lg-5">
-  <header class="listings-page-heading">
-    <div>
-      <span class="home-eyebrow">STAYORA COLLECTION</span>
-      <h1><%= q ? `Results for "${q}"` : "Find your next stay" %></h1>
-      <p><%= q ? "A few places that match your search." : "A handpicked mix of places to make your own." %></p>
+<main class="home-page py-4">
+  <section class="sell-hero">
+    <span class="home-eyebrow">BUY · SELL · SHOWCASE</span>
+    <h1>Have a property or plot to sell?</h1>
+    <p>Upload photos, add the price and location, and let people discover your place on Stayora.</p>
+    <div class="sell-hero-actions">
+      <a class="listings-create-link" href="/listings/new"><i class="fa-solid fa-upload" aria-hidden="true"></i> List your property</a>
+      <a class="sell-secondary-link" href="/listings">Browse all listings</a>
     </div>
-    <a class="listings-create-link" href="/listings/new">
-      <i class="fa-solid fa-plus" aria-hidden="true"></i> List your place
-    </a>
-  </header>
+  </section>
 
-  <% if (allListings.length === 0) { %>
-    <%# Search ya database khali ho %>
-    <section class="listings-empty-state" aria-live="polite">
-      <span class="listings-empty-icon"><i class="fa-solid fa-house-circle-exclamation" aria-hidden="true"></i></span>
-      <h2><%= q ? "No stays found just yet" : "Your next stay starts here" %></h2>
-      <p><%= q ? "Try another title, location, or country." : "There are no listings to show right now. Check back soon or add the first place." %></p>
-      <a href="<%= q ? '/listings' : '/listings/new' %>"><%= q ? "Browse all stays" : "Create a listing" %></a>
-    </section>
-  <% } else { %>
-    <section class="listing-card-grid" aria-label="Available stays">
-      <% for (const listing of allListings) { %>
-        <article class="listing-property-card">
-          <a class="listing-property-image-link" href="/listings/<%= listing._id %>">
-            <img src="<%= listing.image.url %>" alt="<%= listing.title %>" loading="lazy">
-          </a>
-          <div class="listing-property-content">
-            <a class="listing-property-title" href="/listings/<%= listing._id %>">
-              <h2><%= listing.title %></h2>
+  <section class="sell-steps" aria-label="How it works">
+    <article><i class="fa-solid fa-user-plus" aria-hidden="true"></i><h2>1. Create account</h2><p>Sign up or log in.</p></article>
+    <article><i class="fa-solid fa-camera" aria-hidden="true"></i><h2>2. Add details</h2><p>Photo, title, price and location.</p></article>
+    <article><i class="fa-solid fa-location-dot" aria-hidden="true"></i><h2>3. Get discovered</h2><p>Your listing appears with a map.</p></article>
+  </section>
+
+  <% if (recentListings.length) { %>
+    <section class="home-section">
+      <div class="home-section-heading">
+        <h2>Recently added</h2>
+        <a class="home-view-all" href="/listings">View all <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+      </div>
+      <div class="listing-card-grid">
+        <% for (const listing of recentListings) { %>
+          <article class="listing-property-card">
+            <a class="listing-property-image-link" href="/listings/<%= listing._id %>">
+              <img src="<%= listing.image.url %>" alt="<%= listing.title %>" loading="lazy">
             </a>
-            <p class="listing-property-location">
-              <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
-              <%= listing.location %><%= listing.country ? `, ${listing.country}` : "" %>
-            </p>
-            <% if (listing.description) { %>
-              <p class="listing-property-description"><%= listing.description %></p>
-            <% } %>
-            <p class="listing-property-price">
-              <strong><%= listing.price != null ? "₹" + listing.price.toLocaleString("en-IN") : "Price on request" %></strong>
-              <% if (listing.price != null) { %><span>/ Day</span><% } %>
-            </p>
-          </div>
-        </article>
-      <% } %>
+            <div class="listing-property-content">
+              <a class="listing-property-title" href="/listings/<%= listing._id %>"><h2><%= listing.title %></h2></a>
+              <p class="listing-property-location"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> <%= listing.location %>, <%= listing.country %></p>
+            </div>
+          </article>
+        <% } %>
+      </div>
     </section>
   <% } %>
 </main>

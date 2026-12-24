@@ -438,8 +438,28 @@ views/listings/index.ejs aur views/listings/show.ejs me in classes ka use hota h
     background-color: white;
 }
 
+/* Main buttons (Add, Edit, Save, Login, Sign Up) ek theme color mein */
 .add-btn {
-    background-color: #fe424d !important;
+    background-color: #0f766e !important;
+    border-color: #0f766e !important;
+    color: #fff !important;
+}
+
+.add-btn:hover {
+    background-color: #115e59 !important;
+    border-color: #115e59 !important;
+}
+
+/* Bootstrap CSS baad mein load hoti hai, isliye selector zyada specific hai; dark theme ka style same rehta hai */
+html:not([data-theme="dark"]) .btn.btn-success {
+    background-color: #0f766e;
+    border-color: #0f766e;
+    color: #fff;
+}
+
+html:not([data-theme="dark"]) .btn.btn-success:hover {
+    background-color: #115e59;
+    border-color: #115e59;
 }
 
 .show-img {
