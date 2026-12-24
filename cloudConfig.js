@@ -14,7 +14,7 @@ const storage= new CloudinaryStorage({
 cloudinary:cloudinary,
 params:{
 folder:'Stayora_DEV',
-allowedFormats:["png","jpg","pdf","jpeg"],
+allowedFormats:["png","jpg","jpeg"],
 },
 
 });
