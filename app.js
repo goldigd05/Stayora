@@ -153,7 +153,7 @@ app.use((err, req, res, next) => {
     res.status(statusCode).render("error.ejs", { err });
 });
 // Port 3000 par HTTP server shuru karta hai; NOTE: README me port 8080 likha hai, dono jagah ka port alag hai.
-app.listen(3000, () => {
+app.listen(process.env.PORT || 3000 , () => {
     console.log("Server listening at port  3000");
 });
 
