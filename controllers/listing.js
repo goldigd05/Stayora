@@ -47,7 +47,6 @@ module.exports.createListing = async (req, res ,next) => {
         newListing.image = { url: req.file.path, filename: req.file.filename };
     }
    let savedListings = await newListing.save();
-   console.log(savedListings);
     req.flash("success", "New Listing Created");
     res.redirect("/listings");
 };

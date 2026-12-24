@@ -27,6 +27,7 @@ const listingsRouter = require("./routes/listing.js");
 const reviewsRouter = require("./routes/review.js");
 // User sessions ko requests ke beech yaad rakhne wala middleware package.
 const session = require("express-session");
+const { MongoStore } = require('connect-mongo');
 // Request ke liye ek-baar dikhne wale success/error messages store karta hai.
 const flash = require("connect-flash")
 // Login state aur authentication lifecycle manage karta hai.
@@ -68,7 +69,20 @@ app.engine('ejs', ejsMate);
 // public/ ke static assets browser ko serve karta hai; routes ke baad rakha ho ya pehle, asset URLs isi se milte hain.
 app.use(express.static(path.join(__dirname, "/public")));
 // Session ki signing, persistence aur browser cookie options; Passport sessions ko isse pehle initialize nahi karna chahiye.
+
+
+const store=MongoStore.create({
+mongoUrl:MONGO_URL,
+crypto:{
+    secret:process.env.SECRET
+},
+touchAfter: 24*3600,
+});
+store.on("error", () =>{
+console.log("ERROR in MONGO SESSION " , err);
+});
 const sessionOptions = {
+    store,
     secret: process.env.SECRET,
     resave: false,
     saveUninitialized: true,
@@ -77,7 +91,9 @@ const sessionOptions = {
         maxAge: 7 * 24 * 60 * 60 * 1000,
         httpOnly: true,
     }
-}
+};
+
+
 // Request ke liye session banata/restore karta hai; Passport session middleware iske baad chalna zaroori hai.
 app.use(session(sessionOptions))
 // Flash message storage request/session ke saath attach karta hai; routes iske baad req.flash() use karte hain.
