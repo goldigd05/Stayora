@@ -1,18 +1,14 @@
-<%# File overview: Session flash success/error messages ko Bootstrap dismissible alerts me dikhata hai.
-res.locals ko app.js har request par populate karta hai; layouts/boilerplate.ejs is partial ko sab pages me include karta hai. %>
-<%# Success message sirf tab render hota hai jab success flash value maujood aur non-empty ho. %>
-<% if(success && success.length){ %>
-    <!-- sucees   ek aray hai jo flash ke hum save kr rhe hai hai ab vo arrya to ahi apr uske nader ka elemnt khali hai os we have to use success and condn for emyt arrya  -->
-    <div class="alert alert-success alert-dismissible fade show col-6 offset-3" role="alert">
-        <%= success %><%# Escaped output success text ko HTML markup ki tarah render nahi karta. %>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-    <% } %>
-        <%# Error alert sirf tab render hota hai jab error flash value maujood aur non-empty ho. %>
-        <% if(error && error.length){ %>
-            <!-- sucees   ek aray hai jo flash ke hum save kr rhe hai hai ab vo arrya to ahi apr uske nader ka elemnt khali hai os we have to use success and condn for emyt arrya  -->
-            <div class="alert alert-danger alert-dismissible fade show col-6 offset-3" role="alert">
-                <%= error %><%# Escaped output error text ko HTML markup ki tarah render nahi karta. %>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-            <% } %>
+<%# Success/error popup. Values app.js ke res.locals se aati hain. %>
+<% if (success && success.length) { %>
+  <div class="alert alert-success alert-dismissible fade show col-md-6 offset-md-3 mt-3" role="alert">
+    <%= success %>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+<% } %>
+
+<% if (error && error.length) { %>
+  <div class="alert alert-danger alert-dismissible fade show col-md-6 offset-md-3 mt-3" role="alert">
+    <%= error %>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+<% } %>

@@ -1,109 +1,106 @@
-<%# File overview: Ek listing ki detail, owner actions, review form aur existing reviews dikhata hai.
-    routes/listing.js ka GET /:id ise listing local ke saath render karta hai;
-    review requests routes/review.js ko jaati hain. %>
+<%# Ek listing ki detail, review form, reviews aur map. GET /listings/:id isse render karta hai. %>
 <% layout("/layouts/boilerplate") -%>
+
 <div class="row">
-    <div class="col-8 offset-3 mt-5">
-        <h3><%= listing.title %></h3>
+  <div class="col-md-8 offset-md-2 mt-4">
+    <h3><%= listing.title %></h3>
+
+    <%# Listing card %>
+    <div class="card show-card list-card mb-3">
+      <img src="<%= listing.image.url %>" class="card-img-top" alt="<%= listing.title %>">
+      <div class="card-body">
+        <p><i>Owned by <%= listing.owner?.username || "Unknown" %></i></p>
+        <p><%= listing.description %></p>
+        <p><%= listing.price != null ? "₹" + listing.price.toLocaleString("en-IN") : "N/A" %> / Day</p>
+        <p><%= listing.location %>, <%= listing.country %></p>
+      </div>
     </div>
 
-    <%# Listing detail card %>
-    <div class="card col-6 offset-3 show-card list-card">
-        <img src="<%= listing.image.url %>" class="card-img-top" alt="listing_image">
-        <div class="card-body">
-            <p><i>Owned by <%= listing.owner?.username || "Unknown" %></i></p>
-            <p><%= listing.description %></p>
-            <p><%= listing.price ? listing.price.toLocaleString("en-IN") : "N/A" %> / Day</p>
-            <p><%= listing.location %></p>
-            <p><%= listing.country %></p>
-        </div>
-    </div>
-
-    <%# Edit/Delete sirf listing owner ko dikhte hain %>
+    <%# Edit/Delete sirf owner ko dikhte hain (server par bhi isOwner check hai) %>
     <% if (currentUser && listing.owner && currentUser._id.equals(listing.owner._id)) { %>
-        <div class="btns">
-            <a href="/listings/<%= listing._id %>/edit" class="btn btn-dark add-btn mb-4 col-1 offset-3">Edit</a>
-            <form method="POST" action="/listings/<%= listing._id %>?_method=DELETE">
-                <button class="btn btn-dark mb-4 offset-5">Delete</button>
-            </form>
-        </div>
+      <div class="d-flex gap-3 mb-3">
+        <a href="/listings/<%= listing._id %>/edit" class="btn btn-dark add-btn">Edit</a>
+        <form method="POST" action="/listings/<%= listing._id %>?_method=DELETE"
+              onsubmit="return confirm('Delete this listing?')">
+          <button class="btn btn-dark">Delete</button>
+        </form>
+      </div>
     <% } %>
 
-    <div class="col-8 offset-3 mt-3 mb-3">
-        <hr>
+    <hr>
 
-        <%# Review form %>
-        <% if (currentUser) { %>
-            <h4>Leave a Review</h4>
-            <form novalidate class="needs-validation" action="/listings/<%= listing._id %>/reviews" method="POST">
-                <div class="mb-3 mt-3">
-                    <label class="form-label">Rating</label>
-                    <fieldset class="starability-slot">
-                        <input type="radio" id="no-rate" class="input-no-rate" name="review[rating]" value="1" checked aria-label="No rating.">
-                        <input type="radio" id="first-rate1" name="review[rating]" value="1">
-                        <label for="first-rate1" title="Terrible">1 star</label>
-                        <input type="radio" id="first-rate2" name="review[rating]" value="2">
-                        <label for="first-rate2" title="Not good">2 stars</label>
-                        <input type="radio" id="first-rate3" name="review[rating]" value="3">
-                        <label for="first-rate3" title="Average">3 stars</label>
-                        <input type="radio" id="first-rate4" name="review[rating]" value="4">
-                        <label for="first-rate4" title="Very good">4 stars</label>
-                        <input type="radio" id="first-rate5" name="review[rating]" value="5">
-                        <label for="first-rate5" title="Amazing">5 stars</label>
-                    </fieldset>
-                </div>
+    <%# Review form: sirf logged-in user %>
+    <% if (currentUser) { %>
+      <h4>Leave a Review</h4>
+      <form method="POST" action="/listings/<%= listing._id %>/reviews" class="needs-validation" novalidate>
+        <div class="mb-3">
+          <label class="form-label">Rating</label>
+          <fieldset class="starability-slot">
+            <input type="radio" id="no-rate" class="input-no-rate" name="review[rating]" value="1" checked aria-label="No rating.">
+            <input type="radio" id="first-rate1" name="review[rating]" value="1">
+            <label for="first-rate1" title="Terrible">1 star</label>
+            <input type="radio" id="first-rate2" name="review[rating]" value="2">
+            <label for="first-rate2" title="Not good">2 stars</label>
+            <input type="radio" id="first-rate3" name="review[rating]" value="3">
+            <label for="first-rate3" title="Average">3 stars</label>
+            <input type="radio" id="first-rate4" name="review[rating]" value="4">
+            <label for="first-rate4" title="Very good">4 stars</label>
+            <input type="radio" id="first-rate5" name="review[rating]" value="5">
+            <label for="first-rate5" title="Amazing">5 stars</label>
+          </fieldset>
+        </div>
 
-                <div class="mb-3 mt-3">
-                    <label for="comment" class="form-label">Comment</label>
-                    <textarea name="review[comment]" id="comment" cols="30" rows="5" class="form-control" required></textarea>
-                    <div class="invalid-feedback">Please enter your review</div>
-                </div>
+        <div class="mb-3">
+          <label for="comment" class="form-label">Comment</label>
+          <textarea id="comment" name="review[comment]" rows="4" class="form-control" minlength="5" required></textarea>
+          <div class="invalid-feedback">Please write at least 5 characters</div>
+        </div>
 
-                <button class="btn btn-outline-dark">Submit</button>
-            </form>
-        <% } else { %>
-            <p>Please <a href="/login">login</a> to leave a review.</p>
-        <% } %>
+        <button class="btn btn-outline-dark">Submit</button>
+      </form>
+    <% } else { %>
+      <p>Please <a href="/login">login</a> to leave a review.</p>
+    <% } %>
 
-        <%# Existing reviews %>
-        <% if (listing.reviews.length > 0) { %>
-            <hr>
-            <p><b>All Reviews</b></p>
-            <div class="row">
-                <% for (let review of listing.reviews) { %>
-                    <div class="card ms-3 mb-3" style="width: 18rem;">
-                        <div class="card-body">
-                            <h5 class="card-title"><%= review.author?.username || "Unknown" %></h5>
-                            <p class="starability-result card-text" data-rating="<%= review.rating %>">
-                                Rated: <%= review.rating %> stars
-                            </p>
-                            <p class="card-text"><%= review.comment %></p>
-                        </div>
+    <%# Reviews list; delete button sirf review likhne wale ko %>
+    <% if (listing.reviews.length > 0) { %>
+      <hr>
+      <h5>All Reviews</h5>
+      <div class="row">
+        <% for (let review of listing.reviews) { %>
+          <div class="col-md-6 mb-3">
+            <div class="card h-100">
+              <div class="card-body">
+                <h5 class="card-title"><%= review.author?.username || "Unknown" %></h5>
+                <p class="starability-result card-text" data-rating="<%= review.rating %>">
+                  Rated: <%= review.rating %> stars
+                </p>
+                <p class="card-text"><%= review.comment %></p>
 
-                        <% if (currentUser && review.author && currentUser._id.equals(review.author._id)) { %>
-                            <form class="mb-3" method="POST" action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE">
-                                <button class="btn btn-sm btn-dark">DELETE</button>
-                            </form>
-                        <% } %>
-                    </div>
+                <% if (currentUser && review.author && currentUser._id.equals(review.author._id)) { %>
+                  <form method="POST" action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE">
+                    <button class="btn btn-sm btn-dark">Delete</button>
+                  </form>
                 <% } %>
+              </div>
             </div>
+          </div>
         <% } %>
-    </div>
+      </div>
+    <% } %>
 
-    <%# Map section %>
-    <div class="col-8 offset-3 mb-3">
-        <h4>Where you'll be</h4>
-        <%# CHANGED: Escaped map config DOM attributes se JS tak jata hai, isliye token/listing globals missing nahi hote. %>
-        <div id="map"
-            data-map-token="<%= process.env.MAP_TOKEN || '' %>"
-            data-coordinates="<%= JSON.stringify(listing.geometry && listing.geometry.coordinates ? listing.geometry.coordinates : []) %>"
-            data-map-query="<%= [listing.location, listing.country].filter(Boolean).join(', ') %>"
-            data-listing-title="<%= listing.title %>"
-            aria-label="Map showing <%= listing.location %>"></div>
-        <%# NEW: Token, coordinates ya map service me issue ho to user ko visible status dikhata hai. %>
-        <p class="map-status" id="map-status" role="status" hidden></p>
+    <%# Map: data attributes se public/js/map.js token aur coordinates padhta hai %>
+    <div class="mt-4 mb-4">
+      <h4>Where you'll be</h4>
+      <div id="map"
+        data-map-token="<%= process.env.MAP_TOKEN || '' %>"
+        data-coordinates="<%= JSON.stringify(listing.geometry?.coordinates || []) %>"
+        data-map-query="<%= [listing.location, listing.country].filter(Boolean).join(', ') %>"
+        data-listing-title="<%= listing.title %>"
+        aria-label="Map showing <%= listing.location %>"></div>
+      <p class="map-status" id="map-status" role="status" hidden></p>
     </div>
+  </div>
 </div>
 
 <script src="/js/map.js"></script>

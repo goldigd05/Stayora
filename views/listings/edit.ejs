@@ -1,100 +1,55 @@
-<%# File overview: Existing listing fields ko edit karne ka form dikhata hai.
-Isme shared layout, listing values aur PUT override form hai; routes/listing.js ka GET /:id/edit ise listing local ke saath render karta hai. %>
+<%# Listing edit form. GET /listings/:id/edit isse render karta hai, submit PUT /listings/:id par jata hai. %>
 <% layout("/layouts/boilerplate") -%>
 
-    <%# Edit form listing ID ke saath POST bhejta hai; _method=PUT ko method-override middleware PUT request banata hai. %>
-    <body>
-        <div class="row mt-5">
-            <div class="col-8 offset-2">
+<div class="row mt-5 mb-4">
+  <div class="col-md-8 offset-md-2">
+    <h1 class="mb-4">Update Listing</h1>
 
-                <h1>Welcome, Update Listings</h1>
-                <br>
-                <form method="POST" action="/listings/<%= listing._id %>?_method=PUT" novalidate
-                    class="needs-validation" enctype="multipart/form-data">
-                    <div class="mb-3">
-                        <label for="title" class="form-label">Title</label>
-                        <%# listing.* values escaped output ke roop me form fields me pehle se bhare jaate hain. %>
-                        <input name="listing[title]" value="<%= listing.title %>" type="text" class="form-control"
-                            required>
-                        <div class="valid-feedback">
-                            Title looks good
-                        </div>
-                        <div class="invalid-feedback">
-                            please enter title
-                        </div>
+    <%# HTML form PUT nahi bhejta, isliye ?_method=PUT (method-override) %>
+    <form method="POST" action="/listings/<%= listing._id %>?_method=PUT"
+          enctype="multipart/form-data" class="needs-validation" novalidate>
 
-                    </div>
-                    <div class="mb-3"><label for="description" class="form-label">Description</label>
-                        <%# Textarea me current description set hota hai; submit hone par listing[description] req.body me aata hai. %>
-                        <textarea name="listing[description]" type="text" class="form-control"
-                            required><%= listing.description %></textarea>
-                        <div class="valid-feedback">
-                            Description is lookes detailed
-                        </div>
-                        <div class="invalid-feedback">
-                            please enter detailed description
-                        </div>
+      <div class="mb-3">
+        <label for="title" class="form-label">Title</label>
+        <input id="title" name="listing[title]" type="text" class="form-control" value="<%= listing.title %>" required />
+        <div class="invalid-feedback">Please enter a title</div>
+      </div>
 
-                    </div>
-                    <div class="mb-3">
-                        <label for="image" class="form-label">Replace with new image (optional)</label>
-                       <div class="mb-3">
-                          Current listing image
-                          <img src ="<%= originalImageUrl   %>"  />
-                       </div>
-                     
-                     
-                       <input id="image" name="listing[image]" type="file" accept="image/*" class="form-control">
-                    
-                    
-                    </div>
+      <div class="mb-3">
+        <label for="description" class="form-label">Description</label>
+        <textarea id="description" name="listing[description]" class="form-control" rows="3" required><%= listing.description %></textarea>
+        <div class="invalid-feedback">Please enter a description</div>
+      </div>
 
-                    <%# Price aur country fields ek responsive Bootstrap row me aate hain. %>
-                    <div class="row">
-                        <div class="mb-3 col-md-4">
-                            <label for="price" class="form-label">Price</label>
-                            <input name="listing[price]" value="<%= listing.price %>" type="number" class="form-control"
-                                required>
-                            <div class="valid-feedback">
-                                Price is looks real
-                            </div>
-                            <div class="invalid-feedback">
-                                please enter valid price
-                            </div>
-                        </div>
-                        <div class="mb-3 col-md-8">
-                            <label for="country" class="form-label">Country</label>
-                            <input name="listing[country]" value="<%= listing.country %>" type="text"
-                                class="form-control" required>
-                            <div class="invalid-feedback">
-                                please enter country name
-                            </div>
-                        </div>
-                    </div>
+      <%# Nayi image optional hai; na chuno to purani rahegi %>
+      <div class="mb-3">
+        <p class="mb-1">Current image</p>
+        <img src="<%= originalImageUrl %>" alt="Current listing image" class="rounded mb-3" style="width: 250px; max-width: 100%;">
+        <label for="image" class="form-label d-block">Replace image (optional)</label>
+        <input id="image" name="listing[image]" type="file" accept=".jpg,.jpeg,.png" class="form-control" />
+      </div>
 
-                    <%# Listing destination/location ko editable text field ke roop me rakhta hai. %>
-                    <div class="mb-3"><label for="location" class="form-label">Location</label>
-                        <input name="listing[location]" value="<%= listing.location %>" type="text" class="form-control"
-                            required>
-                        <div class="invalid-feedback">
-                            please enter your location
-                        </div>
-                    </div>
-
-                    <button class="btn btn-dark add-btn mt-3 mb-3">Edit</button>
-
-                </form>
-
-            </div>
+      <div class="row">
+        <div class="mb-3 col-md-4">
+          <label for="price" class="form-label">Price (per day)</label>
+          <input id="price" name="listing[price]" type="number" min="0" step="1" class="form-control" value="<%= listing.price %>" required />
+          <div class="invalid-feedback">Please enter a valid price (0 or more)</div>
         </div>
 
-        <!-- <form method="POST" action="/listings/<%= listing._id %>?_method=PUT">
-            <input name="listing[title]" value="<%= listing.title %>" type="text"><br>
-            <textarea name="listing[description]" type="text"></textarea><br>
-            <input name="listing[image]" type="file" accept="image/*"><br>
-            <input name="listing[price]" value="<%= listing.price %>" type="number"><br>
-            <input name="listing[location]" value="<%= listing.location %>" type="text"><br>
-            <input name="listing[country]" value="<%= listing.country %>" type="text"><br>
-            <button>Edit</button>
-        </form> -->
-    </body>
+        <div class="mb-3 col-md-8">
+          <label for="country" class="form-label">Country</label>
+          <input id="country" name="listing[country]" type="text" class="form-control" value="<%= listing.country %>" required />
+          <div class="invalid-feedback">Please enter a country</div>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label for="location" class="form-label">Location</label>
+        <input id="location" name="listing[location]" type="text" class="form-control" value="<%= listing.location %>" required />
+        <div class="invalid-feedback">Please enter a location</div>
+      </div>
+
+      <button type="submit" class="btn btn-dark add-btn mt-2">Save changes</button>
+    </form>
+  </div>
+</div>

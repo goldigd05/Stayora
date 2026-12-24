@@ -1,54 +1,51 @@
-<%# CHANGED: Listing index ab existing Listing fields ko responsive property-card layout me render karta hai. %>
-<% layout("./layouts/boilerplate") %>
+<%# Saari listings cards mein. GET /listings isse render karta hai; q = search text. %>
+<% layout("/layouts/boilerplate") %>
 
-<%# CHANGED: Results heading aur create-listing shortcut ko clean responsive header me rakhta hai. %>
 <main class="listings-page py-4 py-lg-5">
-    <header class="listings-page-heading">
-        <div>
-            <span class="home-eyebrow">STAYORA COLLECTION</span>
-            <h1><%= q ? `Results for "${q}"` : "Find your next stay" %></h1>
-            <p><%= q ? "A few places that match your search." : "A handpicked mix of places to make your own." %></p>
-        </div>
-        <a class="listings-create-link" href="/listings/new">
-            <i class="fa-solid fa-plus" aria-hidden="true"></i> List your place
-        </a>
-    </header>
+  <header class="listings-page-heading">
+    <div>
+      <span class="home-eyebrow">STAYORA COLLECTION</span>
+      <h1><%= q ? `Results for "${q}"` : "Find your next stay" %></h1>
+      <p><%= q ? "A few places that match your search." : "A handpicked mix of places to make your own." %></p>
+    </div>
+    <a class="listings-create-link" href="/listings/new">
+      <i class="fa-solid fa-plus" aria-hidden="true"></i> List your place
+    </a>
+  </header>
 
-    <%# CHANGED: Empty search/database response me clear message aur working links dikhata hai. %>
-    <% if (allListings.length === 0) { %>
-        <section class="listings-empty-state" aria-live="polite">
-            <span class="listings-empty-icon"><i class="fa-solid fa-house-circle-exclamation" aria-hidden="true"></i></span>
-            <h2><%= q ? "No stays found just yet" : "Your next stay starts here" %></h2>
-            <p><%= q ? "Try another title, location, or country." : "There are no listings to show right now. Check back soon or add the first place." %></p>
-            <a href="<%= q ? '/listings' : '/listings/new' %>"><%= q ? "Browse all stays" : "Create a listing" %></a>
-        </section>
-    <% } else { %>
-        <%# CHANGED: Har database listing apne existing detail URL par jaane wale image/title card me render hoti hai. %>
-        <section class="listing-card-grid" aria-label="Available stays">
-            <% for (const listing of allListings) { %>
-                <article class="listing-property-card">
-                    <a class="listing-property-image-link" href="/listings/<%= listing._id %>">
-                        <img src="<%= listing.image.url %>" alt="<%= listing.title %>" loading="lazy">
-                    </a>
-                    <div class="listing-property-content">
-                        <a class="listing-property-title" href="/listings/<%= listing._id %>">
-                            <h2><%= listing.title %></h2>
-                        </a>
-                        <p class="listing-property-location">
-                            <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
-                            <%= listing.location %><%= listing.country ? `, ${listing.country}` : "" %>
-                        </p>
-                        <% if (listing.description) { %>
-                            <p class="listing-property-description"><%= listing.description %></p>
-                        <% } %>
-                        <p class="listing-property-price">
-                            <%# CHANGED: Currency/model field nahi hai, isliye purana numeric price aur daily unit dikhate hain. %>
-                            <strong><%= listing.price != null ? listing.price.toLocaleString("en-IN") : "Price on request" %></strong>
-                            <span>/ Day</span>
-                        </p>
-                    </div>
-                </article>
+  <% if (allListings.length === 0) { %>
+    <%# Search ya database khali ho %>
+    <section class="listings-empty-state" aria-live="polite">
+      <span class="listings-empty-icon"><i class="fa-solid fa-house-circle-exclamation" aria-hidden="true"></i></span>
+      <h2><%= q ? "No stays found just yet" : "Your next stay starts here" %></h2>
+      <p><%= q ? "Try another title, location, or country." : "There are no listings to show right now. Check back soon or add the first place." %></p>
+      <a href="<%= q ? '/listings' : '/listings/new' %>"><%= q ? "Browse all stays" : "Create a listing" %></a>
+    </section>
+  <% } else { %>
+    <section class="listing-card-grid" aria-label="Available stays">
+      <% for (const listing of allListings) { %>
+        <article class="listing-property-card">
+          <a class="listing-property-image-link" href="/listings/<%= listing._id %>">
+            <img src="<%= listing.image.url %>" alt="<%= listing.title %>" loading="lazy">
+          </a>
+          <div class="listing-property-content">
+            <a class="listing-property-title" href="/listings/<%= listing._id %>">
+              <h2><%= listing.title %></h2>
+            </a>
+            <p class="listing-property-location">
+              <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+              <%= listing.location %><%= listing.country ? `, ${listing.country}` : "" %>
+            </p>
+            <% if (listing.description) { %>
+              <p class="listing-property-description"><%= listing.description %></p>
             <% } %>
-        </section>
-    <% } %>
+            <p class="listing-property-price">
+              <strong><%= listing.price != null ? "₹" + listing.price.toLocaleString("en-IN") : "Price on request" %></strong>
+              <% if (listing.price != null) { %><span>/ Day</span><% } %>
+            </p>
+          </div>
+        </article>
+      <% } %>
+    </section>
+  <% } %>
 </main>
