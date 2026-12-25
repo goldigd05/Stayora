@@ -23,7 +23,7 @@
                   <div class="d-flex gap-2">
                     <a class="btn btn-sm btn-dark" href="/listings/<%= place._id %>/edit">Edit</a>
                     <form method="POST" action="/listings/<%= place._id %>?_method=DELETE"
-                          onsubmit="return confirm('Delete this place?')">
+                          data-confirm="Delete this place?">
                       <button class="btn btn-sm btn-danger">Delete</button>
                     </form>
                   </div>

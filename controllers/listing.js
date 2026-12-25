@@ -176,6 +176,7 @@ module.exports.createReport = async (req, res) => {
       place: listing._id,
       reporter: req.user._id,
       reason: req.body.reason,
+      reportType: req.body.reportType,
     });
     req.flash("success", "Report submitted");
   } catch (err) {

@@ -39,4 +39,22 @@ module.exports.reviewSchema = Joi.object({
 
 module.exports.reportSchema = Joi.object({
   reason: Joi.string().trim().min(3).max(500).required(),
+  reportType: Joi.string()
+    .valid("Info is outdated", "Incorrect information", "Safety concern", "Other")
+    .default("Other"),
+});
+
+module.exports.lastVerifiedSchema = Joi.object({
+  lastVerified: Joi.date().required(),
+});
+
+module.exports.changePasswordSchema = Joi.object({
+  currentPassword: Joi.string().required(),
+  newPassword: Joi.string().min(8).max(128).required(),
+  confirmPassword: Joi.string().valid(Joi.ref("newPassword")).required(),
+});
+
+module.exports.deleteAccountSchema = Joi.object({
+  currentPassword: Joi.string().required(),
+  confirmAccountDeletion: Joi.string().valid("DELETE").required(),
 });

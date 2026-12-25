@@ -107,7 +107,7 @@
   </div>
 </div>
 
-<script>
+<script nonce="<%= cspNonce %>">
   // Check photo count and size before submit (server checks too)
   const photoInput = document.getElementById("images");
   photoInput.addEventListener("change", () => {

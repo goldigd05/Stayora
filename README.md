@@ -1,101 +1,57 @@
-
-<!-- File overview: Stayora project ka overview, features, setup steps aur folder structure batata hai.
-Isme project documentation hai; app.js aur project ke package scripts/dependencies se iska sambandh hai,
-lekin ise runtime par koi file import nahi karti. -->
-
 # Stayora
 
-An Airbnb-style full stack web application where users can browse, create, edit and delete property listings and leave reviews on them.
-
-> Status: actively being built. Authentication and owner permissions are in progress.
+Stayora helps travelers discover places, plan trip budgets, and share reviews.
 
 ## Features
 
-- Browse all listings with title, image, price and location
-- Upload listing images to Cloudinary and store the direct secure URL in `listing.image`
-- Create, view, edit and delete listings (full CRUD)
-- Add and delete reviews with a 1 to 5 star rating on each listing
-- Deleting a listing also deletes all of its reviews (Mongoose post-middleware)
-- Server-side validation using Joi, plus client-side Bootstrap form validation
-- Flash messages for success and error feedback
-- Centralized error handling with a custom `ExpressError` class and a 404 page
+- Browse, search, filter, and map places; view estimated travel costs and last-verified dates.
+- Register and sign in; manage your places and reviews from your dashboard.
+- Add one review per place, including an optional amount spent; view rating summaries.
+- Report place information and review reports from the admin page.
+- Admins can manage users, places, reviews, and reports.
+- Change your password or delete your account and associated content in Settings.
+- Upload place photos to Cloudinary; protect forms with validation, access checks, and CSRF checks.
 
-## Tech Stack
+## Requirements
 
-| Layer | Technology |
-|---|---|
-| Runtime and server | Node.js, Express.js |
-| Database | MongoDB with Mongoose |
-| Templating | EJS, ejs-mate (layouts and partials) |
-| Styling | Bootstrap 5, custom CSS |
-| Validation | Joi |
-| Sessions and messages | express-session, connect-flash |
-| Other | method-override, dotenv, Cloudinary image uploads |
+- Node.js 26.14.0
+- MongoDB
+- Cloudinary account for photo uploads
+- Mapbox token for maps
 
-## Project Structure
+## Setup
 
-```
-Stayora/
-├── app.js            # Server setup, middleware, routes
-├── schema.js         # Joi validation schemas
-├── models/           # Mongoose models (Listing, Review)
-├── routes/           # Express routers (listings, reviews)
-├── views/            # EJS templates (layouts, includes, listings)
-├── public/           # Static CSS and JS
-├── utils/            # ExpressError, wrapAsync
-└── init/             # Sample data and database seeding script
-```
+1. Install dependencies:
 
-## Getting Started
-
-1. Clone the repository
-
-   ```bash
-   git clone [your-repo-url]
-   cd Stayora
-   ```
-
-2. Install dependencies
-
-   ```bash
+   ```sh
    npm install
    ```
 
-3. Create a `.env` file in the project root
+2. Create a `.env` file in the project root and provide values for the environment variable names below.
 
-   ```
-   MONGO_URL=your_mongodb_connection_string
-   SECRET=your_session_secret
-   CLOUDINARY_CLOUD_NAME=your_cloudinary_cloud_name
-   CLOUDINARY_API_KEY=your_cloudinary_api_key
-   CLOUDINARY_API_SECRET=your_cloudinary_api_secret
-   ```
+3. Start the app:
 
-4. (Optional) Seed the database with sample listings
-
-   ```bash
-   node init/index.js
-   ```
-
-5. Start the server
-
-   ```bash
+   ```sh
    node app.js
    ```
 
-   The app runs at `http://localhost:8080/listings`.
+   Open `http://localhost:3000`.
 
-## Roadmap
+4. Run the automated tests:
 
-- [ ] User signup and login (Passport.js)
-- [ ] Owner-only edit and delete permissions
-- [x] Listing image upload (Multer memory storage with image bytes in MongoDB)
-- [ ] Map view for listing locations
-- [ ] Search and category filters
-- [ ] Deployment with a live demo link
+   ```sh
+   npm test
+   ```
 
+   Tests use an in-memory MongoDB instance and do not need a configured database.
 
-## Author
+## Environment variables
 
-Goldi 
-
+- `MONGO_URL`
+- `SECRET`
+- `CLOUD_NAME`
+- `CLOUD_API_KEY`
+- `CLOUD_API_SECRET`
+- `MAP_TOKEN`
+- `PORT` (optional)
+- `NODE_ENV` (optional)

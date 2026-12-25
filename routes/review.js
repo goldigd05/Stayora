@@ -4,18 +4,10 @@
 
 // Express Router review endpoints ko ek module me group karta hai.
 const express = require("express");
-// NOTE: ejs import yahan directly use nahi hota.
-const ejs = require("ejs");
 // Async errors ko Express error handler tak forward karta hai; utils/wrapAsync.js me defined hai.
 const wrapAsync = require("../utils/wrapAsync.js");
 // Review validation rules schema.js me define hain.
 
-// Validation failure ko HTTP status ke saath dikhane wala custom error; utils/ExpressError.js me defined hai.
-const ExpressError = require("../utils/ExpressError.js");
-// Review MongoDB model; models/review.js me defined hai.
-const Review = require("../models/review.js");
-// Listing MongoDB model; models/listing.js me defined hai.
-const Listing = require("../models/listing.js");
 const { isLoggedIn } = require("../middleware.js");
 // mergeParams parent route ka :id parameter is child router me available karta hai.
 const router = express.Router({ mergeParams: true });
@@ -25,17 +17,15 @@ const reviewController = require("../controllers/review.js");
 
 // Request body ke review object ko reviewSchema ke against validate karta hai.
 // Kab chalta hai: POST /listings/:id/reviews par review save karne se pehle.
-// Valid input par next(); invalid par ExpressError throw hota hai.
+// Invalid input redirects with a validation message.
 
 // POST /listings/:id/reviews: parent listing me naya review add karta hai.
 // Input req.params.id aur req.body.review; saved review ke baad success flash aur listing detail par redirect.
-// NOTE: Route me login/ownership middleware nahi hai; listing na milne par listing.reviews access error de sakta hai.
 router.post("/", isLoggedIn, validateReview, wrapAsync(reviewController.createReview));
 
 // DELETE /listings/:id/reviews/:reviewId: listing se review reference hatata hai aur review document delete karta hai.
 // Input parent listing ID aur reviewId; output success flash aur listing detail par redirect.
-// NOTE: Route me authentication/authorization check nahi hai.
-router.delete("/:reviewId", isLoggedIn,isReviewAuthor, wrapAsync(reviewController.deleteReview));
+router.delete("/:reviewId", isLoggedIn, isReviewAuthor, wrapAsync(reviewController.deleteReview));
 
 // Review router ko app.js me parent listing reviews path ke neeche mount karne ke liye export karta hai.
 module.exports = router;

@@ -36,6 +36,15 @@ if (stayoraSearchArea && stayoraSearchToggle) {
     })
 }
 
+document.addEventListener('submit', (event) => {
+    if (!(event.target instanceof HTMLFormElement)) return
+
+    const confirmation = event.target.dataset.confirm
+    if (confirmation && !window.confirm(confirmation)) {
+        event.preventDefault()
+    }
+})
+
 /* NEW: Theme selection sab routes par apply karke browser storage me yaad rakhta hai. */
 const stayoraThemeToggle = document.querySelector('.stayora-theme-toggle')
 

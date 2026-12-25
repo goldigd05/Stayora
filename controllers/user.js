@@ -1,6 +1,21 @@
 const User = require("../models/user.js");
 const Listing = require("../models/listing.js");
 const Review = require("../models/review.js");
+const Report = require("../models/report.js");
+const { cloudinary } = require("../cloudConfig.js");
+
+const removePhotos = async (images = []) => {
+  const filenames = [...new Set(
+    images
+      .filter((image) => image?.filename && image.filename !== "listingimage")
+      .map((image) => image.filename)
+  )];
+  const results = await Promise.allSettled(
+    filenames.map((filename) => cloudinary.uploader.destroy(filename))
+  );
+  const failed = results.find((result) => result.status === "rejected");
+  if (failed) throw failed.reason;
+};
 
 module.exports.isUserSignedIn = (req, res) => {
   res.render("users/signup.ejs");
@@ -66,4 +81,61 @@ module.exports.dashboard = async (req, res) => {
   }
 
   res.render("users/dashboard.ejs", { myPlaces, myReviews });
+};
+
+module.exports.renderSettings = (req, res) => {
+  res.render("users/settings.ejs");
+};
+
+module.exports.changePassword = async (req, res, next) => {
+  try {
+    await req.user.changePassword(req.body.currentPassword, req.body.newPassword);
+  } catch (err) {
+    if (err.name === "IncorrectPasswordError") {
+      req.flash("error", "Current password is incorrect");
+      return res.redirect("/settings");
+    }
+    throw err;
+  }
+  await User.updateOne({ _id: req.user._id }, { $inc: { sessionVersion: 1 } });
+  req.logout((err) => {
+    if (err) return next(err);
+    req.flash("success", "Password changed. Please log in again.");
+    res.redirect("/login");
+  });
+};
+
+module.exports.deleteAccount = async (req, res, next) => {
+  const { user } = await req.user.authenticate(req.body.currentPassword);
+  if (!user) {
+    req.flash("error", "Current password is incorrect");
+    return res.redirect("/settings");
+  }
+
+  const userId = req.user._id;
+  const listings = await Listing.find({ owner: userId });
+  const authoredReviews = await Review.find({ author: userId }).select("_id");
+  const reviewIds = authoredReviews.map((review) => review._id);
+  const listingPhotos = listings.flatMap((listing) => [
+    ...(listing.images || []),
+    listing.image,
+  ]);
+  await removePhotos(listingPhotos);
+
+  if (reviewIds.length) {
+    await Listing.updateMany(
+      { reviews: { $in: reviewIds } },
+      { $pull: { reviews: { $in: reviewIds } } }
+    );
+  }
+  await Review.deleteMany({ author: userId });
+  await Promise.all(listings.map((listing) => Listing.findByIdAndDelete(listing._id)));
+  await Report.deleteMany({ reporter: userId });
+  await User.findByIdAndDelete(userId);
+
+  req.logout((err) => {
+    if (err) return next(err);
+    req.flash("success", "Your account and its content have been deleted");
+    res.redirect("/listings");
+  });
 };

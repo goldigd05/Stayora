@@ -1,6 +1,6 @@
 const express = require("express");
 const wrapAsync = require("../utils/wrapAsync.js");
-const { isLoggedIn, isAdmin } = require("../middleware.js");
+const { isLoggedIn, isAdmin, validateLastVerified } = require("../middleware.js");
 const adminController = require("../controllers/admin.js");
 
 const router = express.Router();
@@ -10,5 +10,12 @@ router.post("/reports/:reportId/resolve", isLoggedIn, isAdmin, wrapAsync(adminCo
 router.post("/listings/:id/delete", isLoggedIn, isAdmin, wrapAsync(adminController.deletePlace));
 router.post("/users/:id/delete", isLoggedIn, isAdmin, wrapAsync(adminController.deleteUser));
 router.post("/reviews/:id/delete", isLoggedIn, isAdmin, wrapAsync(adminController.deleteReview));
+router.post(
+  "/listings/:id/verify",
+  isLoggedIn,
+  isAdmin,
+  validateLastVerified,
+  wrapAsync(adminController.verifyPlace)
+);
 
 module.exports = router;

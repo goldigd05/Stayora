@@ -1,0 +1,47 @@
+<% layout("/layouts/boilerplate") -%>
+
+<div class="container py-4" style="max-width: 760px">
+  <h1 class="mb-4">Account settings</h1>
+
+  <section class="place-box">
+    <h2 class="place-heading">Change password</h2>
+    <form method="POST" action="/settings/password">
+      <div class="mb-3">
+        <label for="currentPassword" class="form-label">Current password</label>
+        <input id="currentPassword" name="currentPassword" type="password" class="form-control"
+               autocomplete="current-password" required>
+      </div>
+      <div class="mb-3">
+        <label for="newPassword" class="form-label">New password</label>
+        <input id="newPassword" name="newPassword" type="password" class="form-control"
+               minlength="8" maxlength="128" autocomplete="new-password" required>
+        <div class="form-text">Use at least 8 characters.</div>
+      </div>
+      <div class="mb-3">
+        <label for="confirmPassword" class="form-label">Confirm new password</label>
+        <input id="confirmPassword" name="confirmPassword" type="password" class="form-control"
+               minlength="8" maxlength="128" autocomplete="new-password" required>
+      </div>
+      <button class="btn btn-dark">Change password</button>
+    </form>
+  </section>
+
+  <section class="place-box border-danger">
+    <h2 class="place-heading text-danger">Delete account</h2>
+    <p>This permanently deletes your account, places, photos, reviews, and reports. This cannot be undone.</p>
+    <form method="POST" action="/settings/delete"
+          data-confirm="Permanently delete your account and all of its content?">
+      <div class="mb-3">
+        <label for="deleteCurrentPassword" class="form-label">Confirm your password</label>
+        <input id="deleteCurrentPassword" name="currentPassword" type="password" class="form-control"
+               autocomplete="current-password" required>
+      </div>
+      <div class="mb-3">
+        <label for="confirmAccountDeletion" class="form-label">Type DELETE to confirm</label>
+        <input id="confirmAccountDeletion" name="confirmAccountDeletion" type="text" class="form-control"
+               autocomplete="off" required>
+      </div>
+      <button class="btn btn-danger">Delete my account</button>
+    </form>
+  </section>
+</div>

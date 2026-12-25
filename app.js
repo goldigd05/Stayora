@@ -1,5 +1,6 @@
 // Express server: DB, session, auth aur routes ka setup
 require("dotenv").config();
+const crypto = require("crypto");
 const express = require("express");
 const mongoose = require("mongoose");
 const path = require("path");
@@ -24,10 +25,6 @@ const adminRouter = require("./routes/admin.js");
 const app = express();
 const MONGO_URL = process.env.MONGO_URL;
 const isProduction = process.env.NODE_ENV === "production";
-
-mongoose.connect(MONGO_URL)
-  .then(() => console.log("Connected to db"))
-  .catch((err) => console.log(err));
 
 // Render proxy ke peeche HTTPS pehchanne ke liye
 app.set("trust proxy", 1);
@@ -56,19 +53,67 @@ app.use((req, res, next) => {
   }
   next();
 });
+app.use((req, res, next) => {
+  res.locals.cspNonce = crypto.randomBytes(16).toString("base64");
+  next();
+});
+const cspNonceSource = (req, res) => `'nonce-${res.locals.cspNonce}'`;
 app.use(helmet({
-  contentSecurityPolicy: false, // warna Bootstrap aur Mapbox block ho sakte hain
+  contentSecurityPolicy: {
+    useDefaults: false,
+    directives: {
+      defaultSrc: ["'self'"],
+      baseUri: ["'self'"],
+      connectSrc: [
+        "'self'",
+        "https://api.mapbox.com",
+        "https://events.mapbox.com",
+      ],
+      fontSrc: ["'self'", "data:", "https://cdnjs.cloudflare.com"],
+      formAction: ["'self'"],
+      frameAncestors: ["'self'"],
+      imgSrc: [
+        "'self'",
+        "data:",
+        "blob:",
+        "https://images.unsplash.com",
+        "https://res.cloudinary.com",
+      ],
+      objectSrc: ["'none'"],
+      scriptSrc: [
+        "'self'",
+        cspNonceSource,
+        "https://cdn.jsdelivr.net",
+        "https://api.mapbox.com",
+      ],
+      scriptSrcAttr: ["'none'"],
+      styleSrc: [
+        "'self'",
+        cspNonceSource,
+        "https://cdn.jsdelivr.net",
+        "https://cdnjs.cloudflare.com",
+        "https://api.mapbox.com",
+      ],
+      styleSrcAttr: ["'unsafe-inline'"],
+      workerSrc: ["blob:"],
+      childSrc: ["blob:"],
+    },
+  },
   referrerPolicy: { policy: "strict-origin-when-cross-origin" },
 }));
 app.use(express.static(path.join(__dirname, "public")));
 
 // Session MongoDB mein save hota hai
-const store = MongoStore.create({
-  mongoUrl: MONGO_URL,
-  crypto: { secret: process.env.SECRET },
-  touchAfter: 24 * 3600,
-});
-store.on("error", (err) => console.log("ERROR in MONGO SESSION", err));
+const store = process.env.NODE_ENV === "test"
+  ? new session.MemoryStore()
+  : MongoStore.create({
+      mongoUrl: MONGO_URL,
+      crypto: { secret: process.env.SECRET },
+      touchAfter: 24 * 3600,
+    });
+if (process.env.NODE_ENV !== "test") {
+  store.on("error", (err) => console.log("ERROR in MONGO SESSION", err));
+}
 
 app.use(session({
   store,
@@ -88,8 +133,31 @@ app.use(flash());
 app.use(passport.initialize());
 app.use(passport.session());
 passport.use(new LocalStrategy(User.authenticate()));
-passport.serializeUser(User.serializeUser());
-passport.deserializeUser(User.deserializeUser());
+passport.serializeUser((user, done) => {
+  done(null, {
+    id: user._id.toString(),
+    sessionVersion: user.sessionVersion || 0,
+  });
+});
+passport.deserializeUser(async (serializedUser, done) => {
+  try {
+    const versionedSession =
+      serializedUser &&
+      typeof serializedUser === "object" &&
+      Object.hasOwn(serializedUser, "sessionVersion");
+    const userId = versionedSession ? serializedUser.id : serializedUser;
+    const sessionVersion = versionedSession ? serializedUser.sessionVersion : 0;
+    if (!mongoose.isValidObjectId(userId)) return done(null, false);
+
+    const user = await User.findById(userId);
+    if (!user || (user.sessionVersion || 0) !== sessionVersion) {
+      return done(null, false);
+    }
+    done(null, user);
+  } catch (err) {
+    done(err);
+  }
+});
 
 // Har view ko milne wale variables
 app.use((req, res, next) => {
@@ -125,6 +193,7 @@ const writeLimiter = rateLimit({
 app.use(["/login", "/signup"], authLimiter);
 app.use("/listings", writeLimiter);
 app.use("/admin", writeLimiter);
+app.use("/settings", writeLimiter);
 app.use("/planner", require("./routes/planner.js"));
 app.use("/listings", listingsRouter);
 app.use("/listings/:id/reviews", reviewsRouter);
@@ -149,5 +218,13 @@ app.use((err, req, res, next) => {
 res.status(statusCode).render("error.ejs", { err: { statusCode, message } });
 });
 
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`Server listening at port ${PORT}`));
+if (require.main === module) {
+  mongoose.connect(MONGO_URL)
+    .then(() => console.log("Connected to db"))
+    .catch((err) => console.log(err));
+
+  const PORT = process.env.PORT || 3000;
+  app.listen(PORT, () => console.log(`Server listening at port ${PORT}`));
+}
+
+module.exports = app;

@@ -62,6 +62,7 @@ const listingSchema = new Schema({
 
   reviews: [{ type: Schema.Types.ObjectId, ref: "Review" }],
   owner: { type: Schema.Types.ObjectId, ref: "User" },
+  lastVerified: { type: Date },
   geometry: {
     type: { type: String, enum: ["Point"] },
     coordinates: { type: [Number] },

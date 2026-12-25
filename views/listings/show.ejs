@@ -13,6 +13,9 @@
   ].filter((d) => d[2]);
   const isOwnerUser = currentUser && listing.owner && currentUser._id.equals(listing.owner._id);
   const canReport = currentUser;
+  const lastVerified = listing.lastVerified
+    ? new Date(listing.lastVerified).toLocaleDateString("en-IN", { year: "numeric", month: "short", day: "numeric" })
+    : null;
   const placeReviews = listing.reviews || [];
   const averageRating = placeReviews.length
     ? placeReviews.reduce((sum, review) => sum + Number(review.rating || 0), 0) / placeReviews.length
@@ -31,7 +34,7 @@
     : null;
 %>
 
-<style>
+<style nonce="<%= cspNonce %>">
   .place-page { max-width: 1100px; margin: 0 auto; padding: 1.5rem 0.5rem 3rem; }
   .place-title { font-size: clamp(1.6rem, 4vw, 2.25rem); font-weight: 700; margin-bottom: 0.5rem; }
   .place-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem; }
@@ -53,6 +56,10 @@
     <span class="place-tag"><%= listing.category || "Other" %></span>
     <span><i class="fa-solid fa-location-dot" aria-hidden="true"></i>
       <%= [listing.location, listing.state, listing.country].filter(Boolean).join(", ") %></span>
+    <% if (lastVerified) { %>
+      <span class="small opacity-75"><i class="fa-regular fa-circle-check" aria-hidden="true"></i>
+        Last verified <%= lastVerified %></span>
+    <% } %>
   </div>
 
   <%# Photos: swipe or use arrows, click to zoom %>
@@ -103,7 +110,7 @@
         <div class="d-flex gap-2 mb-3">
           <a href="/listings/<%= listing._id %>/edit" class="btn btn-dark add-btn flex-fill">Edit</a>
           <form class="flex-fill" method="POST" action="/listings/<%= listing._id %>?_method=DELETE"
-                onsubmit="return confirm('Delete this place?')">
+                data-confirm="Delete this place?">
             <button class="btn btn-outline-danger w-100">Delete</button>
           </form>
         </div>
@@ -116,6 +123,13 @@
           </button>
           <div class="collapse mt-2" id="reportPlace">
             <form method="POST" action="/listings/<%= listing._id %>/report" class="needs-validation" novalidate>
+              <label for="reportType" class="form-label">What should we check?</label>
+              <select id="reportType" name="reportType" class="form-select mb-2" required>
+                <option value="Other">Other</option>
+                <option value="Info is outdated">Info is outdated</option>
+                <option value="Incorrect information">Incorrect information</option>
+                <option value="Safety concern">Safety concern</option>
+              </select>
               <label for="reportReason" class="form-label">Reason</label>
               <textarea id="reportReason" name="reason" class="form-control" rows="3"
                         minlength="3" maxlength="500" required></textarea>
@@ -260,7 +274,7 @@
   </div>
 </div>
 
-<script>
+<script nonce="<%= cspNonce %>">
   // Show the clicked photo large in the popup
   document.querySelectorAll(".place-photo").forEach((img) => {
     img.addEventListener("click", () => {

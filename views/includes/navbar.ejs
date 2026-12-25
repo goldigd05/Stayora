@@ -1,34 +1,38 @@
 <%# Shared header: brand, nav, host icon, theme, account aur search %>
 <% const path = typeof currentPath !== "undefined" ? currentPath : ""; %>
 <header class="stayora-header">
+  <div class="stayora-announcement">
+    <span>Discover places worth remembering</span>
+    <a href="/listings">Explore Stayora <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+  </div>
   <div class="stayora-topbar">
+    <nav class="stayora-category-nav" aria-label="Main">
+      <a class="stayora-category-tab <%= path === '/' ? 'is-active' : '' %>" href="/" <%= path === '/' ? 'aria-current="page"' : '' %>>
+        <i class="fa-solid fa-house" aria-hidden="true"></i><span>Home</span>
+      </a>
+      <a class="stayora-category-tab <%= path.startsWith('/listings') ? 'is-active' : '' %>" href="/listings" <%= path.startsWith('/listings') ? 'aria-current="page"' : '' %>>
+        <i class="fa-solid fa-compass" aria-hidden="true"></i><span>All Listings</span>
+      </a>
+      <a class="stayora-category-tab <%= path === '/planner' ? 'is-active' : '' %>" href="/planner" <%= path === '/planner' ? 'aria-current="page"' : '' %>>
+        <i class="fa-solid fa-wallet" aria-hidden="true"></i><span>Budget planner</span>
+      </a>
+      <% if (currentUser) { %>
+        <a class="stayora-category-tab <%= path === '/dashboard' ? 'is-active' : '' %>" href="/dashboard" <%= path === '/dashboard' ? 'aria-current="page"' : '' %>>
+          <i class="fa-solid fa-table-columns" aria-hidden="true"></i><span>My dashboard</span>
+        </a>
+      <% } %>
+      <a class="stayora-category-tab <%= path === '/contact' ? 'is-active' : '' %>" href="/contact" <%= path === '/contact' ? 'aria-current="page"' : '' %>>
+        <i class="fa-solid fa-envelope" aria-hidden="true"></i><span>Contact</span>
+      </a>
+      <a class="stayora-category-tab <%= path === '/about' ? 'is-active' : '' %>" href="/about" <%= path === '/about' ? 'aria-current="page"' : '' %>>
+        <i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>About Us</span>
+      </a>
+    </nav>
+
     <a class="stayora-brand" href="/" aria-label="Stayora home">
       <i class="fa-solid fa-house-chimney" aria-hidden="true"></i>
       <span>Stayora</span>
     </a>
-
-    <nav class="stayora-category-nav" aria-label="Main">
-      <a class="stayora-category-tab <%= path === '/' ? 'is-active' : '' %>" href="/">
-        <i class="fa-solid fa-house" aria-hidden="true"></i><span>Home</span>
-      </a>
-      <a class="stayora-category-tab <%= path.startsWith('/listings') ? 'is-active' : '' %>" href="/listings">
-        <i class="fa-solid fa-compass" aria-hidden="true"></i><span>All Listings</span>
-      </a>
-      <a class="stayora-category-tab <%= path === '/planner' ? 'is-active' : '' %>" href="/planner">
-        <i class="fa-solid fa-wallet" aria-hidden="true"></i><span>Budget planner</span>
-      </a>
-      <% if (currentUser) { %>
-        <a class="stayora-category-tab <%= path === '/dashboard' ? 'is-active' : '' %>" href="/dashboard">
-          <i class="fa-solid fa-table-columns" aria-hidden="true"></i><span>My dashboard</span>
-        </a>
-      <% } %>
-      <a class="stayora-category-tab <%= path === '/contact' ? 'is-active' : '' %>" href="/contact">
-        <i class="fa-solid fa-envelope" aria-hidden="true"></i><span>Contact</span>
-      </a>
-      <a class="stayora-category-tab <%= path === '/about' ? 'is-active' : '' %>" href="/about">
-        <i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>About Us</span>
-      </a>
-    </nav>
 
     <div class="stayora-account-actions">
       <%# Become a host: login na ho to login page khulta hai %>
@@ -47,6 +51,7 @@
           <a class="stayora-signup-btn" href="/signup">Sign up</a>
         <% } else { %>
           <span class="stayora-username"><i class="fa-regular fa-user" aria-hidden="true"></i> <%= currentUser.username %></span>
+          <a class="stayora-host-link" href="/settings">Settings</a>
           <% if (currentUser.isAdmin) { %>
             <a class="stayora-host-link" href="/admin">Admin</a>
           <% } %>
@@ -70,6 +75,7 @@
             <a href="/signup">Sign up</a>
           <% } else { %>
             <a href="/dashboard">My dashboard</a>
+            <a href="/settings">Settings</a>
             <% if (currentUser.isAdmin) { %>
               <a href="/admin">Admin</a>
             <% } %>
@@ -100,16 +106,16 @@
   </div>
 </header>
 
-<nav class="stayora-mobile-nav" aria-label="Mobile">
-  <a class="<%= path === '/' ? 'is-active' : '' %>" href="/"><i class="fa-solid fa-house" aria-hidden="true"></i><span>Home</span></a>
-  <a class="<%= path.startsWith('/listings') ? 'is-active' : '' %>" href="/listings"><i class="fa-solid fa-compass" aria-hidden="true"></i><span>Listings</span></a>
-  <a class="<%= path === '/planner' ? 'is-active' : '' %>" href="/planner"><i class="fa-solid fa-wallet" aria-hidden="true"></i><span>Planner</span></a>
+<nav class="stayora-mobile-nav" aria-label="Quick links">
+  <a class="<%= path === '/' ? 'is-active' : '' %>" href="/" <%= path === '/' ? 'aria-current="page"' : '' %>><i class="fa-solid fa-house" aria-hidden="true"></i><span>Home</span></a>
+  <a class="<%= path.startsWith('/listings') ? 'is-active' : '' %>" href="/listings" <%= path.startsWith('/listings') ? 'aria-current="page"' : '' %>><i class="fa-solid fa-compass" aria-hidden="true"></i><span>Listings</span></a>
+  <a class="<%= path === '/planner' ? 'is-active' : '' %>" href="/planner" <%= path === '/planner' ? 'aria-current="page"' : '' %>><i class="fa-solid fa-wallet" aria-hidden="true"></i><span>Planner</span></a>
   <% if (currentUser) { %>
-    <a class="<%= path === '/dashboard' ? 'is-active' : '' %>" href="/dashboard"><i class="fa-solid fa-table-columns" aria-hidden="true"></i><span>Dashboard</span></a>
+    <a class="<%= path === '/dashboard' ? 'is-active' : '' %>" href="/dashboard" <%= path === '/dashboard' ? 'aria-current="page"' : '' %>><i class="fa-solid fa-table-columns" aria-hidden="true"></i><span>Dashboard</span></a>
   <% } %>
   <% if (currentUser && currentUser.isAdmin) { %>
-    <a class="<%= path === '/admin' ? 'is-active' : '' %>" href="/admin"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span>Admin</span></a>
+    <a class="<%= path === '/admin' ? 'is-active' : '' %>" href="/admin" <%= path === '/admin' ? 'aria-current="page"' : '' %>><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span>Admin</span></a>
   <% } %>
-  <a class="<%= path === '/contact' ? 'is-active' : '' %>" href="/contact"><i class="fa-solid fa-envelope" aria-hidden="true"></i><span>Contact</span></a>
-  <a class="<%= path === '/about' ? 'is-active' : '' %>" href="/about"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>About</span></a>
+  <a class="<%= path === '/contact' ? 'is-active' : '' %>" href="/contact" <%= path === '/contact' ? 'aria-current="page"' : '' %>><i class="fa-solid fa-envelope" aria-hidden="true"></i><span>Contact</span></a>
+  <a class="<%= path === '/about' ? 'is-active' : '' %>" href="/about" <%= path === '/about' ? 'aria-current="page"' : '' %>><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>About</span></a>
 </nav>

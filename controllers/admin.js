@@ -131,3 +131,20 @@ module.exports.deleteReview = async (req, res) => {
   req.flash("success", "Review deleted");
   res.redirect("/admin");
 };
+
+module.exports.verifyPlace = async (req, res) => {
+  const { id } = req.params;
+  if (!mongoose.isValidObjectId(id)) {
+    req.flash("error", "This place does not exist");
+    return res.redirect("/admin");
+  }
+  const listing = await Listing.findById(id);
+  if (!listing) {
+    req.flash("error", "This place does not exist");
+    return res.redirect("/admin");
+  }
+  listing.lastVerified = req.body.lastVerified;
+  await listing.save();
+  req.flash("success", "Last verified date updated");
+  res.redirect("/admin");
+};

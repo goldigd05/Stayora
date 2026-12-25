@@ -14,6 +14,7 @@
             <tr>
               <th>Place</th>
               <th>Reporter</th>
+              <th>Type</th>
               <th>Reason</th>
               <th>Actions</th>
             </tr>
@@ -29,6 +30,7 @@
                   <% } %>
                 </td>
                 <td><%= report.reporter?.username || "Unknown" %></td>
+                <td><%= report.reportType || "Other" %></td>
                 <td><%= report.reason %></td>
                 <td>
                   <div class="d-flex gap-2 flex-wrap">
@@ -37,7 +39,7 @@
                     </form>
                     <% if (report.place) { %>
                       <form method="POST" action="/admin/listings/<%= report.place._id %>/delete"
-                            onsubmit="return confirm('Delete this place and its photos and reviews?')">
+                            data-confirm="Delete this place and its photos and reviews?">
                         <button class="btn btn-sm btn-danger">Delete place</button>
                       </form>
                     <% } %>
@@ -65,7 +67,7 @@
               <td>
                 <% if (!user.isAdmin && !user._id.equals(currentUser._id)) { %>
                   <form method="POST" action="/admin/users/<%= user._id %>/delete"
-                        onsubmit="return confirm('Delete this user and all of their places, photos and reviews?')">
+                        data-confirm="Delete this user and all of their places, photos and reviews?">
                     <button class="btn btn-sm btn-danger">Delete user</button>
                   </form>
                 <% } else { %>
@@ -86,15 +88,24 @@
     <% } else { %>
       <div class="table-responsive">
         <table class="table align-middle">
-          <thead><tr><th>Place</th><th>Owner</th><th>Action</th></tr></thead>
+          <thead><tr><th>Place</th><th>Owner</th><th>Last verified</th><th>Update date</th><th>Action</th></tr></thead>
           <tbody>
             <% places.forEach((place) => { %>
               <tr>
                 <td><a href="/listings/<%= place._id %>"><%= place.title %></a></td>
                 <td><%= place.owner?.username || "Unknown" %></td>
+                <td><%= place.lastVerified ? new Date(place.lastVerified).toLocaleDateString("en-IN") : "Not verified" %></td>
+                <td>
+                  <form class="d-flex gap-2" method="POST" action="/admin/listings/<%= place._id %>/verify">
+                    <input class="form-control form-control-sm" type="date" name="lastVerified"
+                           value="<%= place.lastVerified ? new Date(place.lastVerified).toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10) %>"
+                           required aria-label="Last verified date for <%= place.title %>">
+                    <button class="btn btn-sm btn-outline-success">Save</button>
+                  </form>
+                </td>
                 <td>
                   <form method="POST" action="/admin/listings/<%= place._id %>/delete"
-                        onsubmit="return confirm('Delete this place and its photos and reviews?')">
+                        data-confirm="Delete this place and its photos and reviews?">
                     <button class="btn btn-sm btn-danger">Delete</button>
                   </form>
                 </td>
@@ -124,7 +135,7 @@
                 <td><%= Number(review.amountSpent || 0) > 0 ? "₹" + Number(review.amountSpent).toLocaleString("en-IN") : "-" %></td>
                 <td>
                   <form method="POST" action="/admin/reviews/<%= review._id %>/delete"
-                        onsubmit="return confirm('Delete this review?')">
+                        data-confirm="Delete this review?">
                     <button class="btn btn-sm btn-danger">Delete</button>
                   </form>
                 </td>
