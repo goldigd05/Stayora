@@ -22,7 +22,10 @@ const listingController = require("../controllers/listing.js");
 
 const multer = require("multer");
 const {storage}=require("../cloudConfig.js");
-const upload=multer({storage});
+const upload = multer({
+  storage,
+  limits: { fileSize: 5 * 1024 * 1024 }, // 5 MB
+});
 // Request body me listing data ko schema.js ke listingSchema se check karta hai.
 // Kab chalta hai: POST /listings aur PUT /listings/:id par route handler se pehle.
 // Input req.body; valid ho to next(), invalid ho to ExpressError throw karke error page flow me bhejta hai.

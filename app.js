@@ -8,6 +8,8 @@ const ejsMate = require("ejs-mate");
 const session = require("express-session");
 const { MongoStore } = require("connect-mongo");
 const flash = require("connect-flash");
+const helmet = require("helmet");
+const { rateLimit } = require("express-rate-limit");
 const passport = require("passport");
 const LocalStrategy = require("passport-local");
 
@@ -35,6 +37,10 @@ app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
 app.use(express.urlencoded({ extended: true }));
 app.use(methodOverride("_method"));
+app.use(helmet({
+  contentSecurityPolicy: false, // warna Bootstrap aur Mapbox block ho sakte hain
+  referrerPolicy: { policy: "strict-origin-when-cross-origin" },
+}));
 app.use(express.static(path.join(__dirname, "public")));
 
 // Session MongoDB mein save hota hai
@@ -85,6 +91,21 @@ app.get("/index", (req, res) => res.redirect("/listings"));
 app.get("/contact", (req, res) => res.render("contact.ejs"));
 app.get("/about", (req, res) => res.render("about.ejs"));
 
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  skip: (req) => req.method === "GET",
+  message: "Too many attempts. Please try again after 15 minutes.",
+});
+const writeLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 50,
+  skip: (req) => req.method === "GET",
+  message: "Too many requests. Please try again later.",
+});
+app.use(["/login", "/signup"], authLimiter);
+app.use("/listings", writeLimiter);
+
 app.use("/listings", listingsRouter);
 app.use("/listings/:id/reviews", reviewsRouter);
 app.use("/", userRouter);
@@ -97,8 +118,13 @@ app.all("/*splat", (req, res, next) => {
 app.use((err, req, res, next) => {
   console.log(err);
   if (res.headersSent) return next(err);
+  if (err.code === "LIMIT_FILE_SIZE") {
+  req.flash("error", "Image must be smaller than 5 MB");
+  return res.redirect(req.get("Referrer") || "/listings");
+}
   const { statusCode = 500 } = err;
-  res.status(statusCode).render("error.ejs", { err });
+  const message = statusCode < 500 ? err.message : "Something went wrong. Please try again.";
+res.status(statusCode).render("error.ejs", { err: { statusCode, message } });
 });
 
 const PORT = process.env.PORT || 3000;

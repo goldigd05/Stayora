@@ -7,6 +7,10 @@ module.exports.isUserSignedIn = (req, res) => {
 module.exports.createUser = async (req, res, next) => {
   try {
     const { email, username, password } = req.body;
+    if (!password || password.length < 8) {
+  req.flash("error", "Password must be at least 8 characters");
+  return res.redirect("/signup");
+}
     const newUser = new User({ email, username });
     const registeredUser = await User.register(newUser, password);
     // Signup ke baad seedha login
