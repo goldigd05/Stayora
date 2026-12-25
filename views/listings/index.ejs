@@ -1,37 +1,69 @@
-<%# All listings: GET /listings %>
+<%# All places with filters: GET /listings %>
 <% layout("/layouts/boilerplate") %>
+<% const filtered = q || city || category || budget; %>
 
 <main class="listings-page py-4 py-lg-5">
   <header class="listings-page-heading">
     <div>
-      <span class="home-eyebrow">STAYORA COLLECTION</span>
-      <h1><%= q ? `Results for "${q}"` : "All listings" %></h1>
+      <span class="home-eyebrow">EXPLORE INDIA</span>
+      <h1><%= q ? `Results for "${q}"` : "All places" %></h1>
     </div>
     <a class="listings-create-link" href="/listings/new">
-      <i class="fa-solid fa-plus" aria-hidden="true"></i> List your place
+      <i class="fa-solid fa-plus" aria-hidden="true"></i> Add a place
     </a>
   </header>
 
+  <form class="row g-3 align-items-end mb-4" action="/listings" method="GET">
+    <% if (q) { %><input type="hidden" name="q" value="<%= q %>"><% } %>
+    <div class="col-12 col-md-3">
+      <label for="city" class="form-label">City</label>
+      <input id="city" name="city" type="text" class="form-control" value="<%= city %>" placeholder="e.g. Jaipur">
+    </div>
+    <div class="col-12 col-md-3">
+      <label for="category" class="form-label">Category</label>
+      <select id="category" name="category" class="form-select">
+        <option value="">All categories</option>
+        <% categories.forEach((c) => { %>
+          <option value="<%= c %>" <%= category === c ? "selected" : "" %>><%= c %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="col-12 col-md-3">
+      <label for="budget" class="form-label">Max budget per day (₹)</label>
+      <input id="budget" name="budget" type="number" min="1" class="form-control" value="<%= budget %>" placeholder="e.g. 500">
+    </div>
+    <div class="col-12 col-md-3 d-flex gap-2">
+      <button type="submit" class="btn btn-dark add-btn flex-fill">Apply</button>
+      <% if (filtered) { %><a href="/listings" class="btn btn-outline-dark">Clear</a><% } %>
+    </div>
+  </form>
+
   <% if (allListings.length === 0) { %>
     <section class="listings-empty-state">
-      <h2><%= q ? "No listings found" : "No listings yet" %></h2>
-      <a href="<%= q ? '/listings' : '/listings/new' %>"><%= q ? "Browse all" : "Create a listing" %></a>
+      <h2><%= filtered ? "No places match your search" : "No places yet" %></h2>
+      <a href="<%= filtered ? '/listings' : '/listings/new' %>"><%= filtered ? "Browse all" : "Add a place" %></a>
     </section>
   <% } else { %>
+    <p class="small opacity-75"><%= allListings.length %> <%= allListings.length === 1 ? "place" : "places" %></p>
     <section class="listing-card-grid">
       <% for (const listing of allListings) { %>
+        <% const cover = (listing.images && listing.images[0]) || listing.image; %>
+        <% const perDay = (listing.ticket || 0) + (listing.foodCost || 0) + (listing.localCost || 0); %>
         <article class="listing-property-card">
           <a class="listing-property-image-link" href="/listings/<%= listing._id %>">
-            <img src="<%= listing.image.url %>" alt="<%= listing.title %>" loading="lazy">
+            <img src="<%= cover.url %>" alt="<%= listing.title %>" loading="lazy">
           </a>
           <div class="listing-property-content">
             <a class="listing-property-title" href="/listings/<%= listing._id %>"><h2><%= listing.title %></h2></a>
             <p class="listing-property-location">
               <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
-              <%= listing.location %>, <%= listing.country %>
+              <%= [listing.location, listing.state].filter(Boolean).join(", ") %>
+            </p>
+            <p class="small mb-1">
+              <%= listing.category || "Other" %> · <%= listing.ticket ? "Ticket ₹" + listing.ticket.toLocaleString("en-IN") : "Free entry" %>
             </p>
             <p class="listing-property-price">
-              <strong><%= listing.price != null ? "₹" + listing.price.toLocaleString("en-IN") : "Price on request" %></strong>
+              <strong>₹<%= perDay.toLocaleString("en-IN") %></strong> per person / day
             </p>
           </div>
         </article>

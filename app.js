@@ -123,7 +123,7 @@ const writeLimiter = rateLimit({
 });
 app.use(["/login", "/signup"], authLimiter);
 app.use("/listings", writeLimiter);
-
+app.use("/planner", require("./routes/planner.js"));
 app.use("/listings", listingsRouter);
 app.use("/listings/:id/reviews", reviewsRouter);
 app.use("/", userRouter);

@@ -38,15 +38,36 @@ const uploadAll = async (files) => {
   return uploaded;
 };
 
-// GET /listings (optional search q)
+// GET /listings: search (q) aur filters (city, category, budget)
 module.exports.index = async (req, res) => {
-  const q = typeof req.query.q === "string" ? req.query.q.trim() : "";
-  const searchRegex = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
-  const filter = q
-    ? { $or: ["title", "location", "state", "country", "category"].map((f) => ({ [f]: searchRegex })) }
-    : {};
-  const allListings = await Listing.find(filter);
-  res.render("./listings/index.ejs", { allListings, q });
+  const text = (v) => (typeof v === "string" ? v.trim() : "");
+  const like = (v) => new RegExp(v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+
+  const q = text(req.query.q);
+  const city = text(req.query.city);
+  const category = Listing.CATEGORIES.includes(req.query.category) ? req.query.category : "";
+  const budget = Number(req.query.budget) > 0 ? Number(req.query.budget) : "";
+
+  const filter = {};
+  if (q) {
+    filter.$or = ["title", "location", "state", "country", "category"].map((f) => ({ [f]: like(q) }));
+  }
+  if (city) filter.location = like(city);
+  if (category) filter.category = category;
+
+  let allListings = await Listing.find(filter);
+
+  // Budget = ek aadmi ka ek din ka total kharcha
+  if (budget) {
+    allListings = allListings.filter(
+      (l) => (l.ticket || 0) + (l.foodCost || 0) + (l.localCost || 0) <= budget
+    );
+  }
+
+  res.render("./listings/index.ejs", {
+    allListings, q, city, category, budget,
+    categories: Listing.CATEGORIES,
+  });
 };
 
 // GET /listings/new (async rehne do, wrapAsync ko Promise chahiye)
@@ -98,12 +119,7 @@ module.exports.createListing = async (req, res) => {
 // GET /listings/:id/edit (listing ka check isOwner mein ho chuka hai)
 module.exports.renderEditForm = async (req, res) => {
   const listing = await Listing.findById(req.params.id);
-  const originalImageUrl = listing.image.url.replace("/upload", "/upload/w_250");
-  res.render("./listings/edit.ejs", {
-    listing,
-    originalImageUrl,
-    categories: Listing.CATEGORIES,
-  });
+  res.render("./listings/edit.ejs", { listing, categories: Listing.CATEGORIES });
 };
 
 // PUT /listings/:id (nayi photos chuni to purani sab replace hoti hain)
