@@ -71,14 +71,18 @@ app.use((req, res, next) => {
 
 // Home: 4 sabse nayi listings
 app.get("/", async (req, res) => {
-  const recentListings = await Listing.find({}).sort({ _id: -1 }).limit(4);
+  const recentListings = await Listing.find({}).sort({ _id: -1 }).limit(8);
   res.render("home.ejs", { recentListings });
 });
+
+app.get("/index", (req, res) => res.redirect("/listings"));
 
 app.get("/contact", (req, res) => {
   res.render("contact.ejs");
 });
-
+app.get("/about", (req, res) => {
+  res.render("about.ejs");
+});
 app.use("/listings", listingsRouter);
 app.use("/listings/:id/reviews", reviewsRouter);
 app.use("/", userRouter);
