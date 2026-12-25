@@ -1,42 +1,41 @@
-<%# Landing page: property / plot list karne walon aur dekhne walon ke liye %>
+<%# All listings: GET /listings %>
 <% layout("/layouts/boilerplate") %>
 
-<main class="home-page py-4">
-  <section class="sell-hero">
-    <span class="home-eyebrow">BUY · SELL · SHOWCASE</span>
-    <h1>Have a property or plot to sell?</h1>
-    <p>Upload photos, add the price and location, and let people discover your place on Stayora.</p>
-    <div class="sell-hero-actions">
-      <a class="listings-create-link" href="/listings/new"><i class="fa-solid fa-upload" aria-hidden="true"></i> List your property</a>
-      <a class="sell-secondary-link" href="/listings">Browse all listings</a>
+<main class="listings-page py-4 py-lg-5">
+  <header class="listings-page-heading">
+    <div>
+      <span class="home-eyebrow">STAYORA COLLECTION</span>
+      <h1><%= q ? `Results for "${q}"` : "All listings" %></h1>
     </div>
-  </section>
+    <a class="listings-create-link" href="/listings/new">
+      <i class="fa-solid fa-plus" aria-hidden="true"></i> List your place
+    </a>
+  </header>
 
-  <section class="sell-steps" aria-label="How it works">
-    <article><i class="fa-solid fa-user-plus" aria-hidden="true"></i><h2>1. Create account</h2><p>Sign up or log in.</p></article>
-    <article><i class="fa-solid fa-camera" aria-hidden="true"></i><h2>2. Add details</h2><p>Photo, title, price and location.</p></article>
-    <article><i class="fa-solid fa-location-dot" aria-hidden="true"></i><h2>3. Get discovered</h2><p>Your listing appears with a map.</p></article>
-  </section>
-
-  <% if (recentListings.length) { %>
-    <section class="home-section">
-      <div class="home-section-heading">
-        <h2>Recently added</h2>
-        <a class="home-view-all" href="/listings">View all <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
-      </div>
-      <div class="listing-card-grid">
-        <% for (const listing of recentListings) { %>
-          <article class="listing-property-card">
-            <a class="listing-property-image-link" href="/listings/<%= listing._id %>">
-              <img src="<%= listing.image.url %>" alt="<%= listing.title %>" loading="lazy">
-            </a>
-            <div class="listing-property-content">
-              <a class="listing-property-title" href="/listings/<%= listing._id %>"><h2><%= listing.title %></h2></a>
-              <p class="listing-property-location"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> <%= listing.location %>, <%= listing.country %></p>
-            </div>
-          </article>
-        <% } %>
-      </div>
+  <% if (allListings.length === 0) { %>
+    <section class="listings-empty-state">
+      <h2><%= q ? "No listings found" : "No listings yet" %></h2>
+      <a href="<%= q ? '/listings' : '/listings/new' %>"><%= q ? "Browse all" : "Create a listing" %></a>
+    </section>
+  <% } else { %>
+    <section class="listing-card-grid">
+      <% for (const listing of allListings) { %>
+        <article class="listing-property-card">
+          <a class="listing-property-image-link" href="/listings/<%= listing._id %>">
+            <img src="<%= listing.image.url %>" alt="<%= listing.title %>" loading="lazy">
+          </a>
+          <div class="listing-property-content">
+            <a class="listing-property-title" href="/listings/<%= listing._id %>"><h2><%= listing.title %></h2></a>
+            <p class="listing-property-location">
+              <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+              <%= listing.location %>, <%= listing.country %>
+            </p>
+            <p class="listing-property-price">
+              <strong><%= listing.price != null ? "₹" + listing.price.toLocaleString("en-IN") : "Price on request" %></strong>
+            </p>
+          </div>
+        </article>
+      <% } %>
     </section>
   <% } %>
 </main>
