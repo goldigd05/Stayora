@@ -1,56 +1,111 @@
-<%# Naya listing banane ka form. GET /listings/new isse render karta hai, submit POST /listings par jata hai. %>
+<%# Naya place add karne ka form. GET /listings/new render karta hai, submit POST /listings par jata hai. %>
 <% layout("/layouts/boilerplate") %>
 
 <div class="row mt-5 mb-4">
   <div class="col-md-8 offset-md-2">
-    <h1 class="mb-4">Create New Listing</h1>
+    <h1 class="mb-4">Add a New Place</h1>
 
-    <%# novalidate + needs-validation: Bootstrap ke messages dikhte hain (script.js). multipart image upload ke liye zaroori hai. %>
     <form method="POST" action="/listings" enctype="multipart/form-data" class="needs-validation" novalidate>
 
       <div class="mb-3">
-        <label for="title" class="form-label">Title</label>
-        <input id="title" name="listing[title]" type="text" class="form-control" required />
-        <div class="valid-feedback">Looks good!</div>
-        <div class="invalid-feedback">Please enter a title</div>
+        <label for="title" class="form-label">Place name</label>
+        <input id="title" name="listing[title]" type="text" maxlength="100" class="form-control" required />
+        <div class="invalid-feedback">Please enter the place name</div>
+      </div>
+
+      <div class="mb-3">
+        <label for="category" class="form-label">Category</label>
+        <select id="category" name="listing[category]" class="form-select" required>
+          <option value="">Select category</option>
+          <% categories.forEach((c) => { %>
+            <option value="<%= c %>"><%= c %></option>
+          <% }) %>
+        </select>
+        <div class="invalid-feedback">Please select a category</div>
       </div>
 
       <div class="mb-3">
         <label for="description" class="form-label">Description</label>
-        <textarea id="description" name="listing[description]" class="form-control" rows="3" required></textarea>
+        <textarea id="description" name="listing[description]" class="form-control" rows="3" maxlength="2000" required></textarea>
         <div class="invalid-feedback">Please enter a description</div>
       </div>
 
-      <%# Sirf wahi formats jo Cloudinary config mein allowed hain %>
       <div class="mb-3">
-        <label for="image" class="form-label">Listing image</label>
-        <input id="image" name="listing[image]" type="file" accept=".jpg,.jpeg,.png" class="form-control" required />
-        <div class="invalid-feedback">Please choose a JPG or PNG image</div>
+        <label for="images" class="form-label">Photos (1 to 5, JPG or PNG, max 5 MB each)</label>
+        <input id="images" name="listing[images]" type="file" accept=".jpg,.jpeg,.png" class="form-control" multiple required />
+        <div class="invalid-feedback">Choose 1 to 5 photos, each under 5 MB</div>
       </div>
 
       <div class="row">
-        <%# Price: sirf 0 ya usse bada poora number %>
         <div class="mb-3 col-md-4">
-          <label for="price" class="form-label">Price (per day)</label>
-          <input id="price" name="listing[price]" type="number" min="0" step="1" class="form-control" required />
-          <div class="invalid-feedback">Please enter a valid price (0 or more)</div>
+          <label for="location" class="form-label">City / Area</label>
+          <input id="location" name="listing[location]" type="text" maxlength="100" class="form-control" required />
+          <div class="invalid-feedback">Please enter the city or area</div>
         </div>
-
-        <div class="mb-3 col-md-8">
+        <div class="mb-3 col-md-4">
+          <label for="state" class="form-label">State</label>
+          <input id="state" name="listing[state]" type="text" maxlength="50" class="form-control" required />
+          <div class="invalid-feedback">Please enter the state</div>
+        </div>
+        <div class="mb-3 col-md-4">
           <label for="country" class="form-label">Country</label>
-          <input id="country" name="listing[country]" type="text" class="form-control" required />
-          <div class="invalid-feedback">Please enter a country</div>
+          <input id="country" name="listing[country]" type="text" maxlength="50" value="India" class="form-control" />
         </div>
       </div>
 
-      <%# Location se hi map ke coordinates nikalte hain %>
-      <div class="mb-3">
-        <label for="location" class="form-label">Location</label>
-        <input id="location" name="listing[location]" type="text" class="form-control" required />
-        <div class="invalid-feedback">Please enter a location</div>
+      <h5 class="mt-2">Cost (₹, per person)</h5>
+      <div class="row">
+        <div class="mb-3 col-md-4">
+          <label for="ticket" class="form-label">Ticket</label>
+          <input id="ticket" name="listing[ticket]" type="number" min="0" max="100000" step="1" placeholder="0 = Free" class="form-control" />
+        </div>
+        <div class="mb-3 col-md-4">
+          <label for="foodCost" class="form-label">Food (per day)</label>
+          <input id="foodCost" name="listing[foodCost]" type="number" min="0" max="100000" step="1" class="form-control" />
+        </div>
+        <div class="mb-3 col-md-4">
+          <label for="localCost" class="form-label">Local travel (per day)</label>
+          <input id="localCost" name="listing[localCost]" type="number" min="0" max="100000" step="1" class="form-control" />
+        </div>
       </div>
 
-      <button type="submit" class="btn btn-dark add-btn mt-2">Add</button>
+      <div class="row">
+        <div class="mb-3 col-md-4">
+          <label for="visitHours" class="form-label">Hours needed</label>
+          <input id="visitHours" name="listing[visitHours]" type="number" min="0" max="72" step="0.5" class="form-control" />
+        </div>
+        <div class="mb-3 col-md-4">
+          <label for="bestTime" class="form-label">Best time</label>
+          <input id="bestTime" name="listing[bestTime]" type="text" maxlength="100" placeholder="October to March" class="form-control" />
+        </div>
+        <div class="mb-3 col-md-4">
+          <label for="timing" class="form-label">Timing</label>
+          <input id="timing" name="listing[timing]" type="text" maxlength="100" placeholder="9 AM to 6 PM" class="form-control" />
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label for="howToReach" class="form-label">How to reach</label>
+        <textarea id="howToReach" name="listing[howToReach]" class="form-control" rows="2" maxlength="500"></textarea>
+      </div>
+
+      <div class="mb-3">
+        <label for="safetyTip" class="form-label">Safety tip</label>
+        <textarea id="safetyTip" name="listing[safetyTip]" class="form-control" rows="2" maxlength="500"></textarea>
+      </div>
+
+      <button type="submit" class="btn btn-dark add-btn mt-2">Add place</button>
     </form>
   </div>
 </div>
+
+<script>
+  // Submit se pehle photo ki ginti aur size check (server par bhi check hota hai)
+  const photoInput = document.getElementById("images");
+  photoInput.addEventListener("change", () => {
+    const files = [...photoInput.files];
+    const bad = files.length > 5 || files.some((f) => f.size > 5 * 1024 * 1024);
+    photoInput.setCustomValidity(bad ? "invalid" : "");
+    photoInput.classList.toggle("is-invalid", bad);
+  });
+</script>

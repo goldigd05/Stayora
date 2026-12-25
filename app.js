@@ -130,6 +130,7 @@ app.use("/", userRouter);
 
 // Koi route match na ho to 404
 app.all("/*splat", (req, res, next) => {
+  console.log("404:", req.method, req.originalUrl);
   next(new ExpressError(404, "Page Not Found"));
 });
 

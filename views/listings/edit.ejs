@@ -1,55 +1,119 @@
-<%# Listing edit form. GET /listings/:id/edit isse render karta hai, submit PUT /listings/:id par jata hai. %>
+<%# Edit form. GET /listings/:id/edit renders it, submit goes to PUT /listings/:id. %>
 <% layout("/layouts/boilerplate") -%>
+<% const photos = listing.images && listing.images.length ? listing.images : [listing.image]; %>
 
 <div class="row mt-5 mb-4">
   <div class="col-md-8 offset-md-2">
-    <h1 class="mb-4">Update Listing</h1>
+    <h1 class="mb-4">Edit Place</h1>
 
-    <%# HTML form PUT nahi bhejta, isliye ?_method=PUT (method-override) %>
-    <form method="POST" action="/listings/<%= listing._id %>?_method=PUT"
-          enctype="multipart/form-data" class="needs-validation" novalidate>
+    <form method="POST" action="/listings/<%= listing._id %>?_method=PUT" enctype="multipart/form-data" class="needs-validation" novalidate>
 
       <div class="mb-3">
-        <label for="title" class="form-label">Title</label>
-        <input id="title" name="listing[title]" type="text" class="form-control" value="<%= listing.title %>" required />
-        <div class="invalid-feedback">Please enter a title</div>
+        <label for="title" class="form-label">Place name</label>
+        <input id="title" name="listing[title]" value="<%= listing.title ?? "" %>" type="text" maxlength="100" class="form-control" required />
+        <div class="invalid-feedback">Please enter the place name</div>
+      </div>
+
+      <div class="mb-3">
+        <label for="category" class="form-label">Category</label>
+        <select id="category" name="listing[category]" class="form-select" required>
+          <option value="">Select category</option>
+          <% categories.forEach((c) => { %>
+            <option value="<%= c %>" <%= listing.category === c ? "selected" : "" %>><%= c %></option>
+          <% }) %>
+        </select>
+        <div class="invalid-feedback">Please select a category</div>
       </div>
 
       <div class="mb-3">
         <label for="description" class="form-label">Description</label>
-        <textarea id="description" name="listing[description]" class="form-control" rows="3" required><%= listing.description %></textarea>
+        <textarea id="description" name="listing[description]" class="form-control" rows="3" maxlength="2000" required><%= listing.description %></textarea>
         <div class="invalid-feedback">Please enter a description</div>
       </div>
 
-      <%# Nayi image optional hai; na chuno to purani rahegi %>
       <div class="mb-3">
-        <p class="mb-1">Current image</p>
-        <img src="<%= originalImageUrl %>" alt="Current listing image" class="rounded mb-3" style="width: 250px; max-width: 100%;">
-        <label for="image" class="form-label d-block">Replace image (optional)</label>
-        <input id="image" name="listing[image]" type="file" accept=".jpg,.jpeg,.png" class="form-control" />
+        <p class="mb-2">Current photos</p>
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          <% photos.forEach((photo) => { %>
+            <img src="<%= photo.url %>" alt="Current photo" class="rounded-3" style="width:120px;height:90px;object-fit:cover">
+          <% }) %>
+        </div>
+        <label for="images" class="form-label">Replace photos (optional)</label>
+        <input id="images" name="listing[images]" type="file" accept=".jpg,.jpeg,.png" class="form-control" multiple />
+        <div class="form-text">Choosing new photos replaces all current ones (maximum 5, 5 MB each).</div>
+        <div class="invalid-feedback">Choose up to 5 photos, each under 5 MB</div>
       </div>
 
       <div class="row">
         <div class="mb-3 col-md-4">
-          <label for="price" class="form-label">Price (per day)</label>
-          <input id="price" name="listing[price]" type="number" min="0" step="1" class="form-control" value="<%= listing.price %>" required />
-          <div class="invalid-feedback">Please enter a valid price (0 or more)</div>
+          <label for="location" class="form-label">City / Area</label>
+          <input id="location" name="listing[location]" value="<%= listing.location ?? "" %>" type="text" maxlength="100" class="form-control" required />
+          <div class="invalid-feedback">Please enter the city or area</div>
         </div>
-
-        <div class="mb-3 col-md-8">
+        <div class="mb-3 col-md-4">
+          <label for="state" class="form-label">State</label>
+          <input id="state" name="listing[state]" value="<%= listing.state ?? "" %>" type="text" maxlength="50" class="form-control" required />
+          <div class="invalid-feedback">Please enter the state</div>
+        </div>
+        <div class="mb-3 col-md-4">
           <label for="country" class="form-label">Country</label>
-          <input id="country" name="listing[country]" type="text" class="form-control" value="<%= listing.country %>" required />
-          <div class="invalid-feedback">Please enter a country</div>
+          <input id="country" name="listing[country]" type="text" maxlength="50" value="<%= listing.country || "India" %>" class="form-control" />
+        </div>
+      </div>
+
+      <h5 class="mt-2">Cost (₹, per person)</h5>
+      <div class="row">
+        <div class="mb-3 col-md-4">
+          <label for="ticket" class="form-label">Ticket</label>
+          <input id="ticket" name="listing[ticket]" value="<%= listing.ticket ?? "" %>" type="number" min="0" max="100000" step="1" placeholder="0 = Free" class="form-control" />
+        </div>
+        <div class="mb-3 col-md-4">
+          <label for="foodCost" class="form-label">Food (per day)</label>
+          <input id="foodCost" name="listing[foodCost]" value="<%= listing.foodCost ?? "" %>" type="number" min="0" max="100000" step="1" class="form-control" />
+        </div>
+        <div class="mb-3 col-md-4">
+          <label for="localCost" class="form-label">Local travel (per day)</label>
+          <input id="localCost" name="listing[localCost]" value="<%= listing.localCost ?? "" %>" type="number" min="0" max="100000" step="1" class="form-control" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="mb-3 col-md-4">
+          <label for="visitHours" class="form-label">Hours needed</label>
+          <input id="visitHours" name="listing[visitHours]" value="<%= listing.visitHours ?? "" %>" type="number" min="0" max="72" step="0.5" class="form-control" />
+        </div>
+        <div class="mb-3 col-md-4">
+          <label for="bestTime" class="form-label">Best time</label>
+          <input id="bestTime" name="listing[bestTime]" value="<%= listing.bestTime ?? "" %>" type="text" maxlength="100" placeholder="October to March" class="form-control" />
+        </div>
+        <div class="mb-3 col-md-4">
+          <label for="timing" class="form-label">Timing</label>
+          <input id="timing" name="listing[timing]" value="<%= listing.timing ?? "" %>" type="text" maxlength="100" placeholder="9 AM to 6 PM" class="form-control" />
         </div>
       </div>
 
       <div class="mb-3">
-        <label for="location" class="form-label">Location</label>
-        <input id="location" name="listing[location]" type="text" class="form-control" value="<%= listing.location %>" required />
-        <div class="invalid-feedback">Please enter a location</div>
+        <label for="howToReach" class="form-label">How to reach</label>
+        <textarea id="howToReach" name="listing[howToReach]" class="form-control" rows="2" maxlength="500"><%= listing.howToReach %></textarea>
+      </div>
+
+      <div class="mb-3">
+        <label for="safetyTip" class="form-label">Safety tip</label>
+        <textarea id="safetyTip" name="listing[safetyTip]" class="form-control" rows="2" maxlength="500"><%= listing.safetyTip %></textarea>
       </div>
 
       <button type="submit" class="btn btn-dark add-btn mt-2">Save changes</button>
     </form>
   </div>
 </div>
+
+<script>
+  // Check photo count and size before submit (server checks too)
+  const photoInput = document.getElementById("images");
+  photoInput.addEventListener("change", () => {
+    const files = [...photoInput.files];
+    const bad = files.length > 5 || files.some((f) => f.size > 5 * 1024 * 1024);
+    photoInput.setCustomValidity(bad ? "invalid" : "");
+    photoInput.classList.toggle("is-invalid", bad);
+  });
+</script>

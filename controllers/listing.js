@@ -1,14 +1,41 @@
 const mongoose = require("mongoose");
 const Listing = require("../models/listing.js");
+const { cloudinary } = require("../cloudConfig.js");
 const mbxGeocoding = require("@mapbox/mapbox-sdk/services/geocoding");
 const geocodingClient = mbxGeocoding({ accessToken: process.env.MAP_TOKEN });
 
 // Location se map coordinates; na mile to undefined
-const findGeometry = async ({ location, country }) => {
-  const response = await geocodingClient
-    .forwardGeocode({ query: `${location}, ${country}`, limit: 1 })
-    .send();
+const findGeometry = async ({ location, state, country }) => {
+  const query = [location, state, country].filter(Boolean).join(", ");
+  const response = await geocodingClient.forwardGeocode({ query, limit: 1 }).send();
   return response.body.features[0]?.geometry;
+};
+
+// Ek photo (memory se) Cloudinary par bhejta hai
+const uploadOne = (file) =>
+  new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      { folder: "Stayora_DEV", allowed_formats: ["jpg", "jpeg", "png"] },
+      (err, result) =>
+        err ? reject(err) : resolve({ url: result.secure_url, filename: result.public_id })
+    );
+    stream.end(file.buffer);
+  });
+
+// Cloudinary se photos hatata hai; koi fail ho to bhi app nahi rukti
+const removePhotos = (images = []) =>
+  Promise.allSettled(images.map((img) => cloudinary.uploader.destroy(img.filename)));
+
+// Saari photos upload; ek bhi fail ho to baaki bhi hata deta hai
+const uploadAll = async (files) => {
+  const results = await Promise.allSettled(files.map(uploadOne));
+  const uploaded = results.filter((r) => r.status === "fulfilled").map((r) => r.value);
+  const failed = results.find((r) => r.status === "rejected");
+  if (failed) {
+    await removePhotos(uploaded);
+    throw failed.reason;
+  }
+  return uploaded;
 };
 
 // GET /listings (optional search q)
@@ -16,7 +43,7 @@ module.exports.index = async (req, res) => {
   const q = typeof req.query.q === "string" ? req.query.q.trim() : "";
   const searchRegex = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
   const filter = q
-    ? { $or: [{ title: searchRegex }, { location: searchRegex }, { country: searchRegex }] }
+    ? { $or: ["title", "location", "state", "country", "category"].map((f) => ({ [f]: searchRegex })) }
     : {};
   const allListings = await Listing.find(filter);
   res.render("./listings/index.ejs", { allListings, q });
@@ -24,7 +51,7 @@ module.exports.index = async (req, res) => {
 
 // GET /listings/new (async rehne do, wrapAsync ko Promise chahiye)
 module.exports.renderNewForm = async (req, res) => {
-  res.render("./listings/new.ejs");
+  res.render("./listings/new.ejs", { categories: Listing.CATEGORIES });
 };
 
 // GET /listings/:id
@@ -36,7 +63,7 @@ module.exports.showListing = async (req, res) => {
         .populate("owner")
     : null;
   if (!listing) {
-    req.flash("error", "This listing does not exist");
+    req.flash("error", "This place does not exist");
     return res.redirect("/listings");
   }
   res.render("./listings/show.ejs", { listing });
@@ -44,6 +71,10 @@ module.exports.showListing = async (req, res) => {
 
 // POST /listings
 module.exports.createListing = async (req, res) => {
+  if (!req.files?.length) {
+    req.flash("error", "Add at least 1 photo");
+    return res.redirect("/listings/new");
+  }
   const geometry = await findGeometry(req.body.listing);
   if (!geometry) {
     req.flash("error", "Location not found. Please enter a city or area name");
@@ -52,29 +83,35 @@ module.exports.createListing = async (req, res) => {
   const newListing = new Listing(req.body.listing);
   newListing.owner = req.user._id;
   newListing.geometry = geometry;
-  if (req.file) {
-    newListing.image = { url: req.file.path, filename: req.file.filename };
+  newListing.images = await uploadAll(req.files);
+  newListing.image = newListing.images[0]; // cover photo
+  try {
+    await newListing.save();
+  } catch (err) {
+    await removePhotos(newListing.images);
+    throw err;
   }
-  await newListing.save();
-  req.flash("success", "New Listing Created");
+  req.flash("success", "New place added");
   res.redirect("/listings");
 };
 
 // GET /listings/:id/edit (listing ka check isOwner mein ho chuka hai)
 module.exports.renderEditForm = async (req, res) => {
   const listing = await Listing.findById(req.params.id);
-  // Cloudinary se chhoti preview image
   const originalImageUrl = listing.image.url.replace("/upload", "/upload/w_250");
-  res.render("./listings/edit.ejs", { listing, originalImageUrl });
+  res.render("./listings/edit.ejs", {
+    listing,
+    originalImageUrl,
+    categories: Listing.CATEGORIES,
+  });
 };
 
-// PUT /listings/:id
+// PUT /listings/:id (nayi photos chuni to purani sab replace hoti hain)
 module.exports.updateListing = async (req, res) => {
   const { id } = req.params;
   const listing = await Listing.findById(id);
   const data = req.body.listing;
-  // Jagah badli ho tabhi map dobara dhoondo
-  if (data.location !== listing.location || data.country !== listing.country) {
+  if (["location", "state", "country"].some((f) => data[f] !== listing[f])) {
     const geometry = await findGeometry(data);
     if (!geometry) {
       req.flash("error", "Location not found. Please enter a city or area name");
@@ -82,18 +119,24 @@ module.exports.updateListing = async (req, res) => {
     }
     listing.geometry = geometry;
   }
-  listing.set(data);
-  if (req.file) {
-    listing.image = { url: req.file.path, filename: req.file.filename };
+  // visitHours khali kiya ho to purani value bhi hat jaye
+  listing.set({ ...data, visitHours: data.visitHours });
+  let oldImages = [];
+  if (req.files?.length) {
+    oldImages = listing.images.map((img) => ({ filename: img.filename }));
+    listing.images = await uploadAll(req.files);
+    listing.image = listing.images[0];
   }
   await listing.save();
-  req.flash("success", "Listing Updated");
+  await removePhotos(oldImages);
+  req.flash("success", "Place updated");
   res.redirect(`/listings/${id}`);
 };
 
 // DELETE /listings/:id
 module.exports.destroyListing = async (req, res) => {
-  await Listing.findByIdAndDelete(req.params.id);
-  req.flash("success", "Listing Deleted");
+  const listing = await Listing.findByIdAndDelete(req.params.id);
+  await removePhotos(listing?.images);
+  req.flash("success", "Place deleted");
   res.redirect("/listings");
 };

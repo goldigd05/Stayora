@@ -52,11 +52,12 @@ module.exports.isReviewAuthor = async (req, res, next) => {
 
 // Error ho to usi page par popup ke saath wapas bhejta hai
 const validate = (schema) => (req, res, next) => {
-  const { error } = schema.validate(req.body || {});
+const { error, value } = schema.validate(req.body || {});
   if (error) {
     req.flash("error", error.details.map((el) => el.message).join(", "));
     return res.redirect(req.get("Referrer") || "/listings");
   }
+  req.body = value;
   next();
 };
 

@@ -1,106 +1,197 @@
-<%# Ek listing ki detail, review form, reviews aur map. GET /listings/:id isse render karta hai. %>
+<%# One place: photos, budget, visit details, reviews and map. %>
 <% layout("/layouts/boilerplate") -%>
+<%
+  const photos = listing.images && listing.images.length ? listing.images : [listing.image];
+  const money = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");
+  const perDay = (listing.ticket || 0) + (listing.foodCost || 0) + (listing.localCost || 0);
+  const details = [
+    ["fa-calendar-days", "Best time to visit", listing.bestTime],
+    ["fa-clock", "Opening hours", listing.timing],
+    ["fa-hourglass-half", "Time needed", listing.visitHours ? listing.visitHours + " hours" : ""],
+    ["fa-route", "How to reach", listing.howToReach],
+    ["fa-shield-halved", "Safety tip", listing.safetyTip],
+  ].filter((d) => d[2]);
+  const isOwnerUser = currentUser && listing.owner && currentUser._id.equals(listing.owner._id);
+%>
 
-<div class="row">
-  <div class="col-md-8 offset-md-2 mt-4">
-    <h3><%= listing.title %></h3>
+<style>
+  .place-page { max-width: 1100px; margin: 0 auto; padding: 1.5rem 0.5rem 3rem; }
+  .place-title { font-size: clamp(1.6rem, 4vw, 2.25rem); font-weight: 700; margin-bottom: 0.5rem; }
+  .place-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem; }
+  .place-tag { background: #0f766e; color: #fff; border-radius: 999px; padding: 0.3rem 0.85rem; font-size: 0.85rem; }
+  .place-photo { height: clamp(240px, 45vw, 440px); object-fit: cover; cursor: zoom-in; }
+  .place-box { border: 1px solid var(--stayora-border, #e3e7e5); border-radius: 1rem; padding: 1.25rem; margin-bottom: 1.25rem; }
+  .place-heading { font-size: 1.2rem; font-weight: 700; margin-bottom: 0.9rem; }
+  .place-detail { display: flex; gap: 0.85rem; }
+  .place-detail i { color: #0f766e; width: 1.25rem; margin-top: 0.3rem; text-align: center; }
+  .place-detail span { display: block; font-size: 0.8rem; opacity: 0.7; }
+  .place-cost { display: flex; justify-content: space-between; padding: 0.4rem 0; }
+  .place-total { border-top: 1px solid var(--stayora-border, #e3e7e5); margin-top: 0.5rem; padding-top: 0.8rem; font-size: 1.2rem; font-weight: 700; }
+  @media (min-width: 992px) { .place-side { position: sticky; top: 1rem; } }
+</style>
 
-    <%# Listing card %>
-    <div class="card show-card list-card mb-3">
-      <img src="<%= listing.image.url %>" class="card-img-top" alt="<%= listing.title %>">
-      <div class="card-body">
-        <p><i>Owned by <%= listing.owner?.username || "Unknown" %></i></p>
-        <p><%= listing.description %></p>
-        <p><%= listing.price != null ? "₹" + listing.price.toLocaleString("en-IN") : "N/A" %> / Day</p>
-        <p><%= listing.location %>, <%= listing.country %></p>
+<div class="place-page">
+  <h1 class="place-title"><%= listing.title %></h1>
+  <div class="place-meta">
+    <span class="place-tag"><%= listing.category || "Other" %></span>
+    <span><i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+      <%= [listing.location, listing.state, listing.country].filter(Boolean).join(", ") %></span>
+  </div>
+
+  <%# Photos: swipe or use arrows, click to zoom %>
+  <div id="photoCarousel" class="carousel slide mb-4">
+    <div class="carousel-inner rounded-4">
+      <% photos.forEach((photo, i) => { %>
+        <div class="carousel-item <%= i === 0 ? 'active' : '' %>">
+          <img src="<%= photo.url %>" class="d-block w-100 place-photo" alt="<%= listing.title %> photo <%= i + 1 %>"
+               data-bs-toggle="modal" data-bs-target="#zoomModal">
+        </div>
+      <% }) %>
+    </div>
+    <% if (photos.length > 1) { %>
+      <button class="carousel-control-prev" type="button" data-bs-target="#photoCarousel" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span><span class="visually-hidden">Previous</span>
+      </button>
+      <button class="carousel-control-next" type="button" data-bs-target="#photoCarousel" data-bs-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span><span class="visually-hidden">Next</span>
+      </button>
+    <% } %>
+  </div>
+
+  <div class="modal fade" id="zoomModal" tabindex="-1" aria-label="Photo" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <img id="zoomImage" class="img-fluid" alt="<%= listing.title %>">
       </div>
     </div>
+  </div>
 
-    <%# Edit/Delete sirf owner ko dikhte hain (server par bhi isOwner check hai) %>
-    <% if (currentUser && listing.owner && currentUser._id.equals(listing.owner._id)) { %>
-      <div class="d-flex gap-3 mb-3">
-        <a href="/listings/<%= listing._id %>/edit" class="btn btn-dark add-btn">Edit</a>
-        <form method="POST" action="/listings/<%= listing._id %>?_method=DELETE"
-              onsubmit="return confirm('Delete this listing?')">
-          <button class="btn btn-dark">Delete</button>
-        </form>
+  <div class="row g-4 align-items-start">
+    <%# Right side on laptop, comes first on phone %>
+    <div class="col-lg-4 order-lg-2 place-side">
+      <div class="place-box">
+        <h2 class="place-heading">Estimated cost</h2>
+        <p class="small opacity-75">Per person, per day</p>
+        <div class="place-cost"><span>Entry ticket</span><span><%= listing.ticket ? money(listing.ticket) : "Free" %></span></div>
+        <div class="place-cost"><span>Food</span><span><%= money(listing.foodCost) %></span></div>
+        <div class="place-cost"><span>Local travel</span><span><%= money(listing.localCost) %></span></div>
+        <div class="place-cost place-total"><span>Total</span><span><%= money(perDay) %></span></div>
       </div>
-    <% } %>
 
-    <hr>
-
-    <%# Review form: sirf logged-in user %>
-    <% if (currentUser) { %>
-      <h4>Leave a Review</h4>
-      <form method="POST" action="/listings/<%= listing._id %>/reviews" class="needs-validation" novalidate>
-        <div class="mb-3">
-          <label class="form-label">Rating</label>
-          <fieldset class="starability-slot">
-            <input type="radio" id="no-rate" class="input-no-rate" name="review[rating]" value="1" checked aria-label="No rating.">
-            <input type="radio" id="first-rate1" name="review[rating]" value="1">
-            <label for="first-rate1" title="Terrible">1 star</label>
-            <input type="radio" id="first-rate2" name="review[rating]" value="2">
-            <label for="first-rate2" title="Not good">2 stars</label>
-            <input type="radio" id="first-rate3" name="review[rating]" value="3">
-            <label for="first-rate3" title="Average">3 stars</label>
-            <input type="radio" id="first-rate4" name="review[rating]" value="4">
-            <label for="first-rate4" title="Very good">4 stars</label>
-            <input type="radio" id="first-rate5" name="review[rating]" value="5">
-            <label for="first-rate5" title="Amazing">5 stars</label>
-          </fieldset>
+      <%# Edit/Delete only for the owner (server also checks with isOwner) %>
+      <% if (isOwnerUser) { %>
+        <div class="d-flex gap-2 mb-3">
+          <a href="/listings/<%= listing._id %>/edit" class="btn btn-dark add-btn flex-fill">Edit</a>
+          <form class="flex-fill" method="POST" action="/listings/<%= listing._id %>?_method=DELETE"
+                onsubmit="return confirm('Delete this place?')">
+            <button class="btn btn-outline-danger w-100">Delete</button>
+          </form>
         </div>
+      <% } %>
+    </div>
 
-        <div class="mb-3">
-          <label for="comment" class="form-label">Comment</label>
-          <textarea id="comment" name="review[comment]" rows="4" class="form-control" minlength="5" required></textarea>
-          <div class="invalid-feedback">Please write at least 5 characters</div>
-        </div>
+    <div class="col-lg-8 order-lg-1">
+      <section class="place-box">
+        <h2 class="place-heading">About this place</h2>
+        <p class="mb-2"><%= listing.description %></p>
+        <p class="small opacity-75 mb-0">Added by <%= listing.owner?.username || "Unknown" %></p>
+      </section>
 
-        <button class="btn btn-outline-dark">Submit</button>
-      </form>
-    <% } else { %>
-      <p>Please <a href="/login">login</a> to leave a review.</p>
-    <% } %>
-
-    <%# Reviews list; delete button sirf review likhne wale ko %>
-    <% if (listing.reviews.length > 0) { %>
-      <hr>
-      <h5>All Reviews</h5>
-      <div class="row">
-        <% for (let review of listing.reviews) { %>
-          <div class="col-md-6 mb-3">
-            <div class="card h-100">
-              <div class="card-body">
-                <h5 class="card-title"><%= review.author?.username || "Unknown" %></h5>
-                <p class="starability-result card-text" data-rating="<%= review.rating %>">
-                  Rated: <%= review.rating %> stars
-                </p>
-                <p class="card-text"><%= review.comment %></p>
-
-                <% if (currentUser && review.author && currentUser._id.equals(review.author._id)) { %>
-                  <form method="POST" action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE">
-                    <button class="btn btn-sm btn-dark">Delete</button>
-                  </form>
-                <% } %>
+      <% if (details.length) { %>
+        <section class="place-box">
+          <h2 class="place-heading">Plan your visit</h2>
+          <div class="row g-3">
+            <% details.forEach(([icon, label, value]) => { %>
+              <div class="col-sm-6">
+                <div class="place-detail">
+                  <i class="fa-solid <%= icon %>" aria-hidden="true"></i>
+                  <div><span><%= label %></span><%= value %></div>
+                </div>
               </div>
+            <% }) %>
+          </div>
+        </section>
+      <% } %>
+
+      <section class="place-box">
+        <h2 class="place-heading">Location</h2>
+        <div id="map"
+          data-map-token="<%= process.env.MAP_TOKEN || '' %>"
+          data-coordinates="<%= JSON.stringify(listing.geometry?.coordinates || []) %>"
+          data-map-query="<%= [listing.location, listing.state, listing.country].filter(Boolean).join(', ') %>"
+          data-listing-title="<%= listing.title %>"
+          aria-label="Map showing <%= listing.location %>"></div>
+        <p class="map-status" id="map-status" role="status" hidden></p>
+      </section>
+
+      <section class="place-box">
+        <% if (currentUser) { %>
+          <h2 class="place-heading">Leave a review</h2>
+          <form method="POST" action="/listings/<%= listing._id %>/reviews" class="needs-validation" novalidate>
+            <div class="mb-3">
+              <label class="form-label">Rating</label>
+              <fieldset class="starability-slot">
+                <input type="radio" id="no-rate" class="input-no-rate" name="review[rating]" value="1" checked aria-label="No rating.">
+                <input type="radio" id="first-rate1" name="review[rating]" value="1">
+                <label for="first-rate1" title="Terrible">1 star</label>
+                <input type="radio" id="first-rate2" name="review[rating]" value="2">
+                <label for="first-rate2" title="Not good">2 stars</label>
+                <input type="radio" id="first-rate3" name="review[rating]" value="3">
+                <label for="first-rate3" title="Average">3 stars</label>
+                <input type="radio" id="first-rate4" name="review[rating]" value="4">
+                <label for="first-rate4" title="Very good">4 stars</label>
+                <input type="radio" id="first-rate5" name="review[rating]" value="5">
+                <label for="first-rate5" title="Amazing">5 stars</label>
+              </fieldset>
             </div>
+            <div class="mb-3">
+              <label for="comment" class="form-label">Comment</label>
+              <textarea id="comment" name="review[comment]" rows="4" class="form-control" minlength="5" maxlength="500" required></textarea>
+              <div class="invalid-feedback">Please write at least 5 characters</div>
+            </div>
+            <button class="btn btn-outline-dark">Submit</button>
+          </form>
+        <% } else { %>
+          <p class="mb-0">Please <a href="/login">login</a> to leave a review.</p>
+        <% } %>
+
+        <% if (listing.reviews.length > 0) { %>
+          <h2 class="place-heading mt-4">All reviews</h2>
+          <div class="row">
+            <% for (let review of listing.reviews) { %>
+              <div class="col-md-6 mb-3">
+                <div class="card h-100">
+                  <div class="card-body">
+                    <h5 class="card-title"><%= review.author?.username || "Unknown" %></h5>
+                    <p class="starability-result card-text" data-rating="<%= review.rating %>">
+                      Rated: <%= review.rating %> stars
+                    </p>
+                    <p class="card-text"><%= review.comment %></p>
+                    <% if (currentUser && review.author && currentUser._id.equals(review.author._id)) { %>
+                      <form method="POST" action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE">
+                        <button class="btn btn-sm btn-dark">Delete</button>
+                      </form>
+                    <% } %>
+                  </div>
+                </div>
+              </div>
+            <% } %>
           </div>
         <% } %>
-      </div>
-    <% } %>
-
-    <%# Map: data attributes se public/js/map.js token aur coordinates padhta hai %>
-    <div class="mt-4 mb-4">
-      <h4>Where you'll be</h4>
-      <div id="map"
-        data-map-token="<%= process.env.MAP_TOKEN || '' %>"
-        data-coordinates="<%= JSON.stringify(listing.geometry?.coordinates || []) %>"
-        data-map-query="<%= [listing.location, listing.country].filter(Boolean).join(', ') %>"
-        data-listing-title="<%= listing.title %>"
-        aria-label="Map showing <%= listing.location %>"></div>
-      <p class="map-status" id="map-status" role="status" hidden></p>
+      </section>
     </div>
   </div>
 </div>
 
+<script>
+  // Show the clicked photo large in the popup
+  document.querySelectorAll(".place-photo").forEach((img) => {
+    img.addEventListener("click", () => {
+      document.getElementById("zoomImage").src = img.src;
+    });
+  });
+</script>
 <script src="/js/map.js"></script>
