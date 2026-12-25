@@ -6,7 +6,6 @@
 <main class="dashboard-page py-4 py-lg-5">
   <header class="dashboard-hero">
     <div>
-      <span class="home-eyebrow">YOUR STAYORA</span>
       <h1>My dashboard</h1>
       <p>Manage the places you share and the travel guides you review.</p>
       <div class="dashboard-hero-actions">
@@ -33,7 +32,6 @@
   <section class="dashboard-section" aria-labelledby="dashboard-places-title">
     <div class="dashboard-section-heading">
       <div>
-        <span class="home-eyebrow">YOUR CONTRIBUTIONS</span>
         <h2 id="dashboard-places-title">My places</h2>
         <p>Update your place details or open its travel guide.</p>
       </div>
@@ -81,7 +79,6 @@
   <section class="dashboard-section" aria-labelledby="dashboard-reviews-title">
     <div class="dashboard-section-heading">
       <div>
-        <span class="home-eyebrow">YOUR TRAVEL NOTES</span>
         <h2 id="dashboard-reviews-title">My reviews</h2>
         <p>Your ratings and notes help other travelers plan.</p>
       </div>
@@ -101,7 +98,6 @@
           <article class="dashboard-review-card">
             <div class="dashboard-review-heading">
               <div>
-                <span class="dashboard-review-label">TRAVEL REVIEW</span>
                 <% if (review.place) { %>
                   <h3><a href="/listings/<%= review.place._id %>"><%= review.place.title %></a></h3>
                   <p><%= [review.place.location, review.place.state].filter(Boolean).join(", ") %></p>

@@ -51,17 +51,6 @@ body {
     padding-block: 1rem;
 }
 
-.home-eyebrow {
-    color: #a64b42;
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-}
-
-.home-eyebrow i {
-    margin-right: 0.35rem;
-}
-
 .home-hero h1 {
     margin: 1rem 0;
     font-size: clamp(2.7rem, 5vw, 4.5rem);
@@ -168,7 +157,7 @@ body {
     padding: 0.9rem 1.1rem;
     border: 1px solid rgba(255, 255, 255, 0.8);
     border-radius: 1rem;
-    background: rgba(255, 255, 255, 0.94);
+    background: #fff;
     box-shadow: 0 0.8rem 2rem rgba(42, 33, 28, 0.14);
 }
 
@@ -203,7 +192,7 @@ body {
     left: 1rem;
     padding: 0.5rem 0.75rem;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.9);
+    background: #fff;
     color: #443d39;
     font-size: 0.78rem;
     font-weight: 600;
@@ -275,10 +264,6 @@ body {
     transition: transform 0.45s ease;
 }
 
-.home-category-overlay {
-    background: linear-gradient(0deg, rgba(20, 18, 17, 0.7), transparent 68%);
-}
-
 .home-category-card:hover img {
     transform: scale(1.05);
 }
@@ -313,14 +298,14 @@ body {
     width: 2.4rem;
     height: 2.4rem;
     place-items: center;
-    border: 1px solid rgba(255, 255, 255, 0.6);
+    border: 1px solid #fff;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.15);
+    background: #fff;
     transition: background-color 0.2s ease;
 }
 
 .home-category-card:hover .home-category-arrow {
-    background: rgba(255, 255, 255, 0.3);
+    background: #f1f5f2;
 }
 
 /* Homepage responsive layout: tablet/mobile par search, hero image aur discovery spacing. */
@@ -950,12 +935,6 @@ body {
     letter-spacing: -0.035em;
 }
 
-.home-page .home-eyebrow {
-    color: #0f766e;
-    font-size: 0.68rem;
-    letter-spacing: 0.12em;
-}
-
 .home-section-subtitle {
     margin: 0.35rem 0 0;
     color: #727a77;
@@ -1079,7 +1058,7 @@ body {
     overflow: hidden;
     padding: 0.35rem 0.58rem;
     border-radius: 999px;
-    background: rgba(255, 254, 250, 0.96);
+    background: #fffefa;
     color: #343c3a;
     font-size: 0.68rem;
     font-weight: 650;
@@ -1097,7 +1076,7 @@ body {
     place-items: center;
     border: 0;
     border-radius: 50%;
-    background: rgba(255, 254, 250, 0.94);
+    background: #fffefa;
     color: #343c3a;
     transition: color 0.18s ease, transform 0.18s ease;
 }
@@ -1500,7 +1479,6 @@ html[data-theme="dark"] .home-property-price strong {
     color: var(--stayora-text);
 }
 
-html[data-theme="dark"] .home-page .home-eyebrow,
 html[data-theme="dark"] .home-property-rating i,
 html[data-theme="dark"] .home-wishlist-button.is-saved {
     color: var(--stayora-accent);
@@ -2002,10 +1980,6 @@ html[data-theme="dark"] .card-img-overlay:hover {
     margin: 2rem auto 1rem;
 }
 
-.contact-faq > .home-eyebrow {
-    display: block;
-}
-
 .contact-faq details {
     border-bottom: 1px solid #e2e7e3;
 }
@@ -2112,7 +2086,6 @@ html[data-theme="dark"] .listings-empty-icon {
 }
 
 html[data-theme="dark"] .contact-channel-card > a,
-html[data-theme="dark"] .contact-faq > .home-eyebrow,
 html[data-theme="dark"] .home-contact-cta > a,
 html[data-theme="dark"] .listings-empty-state > a {
     color: var(--stayora-accent);
@@ -2395,7 +2368,7 @@ html[data-theme="dark"] .stayora-host-icon:hover { background: var(--stayora-hov
     width: 2.25rem;
     height: 2.25rem;
     border-color: #ded8cc;
-    background: rgba(255, 255, 255, 0.62);
+    background: #fff;
     color: #315347;
 }
 
@@ -2407,7 +2380,7 @@ html[data-theme="dark"] .stayora-host-icon:hover { background: var(--stayora-hov
     width: min(100%, 35rem);
     min-height: 2.8rem;
     border-color: #e4ddd1;
-    background: rgba(255, 255, 255, 0.86);
+    background: #fff;
     box-shadow: 0 0.25rem 0.8rem rgba(34, 52, 48, 0.06);
 }
 
@@ -2468,7 +2441,7 @@ html[data-theme="dark"] .stayora-host-icon:hover { background: var(--stayora-hov
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scrollbar-width: none;
-    background: rgba(255, 253, 248, 0.96);
+    background: #fff;
 }
 
 .stayora-mobile-nav::-webkit-scrollbar {
@@ -2566,7 +2539,7 @@ html[data-theme="dark"] .stayora-host-icon:hover { background: var(--stayora-hov
     .stayora-search-toggle {
         min-height: 2.55rem;
         border-color: #e4ddd1;
-        background: rgba(255, 255, 255, 0.86);
+        background: #fff;
     }
 
     .stayora-mobile-nav {
@@ -2643,7 +2616,7 @@ html[data-theme="dark"] .stayora-search-field input::placeholder {
 
 html[data-theme="dark"] .stayora-mobile-nav {
     border-top-color: var(--stayora-border);
-    background: rgba(25, 31, 28, 0.97);
+    background: var(--stayora-surface);
 }
 
 html[data-theme="dark"] .stayora-mobile-nav a {
@@ -3658,13 +3631,6 @@ html[data-theme="dark"] .travel-guide-cost {
     gap: 0.8rem;
 }
 
-.dashboard-review-label {
-    color: #547067;
-    font-size: 0.68rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-}
-
 .dashboard-rating {
     display: inline-flex;
     flex: 0 0 auto;
@@ -3815,9 +3781,8 @@ html[data-theme="dark"] .travel-guide-cost {
 
 .contact-demo-label {
     color: #68746e;
-    font-size: 0.65rem;
-    font-weight: 750;
-    letter-spacing: 0.08em;
+    font-size: 0.78rem;
+    font-weight: 600;
 }
 
 .contact-info-card h2 {
@@ -3913,6 +3878,7 @@ html[data-theme="dark"] .travel-guide-cost {
 
 .about-intro {
     grid-template-columns: minmax(0, 1fr) minmax(14rem, 0.55fr);
+    background: #fff;
 }
 
 .about-intro h1 {
@@ -3924,7 +3890,7 @@ html[data-theme="dark"] .travel-guide-cost {
     padding: 1.25rem;
     border: 1px solid #dfe5e1;
     border-radius: 0.8rem;
-    background: #fff;
+    background: #f3f6f4;
 }
 
 .about-summary > i {
@@ -4108,7 +4074,6 @@ html[data-theme="dark"] .contact-questions details {
     border-color: var(--stayora-border);
 }
 
-html[data-theme="dark"] .dashboard-review-label,
 html[data-theme="dark"] .about-feature-card > span,
 html[data-theme="dark"] .about-summary > i {
     color: var(--stayora-accent);

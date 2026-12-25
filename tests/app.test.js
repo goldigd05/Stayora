@@ -79,6 +79,7 @@ describe("authentication and permissions", () => {
     expect(response.text).toContain("Plan your budget");
     expect(response.text).toContain("Recently added places");
     expect(response.text).not.toContain("Have a property or plot to sell?");
+    expect(response.text).not.toContain("home-eyebrow");
   });
 
   test("shows place results as travel guides with per-person daily costs", async () => {
@@ -93,6 +94,7 @@ describe("authentication and permissions", () => {
     expect(response.text).toContain("₹400");
     expect(response.text).not.toContain("5000000");
     expect(response.text).toContain("View travel guide");
+    expect(response.text).not.toContain("home-eyebrow");
   });
 
   test("signs up, keeps the session, and logs out", async () => {
@@ -125,6 +127,7 @@ describe("authentication and permissions", () => {
     expect(response.text).toContain("Edit place");
     expect(response.text).toContain("Delete review");
     expect(response.text).toContain("City Palace");
+    expect(response.text).not.toContain("home-eyebrow");
   });
 
   test("shows multi-photo previews on create and edit forms", async () => {
@@ -216,6 +219,7 @@ describe("authentication and permissions", () => {
     expect(response.text).toContain('aria-label="Next photo"');
     expect(response.text).toContain('<span data-gallery-current>1</span> / 2');
     expect(response.text).toContain("Amber Fort photo 2");
+    expect(response.text).not.toContain("home-eyebrow");
 
     const legacyPlace = await createPlace(owner, {
       images: [],
@@ -330,10 +334,12 @@ describe("about and contact pages", () => {
     expect(about.text).toContain("Good trips start with useful local information.");
     expect(about.text).toContain("Plan your budget");
     expect(about.text).not.toContain("property listing website");
+    expect(about.text).not.toContain("home-eyebrow");
 
     const contact = await request(app).get("/contact").expect(200);
     expect(contact.text).toContain("Demo contact details");
     expect(contact.text).toContain("hello@stayora.example");
     expect(contact.text).toContain("not active Stayora support channels");
+    expect(contact.text).not.toContain("home-eyebrow");
   });
 });
