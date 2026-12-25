@@ -3,70 +3,132 @@
   const money = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");
 %>
 
-<div class="container py-4">
-  <h1 class="mb-4">My dashboard</h1>
-
-  <section class="place-box mb-4">
-    <h2 class="place-heading">My places</h2>
-    <% if (!myPlaces.length) { %>
-      <p class="mb-0">You have not added any places.</p>
-    <% } else { %>
-      <div class="table-responsive">
-        <table class="table align-middle">
-          <thead><tr><th>Place</th><th>Location</th><th>Actions</th></tr></thead>
-          <tbody>
-            <% myPlaces.forEach((place) => { %>
-              <tr>
-                <td><a href="/listings/<%= place._id %>"><%= place.title %></a></td>
-                <td><%= [place.location, place.state, place.country].filter(Boolean).join(", ") %></td>
-                <td>
-                  <div class="d-flex gap-2">
-                    <a class="btn btn-sm btn-dark" href="/listings/<%= place._id %>/edit">Edit</a>
-                    <form method="POST" action="/listings/<%= place._id %>?_method=DELETE"
-                          data-confirm="Delete this place?">
-                      <button class="btn btn-sm btn-danger">Delete</button>
-                    </form>
-                  </div>
-                </td>
-              </tr>
-            <% }) %>
-          </tbody>
-        </table>
+<main class="dashboard-page py-4 py-lg-5">
+  <header class="dashboard-hero">
+    <div>
+      <span class="home-eyebrow">YOUR STAYORA</span>
+      <h1>My dashboard</h1>
+      <p>Manage the places you share and the travel guides you review.</p>
+      <div class="dashboard-hero-actions">
+        <a class="dashboard-button dashboard-button-primary" href="/listings/new">
+          <i class="fa-solid fa-plus" aria-hidden="true"></i> Add a place
+        </a>
+        <a class="dashboard-button dashboard-button-secondary" href="/settings">
+          Account settings
+        </a>
       </div>
-    <% } %>
-  </section>
+    </div>
+    <div class="dashboard-summary" aria-label="Your Stayora activity">
+      <div class="dashboard-summary-card">
+        <span>Places shared</span>
+        <strong><%= myPlaces.length %></strong>
+      </div>
+      <div class="dashboard-summary-card">
+        <span>Reviews written</span>
+        <strong><%= myReviews.length %></strong>
+      </div>
+    </div>
+  </header>
 
-  <section class="place-box">
-    <h2 class="place-heading">My reviews</h2>
-    <% if (!myReviews.length) { %>
-      <p class="mb-0">You have not written any reviews.</p>
+  <section class="dashboard-section" aria-labelledby="dashboard-places-title">
+    <div class="dashboard-section-heading">
+      <div>
+        <span class="home-eyebrow">YOUR CONTRIBUTIONS</span>
+        <h2 id="dashboard-places-title">My places</h2>
+        <p>Update your place details or open its travel guide.</p>
+      </div>
+      <span class="dashboard-count"><%= myPlaces.length %> <%= myPlaces.length === 1 ? "place" : "places" %></span>
+    </div>
+
+    <% if (!myPlaces.length) { %>
+      <div class="dashboard-empty">
+        <span class="dashboard-empty-icon"><i class="fa-solid fa-map-location-dot" aria-hidden="true"></i></span>
+        <h3>No places shared yet</h3>
+        <p>Add a place to help other travelers discover it.</p>
+        <a class="dashboard-button dashboard-button-primary" href="/listings/new">Add your first place</a>
+      </div>
     <% } else { %>
-      <div class="row g-3">
-        <% myReviews.forEach((review) => { %>
-          <div class="col-md-6">
-            <div class="card h-100">
-              <div class="card-body">
-                <% if (review.place) { %>
-                  <h5 class="card-title">
-                    <a href="/listings/<%= review.place._id %>"><%= review.place.title %></a>
-                  </h5>
-                <% } %>
-                <p class="card-text"><strong>Rating:</strong> <%= review.rating %>/5</p>
-                <p class="card-text"><%= review.comment %></p>
-                <% if (Number(review.amountSpent || 0) > 0) { %>
-                  <p class="card-text"><strong>Amount spent:</strong> <%= money(review.amountSpent) %></p>
-                <% } %>
-                <% if (review.place) { %>
-                  <form method="POST"
-                        action="/listings/<%= review.place._id %>/reviews/<%= review._id %>?_method=DELETE">
-                    <button class="btn btn-sm btn-danger">Delete review</button>
-                  </form>
-                <% } %>
+      <div class="dashboard-card-grid">
+        <% myPlaces.forEach((place) => { %>
+          <% const cover = (place.images && place.images[0] && place.images[0].url)
+            || (place.image && place.image.url)
+            || "https://images.unsplash.com/photo-1507525428034-b723cf961d3e"; %>
+          <article class="dashboard-place-card">
+            <a class="dashboard-place-image" href="/listings/<%= place._id %>">
+              <img src="<%= cover %>" alt="<%= place.title %>" loading="lazy">
+            </a>
+            <div class="dashboard-place-content">
+              <span class="trip-place-category"><%= place.category || "Travel guide" %></span>
+              <h3><a href="/listings/<%= place._id %>"><%= place.title %></a></h3>
+              <p class="dashboard-place-location">
+                <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                <%= [place.location, place.state, place.country].filter(Boolean).join(", ") || "Location to be confirmed" %>
+              </p>
+              <div class="dashboard-card-actions">
+                <a class="dashboard-button dashboard-button-secondary" href="/listings/<%= place._id %>">Open guide</a>
+                <a class="dashboard-button dashboard-button-secondary" href="/listings/<%= place._id %>/edit">Edit place</a>
+                <form method="POST" action="/listings/<%= place._id %>?_method=DELETE" data-confirm="Delete this place?">
+                  <button class="dashboard-button dashboard-button-danger" type="submit">Delete</button>
+                </form>
               </div>
             </div>
-          </div>
+          </article>
         <% }) %>
       </div>
     <% } %>
   </section>
-</div>
+
+  <section class="dashboard-section" aria-labelledby="dashboard-reviews-title">
+    <div class="dashboard-section-heading">
+      <div>
+        <span class="home-eyebrow">YOUR TRAVEL NOTES</span>
+        <h2 id="dashboard-reviews-title">My reviews</h2>
+        <p>Your ratings and notes help other travelers plan.</p>
+      </div>
+      <span class="dashboard-count"><%= myReviews.length %> <%= myReviews.length === 1 ? "review" : "reviews" %></span>
+    </div>
+
+    <% if (!myReviews.length) { %>
+      <div class="dashboard-empty">
+        <span class="dashboard-empty-icon"><i class="fa-regular fa-star" aria-hidden="true"></i></span>
+        <h3>No reviews written yet</h3>
+        <p>After visiting a place, share a rating and helpful details with the community.</p>
+        <a class="dashboard-button dashboard-button-secondary" href="/listings">Explore places</a>
+      </div>
+    <% } else { %>
+      <div class="dashboard-card-grid dashboard-review-grid">
+        <% myReviews.forEach((review) => { %>
+          <article class="dashboard-review-card">
+            <div class="dashboard-review-heading">
+              <div>
+                <span class="dashboard-review-label">TRAVEL REVIEW</span>
+                <% if (review.place) { %>
+                  <h3><a href="/listings/<%= review.place._id %>"><%= review.place.title %></a></h3>
+                  <p><%= [review.place.location, review.place.state].filter(Boolean).join(", ") %></p>
+                <% } else { %>
+                  <h3>Place no longer available</h3>
+                <% } %>
+              </div>
+              <span class="dashboard-rating"><i class="fa-solid fa-star" aria-hidden="true"></i> <%= review.rating %>/5</span>
+            </div>
+            <p class="dashboard-review-comment"><%= review.comment %></p>
+            <div class="dashboard-review-footer">
+              <% if (Number(review.amountSpent || 0) > 0) { %>
+                <span>Amount spent: <strong><%= money(review.amountSpent) %></strong></span>
+              <% } else { %>
+                <span>Shared with the Stayora community</span>
+              <% } %>
+              <% if (review.place) { %>
+                <form method="POST"
+                      action="/listings/<%= review.place._id %>/reviews/<%= review._id %>?_method=DELETE"
+                      data-confirm="Delete this review?">
+                  <button class="dashboard-button dashboard-button-danger" type="submit">Delete review</button>
+                </form>
+              <% } %>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+    <% } %>
+  </section>
+</main>

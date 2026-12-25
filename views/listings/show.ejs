@@ -34,37 +34,28 @@
     : null;
 %>
 
-<style nonce="<%= cspNonce %>">
-  .place-page { max-width: 1100px; margin: 0 auto; padding: 1.5rem 0.5rem 3rem; }
-  .place-title { font-size: clamp(1.6rem, 4vw, 2.25rem); font-weight: 700; margin-bottom: 0.5rem; }
-  .place-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem; }
-  .place-tag { background: #0f766e; color: #fff; border-radius: 999px; padding: 0.3rem 0.85rem; font-size: 0.85rem; }
-  .place-photo { height: clamp(240px, 45vw, 440px); object-fit: cover; cursor: zoom-in; }
-  .place-box { border: 1px solid var(--stayora-border, #e3e7e5); border-radius: 1rem; padding: 1.25rem; margin-bottom: 1.25rem; }
-  .place-heading { font-size: 1.2rem; font-weight: 700; margin-bottom: 0.9rem; }
-  .place-detail { display: flex; gap: 0.85rem; }
-  .place-detail i { color: #0f766e; width: 1.25rem; margin-top: 0.3rem; text-align: center; }
-  .place-detail span { display: block; font-size: 0.8rem; opacity: 0.7; }
-  .place-cost { display: flex; justify-content: space-between; padding: 0.4rem 0; }
-  .place-total { border-top: 1px solid var(--stayora-border, #e3e7e5); margin-top: 0.5rem; padding-top: 0.8rem; font-size: 1.2rem; font-weight: 700; }
-  @media (min-width: 992px) { .place-side { position: sticky; top: 1rem; } }
-</style>
-
 <div class="place-page">
-  <h1 class="place-title"><%= listing.title %></h1>
-  <div class="place-meta">
-    <span class="place-tag"><%= listing.category || "Other" %></span>
-    <span><i class="fa-solid fa-location-dot" aria-hidden="true"></i>
-      <%= [listing.location, listing.state, listing.country].filter(Boolean).join(", ") %></span>
-    <% if (lastVerified) { %>
-      <span class="small opacity-75"><i class="fa-regular fa-circle-check" aria-hidden="true"></i>
-        Last verified <%= lastVerified %></span>
-    <% } %>
-  </div>
+  <header class="place-header">
+    <div>
+      <span class="home-eyebrow">TRAVEL GUIDE</span>
+      <h1 class="place-title"><%= listing.title %></h1>
+      <div class="place-meta">
+        <span class="place-tag"><%= listing.category || "Other" %></span>
+        <span><i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+          <%= [listing.location, listing.state, listing.country].filter(Boolean).join(", ") %></span>
+        <% if (lastVerified) { %>
+          <span class="place-verified"><i class="fa-regular fa-circle-check" aria-hidden="true"></i>
+            Last verified <%= lastVerified %></span>
+        <% } %>
+      </div>
+    </div>
+    <a class="place-planner-link" href="/planner"><i class="fa-solid fa-wallet" aria-hidden="true"></i> Plan your budget</a>
+  </header>
 
   <%# Photos: swipe or use arrows, click to zoom %>
-  <div id="photoCarousel" class="carousel slide mb-4">
-    <div class="carousel-inner rounded-4">
+  <div id="photoCarousel" class="carousel slide place-gallery mb-4" data-bs-touch="true"
+       data-bs-interval="false" role="region" aria-roledescription="carousel" aria-label="Photos of <%= listing.title %>">
+    <div class="carousel-inner place-gallery-inner">
       <% photos.forEach((photo, i) => { %>
         <div class="carousel-item <%= i === 0 ? 'active' : '' %>">
           <img src="<%= photo.url %>" class="d-block w-100 place-photo" alt="<%= listing.title %> photo <%= i + 1 %>"
@@ -72,13 +63,25 @@
         </div>
       <% }) %>
     </div>
+    <div class="place-gallery-count" aria-live="polite">
+      <span data-gallery-current>1</span> / <%= photos.length %>
+    </div>
     <% if (photos.length > 1) { %>
-      <button class="carousel-control-prev" type="button" data-bs-target="#photoCarousel" data-bs-slide="prev">
+      <button class="carousel-control-prev place-gallery-control" type="button" data-bs-target="#photoCarousel" data-bs-slide="prev" aria-label="Previous photo">
         <span class="carousel-control-prev-icon" aria-hidden="true"></span><span class="visually-hidden">Previous</span>
       </button>
-      <button class="carousel-control-next" type="button" data-bs-target="#photoCarousel" data-bs-slide="next">
+      <button class="carousel-control-next place-gallery-control" type="button" data-bs-target="#photoCarousel" data-bs-slide="next" aria-label="Next photo">
         <span class="carousel-control-next-icon" aria-hidden="true"></span><span class="visually-hidden">Next</span>
       </button>
+      <div class="carousel-indicators place-gallery-thumbnails" aria-label="Choose a photo">
+        <% photos.forEach((photo, i) => { %>
+          <button type="button" class="place-gallery-thumbnail <%= i === 0 ? 'active' : '' %>"
+                  data-bs-target="#photoCarousel" data-bs-slide-to="<%= i %>"
+                  aria-label="Show photo <%= i + 1 %>" <%= i === 0 ? 'aria-current="true"' : '' %>>
+            <img src="<%= photo.url %>" alt="" loading="lazy">
+          </button>
+        <% }) %>
+      </div>
     <% } %>
   </div>
 

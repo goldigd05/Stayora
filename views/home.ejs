@@ -1,41 +1,126 @@
-<%# Home: database ki sabse nayi listings; card click par us listing ka page khulta hai %>
+<%# Home: recent travel guides and trip-planning actions %>
 <% layout("/layouts/boilerplate") %>
+<% const featuredPlace = recentListings[0]; %>
 
 <main class="home-page py-4">
-  <section class="sell-hero">
-    <span class="home-eyebrow">BUY · SELL · SHOWCASE</span>
-    <h1>Have a property or plot to sell?</h1>
-    <p>Upload photos, add the price and location, and let people discover your place on Stayora.</p>
-    <div class="sell-hero-actions">
-      <a class="listings-create-link" href="/listings/new"><i class="fa-solid fa-upload" aria-hidden="true"></i> List your property</a>
-      <a class="sell-secondary-link" href="/listings">Browse all listings</a>
+  <section class="trip-hero">
+    <div class="trip-hero-copy">
+      <span class="home-eyebrow">STAYORA · TRAVEL GUIDES</span>
+      <h1>Discover places.<span>Plan better trips.</span></h1>
+      <p>Explore places to visit, read local tips and reviews, and check estimated costs before you go.</p>
+
+      <form class="trip-search" action="/listings" method="GET" role="search">
+        <label class="visually-hidden" for="trip-destination">Search places and destinations</label>
+        <div class="trip-search-field">
+          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          <input id="trip-destination" type="search" name="q"
+            value="<%= typeof q !== 'undefined' ? q : '' %>"
+            placeholder="Search a place, city, or destination">
+        </div>
+        <button type="submit">Find places</button>
+      </form>
+
+      <div class="trip-hero-actions">
+        <a class="listings-create-link" href="/listings">
+          Explore places <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+        </a>
+        <a class="trip-secondary-link" href="/planner">
+          <i class="fa-solid fa-wallet" aria-hidden="true"></i> Plan your budget
+        </a>
+      </div>
+    </div>
+
+    <aside class="trip-feature-card" aria-label="Featured travel guide">
+      <% if (featuredPlace) { %>
+        <% const featuredCover = (featuredPlace.images && featuredPlace.images[0] && featuredPlace.images[0].url)
+          || (featuredPlace.image && featuredPlace.image.url)
+          || "https://images.unsplash.com/photo-1507525428034-b723cf961d3e"; %>
+        <a class="trip-feature-image" href="/listings/<%= featuredPlace._id %>">
+          <img src="<%= featuredCover %>" alt="<%= featuredPlace.title %>" loading="eager">
+        </a>
+        <div class="trip-feature-details">
+          <span class="trip-feature-label">A place to start exploring</span>
+          <h2><a href="/listings/<%= featuredPlace._id %>"><%= featuredPlace.title %></a></h2>
+          <p>
+            <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+            <%= [featuredPlace.location, featuredPlace.state, featuredPlace.country].filter(Boolean).join(", ") || "Travel guide" %>
+          </p>
+          <a class="trip-guide-link" href="/listings/<%= featuredPlace._id %>">
+            Read the travel guide <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+          </a>
+        </div>
+      <% } else { %>
+        <div class="trip-feature-empty">
+          <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i>
+          <h2>Your next destination starts here</h2>
+          <p>Browse travel guides for places, local tips, reviews, and estimated costs.</p>
+          <a class="trip-guide-link" href="/listings">Explore all places <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+        </div>
+      <% } %>
+    </aside>
+  </section>
+
+  <section class="trip-steps" aria-labelledby="trip-steps-title">
+    <div class="trip-steps-heading">
+      <span class="home-eyebrow">A SIMPLE WAY TO PLAN</span>
+      <h2 id="trip-steps-title">From inspiration to a practical plan</h2>
+    </div>
+    <div class="trip-steps-grid">
+      <article>
+        <span class="trip-step-number">01</span>
+        <h3>Discover places</h3>
+        <p>Find destinations and useful visitor information shared by the community.</p>
+      </article>
+      <article>
+        <span class="trip-step-number">02</span>
+        <h3>Compare the details</h3>
+        <p>Check reviews, local tips, and estimated daily costs before choosing where to go.</p>
+      </article>
+      <article>
+        <span class="trip-step-number">03</span>
+        <h3>Plan your budget</h3>
+        <p>Use the trip planner to build a simple day-by-day plan around your budget.</p>
+      </article>
     </div>
   </section>
 
-  <section class="home-section">
+  <section class="home-section home-latest">
     <div class="home-section-heading">
-      <h2>Recently added</h2>
-      <a class="home-view-all" href="/listings">View all <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+      <div>
+        <span class="home-eyebrow">COMMUNITY TRAVEL GUIDES</span>
+        <h2>Recently added places</h2>
+        <p class="home-section-subtitle">Get ideas for your next day out or longer trip.</p>
+      </div>
+      <a class="home-view-all" href="/listings">
+        View all places <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+      </a>
     </div>
 
     <% if (recentListings.length === 0) { %>
-      <p class="home-data-state">No listings yet. Be the first to add one.</p>
+      <p class="home-data-state">No travel guides yet. Be the first to add a place.</p>
     <% } else { %>
       <div class="listing-card-grid">
         <% for (const listing of recentListings) { %>
+          <% const cover = (listing.images && listing.images[0] && listing.images[0].url)
+            || (listing.image && listing.image.url)
+            || "https://images.unsplash.com/photo-1507525428034-b723cf961d3e"; %>
           <article class="listing-property-card">
             <a class="listing-property-image-link" href="/listings/<%= listing._id %>">
-              <img src="<%= listing.image.url %>" alt="<%= listing.title %>" loading="lazy">
+              <img src="<%= cover %>" alt="<%= listing.title %>" loading="lazy">
             </a>
             <div class="listing-property-content">
-              <a class="listing-property-title" href="/listings/<%= listing._id %>"><h2><%= listing.title %></h2></a>
+              <span class="trip-place-category"><%= listing.category || "Travel guide" %></span>
+              <a class="listing-property-title" href="/listings/<%= listing._id %>">
+                <h2><%= listing.title %></h2>
+              </a>
               <p class="listing-property-location">
                 <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
-                <%= listing.location %>, <%= listing.country %>
+                <%= [listing.location, listing.state, listing.country].filter(Boolean).join(", ") || "Location to be confirmed" %>
               </p>
-              <p class="listing-property-price">
-                <strong><%= listing.price != null ? "₹" + listing.price.toLocaleString("en-IN") : "Price on request" %></strong>
-              </p>
+              <p class="trip-place-description">Visitor information, local tips, reviews, and estimated costs.</p>
+              <a class="trip-guide-link" href="/listings/<%= listing._id %>">
+                View place guide <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+              </a>
             </div>
           </article>
         <% } %>

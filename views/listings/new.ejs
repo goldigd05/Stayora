@@ -31,8 +31,14 @@
       </div>
 
       <div class="mb-3">
-        <label for="images" class="form-label">Photos (1 to 5, JPG or PNG, max 5 MB each)</label>
-        <input id="images" name="listing[images]" type="file" accept=".jpg,.jpeg,.png" class="form-control" multiple required />
+        <label for="images" class="form-label">Place photos</label>
+        <input id="images" name="listing[images]" type="file" accept=".jpg,.jpeg,.png"
+               class="form-control listing-photo-input" data-preview-target="image-previews"
+               data-preview-status="image-preview-status" data-empty-status="No photos selected yet."
+               multiple required />
+        <div class="form-text">Select 1 to 5 JPG or PNG photos, up to 5 MB each. You can review them before adding the place.</div>
+        <div id="image-previews" class="listing-photo-preview-list" aria-label="Selected photos"></div>
+        <p id="image-preview-status" class="listing-photo-preview-status" aria-live="polite">No photos selected yet.</p>
         <div class="invalid-feedback">Choose 1 to 5 photos, each under 5 MB</div>
       </div>
 
@@ -98,14 +104,3 @@
     </form>
   </div>
 </div>
-
-<script nonce="<%= cspNonce %>">
-  // Submit se pehle photo ki ginti aur size check (server par bhi check hota hai)
-  const photoInput = document.getElementById("images");
-  photoInput.addEventListener("change", () => {
-    const files = [...photoInput.files];
-    const bad = files.length > 5 || files.some((f) => f.size > 5 * 1024 * 1024);
-    photoInput.setCustomValidity(bad ? "invalid" : "");
-    photoInput.classList.toggle("is-invalid", bad);
-  });
-</script>

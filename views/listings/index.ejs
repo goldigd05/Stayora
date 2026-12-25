@@ -1,70 +1,87 @@
-<%# All places with filters: GET /listings %>
+<%# Travel guides and filters: GET /listings %>
 <% layout("/layouts/boilerplate") %>
 <% const filtered = q || city || category || budget; %>
 
 <main class="listings-page py-4 py-lg-5">
   <header class="listings-page-heading">
     <div>
-      <span class="home-eyebrow">EXPLORE INDIA</span>
-      <h1><%= q ? `Results for "${q}"` : "All places" %></h1>
+      <span class="home-eyebrow">TRAVEL GUIDES · INDIA</span>
+      <h1><%= q ? `Places matching "${q}"` : "Find places for your next trip" %></h1>
+      <p>Explore destinations, compare estimated daily costs, and open a guide for visitor tips and reviews.</p>
     </div>
     <a class="listings-create-link" href="/listings/new">
-      <i class="fa-solid fa-plus" aria-hidden="true"></i> Add a place
+      <i class="fa-solid fa-plus" aria-hidden="true"></i> Share a place
     </a>
   </header>
 
-  <form class="row g-3 align-items-end mb-4" action="/listings" method="GET">
+  <form class="listings-filter-panel row g-3 align-items-end" action="/listings" method="GET">
     <% if (q) { %><input type="hidden" name="q" value="<%= q %>"><% } %>
     <div class="col-12 col-md-3">
-      <label for="city" class="form-label">City</label>
+      <label for="city" class="form-label">City or area</label>
       <input id="city" name="city" type="text" class="form-control" value="<%= city %>" placeholder="e.g. Jaipur">
     </div>
     <div class="col-12 col-md-3">
-      <label for="category" class="form-label">Category</label>
+      <label for="category" class="form-label">Place type</label>
       <select id="category" name="category" class="form-select">
-        <option value="">All categories</option>
+        <option value="">All place types</option>
         <% categories.forEach((c) => { %>
           <option value="<%= c %>" <%= category === c ? "selected" : "" %>><%= c %></option>
         <% }) %>
       </select>
     </div>
     <div class="col-12 col-md-3">
-      <label for="budget" class="form-label">Max budget per day (₹)</label>
-      <input id="budget" name="budget" type="number" min="1" class="form-control" value="<%= budget %>" placeholder="e.g. 500">
+      <label for="budget" class="form-label">Max daily budget per person (₹)</label>
+      <input id="budget" name="budget" type="number" min="1" class="form-control" value="<%= budget %>" placeholder="e.g. 1000">
     </div>
     <div class="col-12 col-md-3 d-flex gap-2">
-      <button type="submit" class="btn btn-dark add-btn flex-fill">Apply</button>
+      <button type="submit" class="btn btn-dark add-btn flex-fill">Find places</button>
       <% if (filtered) { %><a href="/listings" class="btn btn-outline-dark">Clear</a><% } %>
     </div>
   </form>
 
   <% if (allListings.length === 0) { %>
     <section class="listings-empty-state">
-      <h2><%= filtered ? "No places match your search" : "No places yet" %></h2>
-      <a href="<%= filtered ? '/listings' : '/listings/new' %>"><%= filtered ? "Browse all" : "Add a place" %></a>
+      <div class="listings-empty-icon"><i class="fa-solid fa-compass" aria-hidden="true"></i></div>
+      <h2><%= filtered ? "No places match those filters" : "No travel guides yet" %></h2>
+      <p><%= filtered ? "Try a different destination, place type, or daily budget." : "Be the first to share a useful guide to a place worth visiting." %></p>
+      <a href="<%= filtered ? '/listings' : '/listings/new' %>"><%= filtered ? "Clear filters" : "Share the first place" %></a>
     </section>
   <% } else { %>
-    <p class="small opacity-75"><%= allListings.length %> <%= allListings.length === 1 ? "place" : "places" %></p>
-    <section class="listing-card-grid">
+    <p class="listings-results-count">
+      <strong><%= allListings.length %> <%= allListings.length === 1 ? "place" : "places" %></strong> to explore
+    </p>
+    <section class="listing-card-grid" aria-label="Travel guide results">
       <% for (const listing of allListings) { %>
         <% const cover = (listing.images && listing.images[0]) || listing.image; %>
+        <% const coverUrl = cover && cover.url
+          ? cover.url
+          : "https://images.unsplash.com/photo-1507525428034-b723cf961d3e"; %>
         <% const perDay = (listing.ticket || 0) + (listing.foodCost || 0) + (listing.localCost || 0); %>
-        <article class="listing-property-card">
+        <article class="listing-property-card travel-guide-card">
           <a class="listing-property-image-link" href="/listings/<%= listing._id %>">
-            <img src="<%= cover.url %>" alt="<%= listing.title %>" loading="lazy">
+            <img src="<%= coverUrl %>" alt="<%= listing.title %>" loading="lazy">
           </a>
           <div class="listing-property-content">
-            <a class="listing-property-title" href="/listings/<%= listing._id %>"><h2><%= listing.title %></h2></a>
+            <span class="trip-place-category"><%= listing.category || "Travel guide" %></span>
+            <a class="listing-property-title" href="/listings/<%= listing._id %>">
+              <h2><%= listing.title %></h2>
+            </a>
             <p class="listing-property-location">
               <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
-              <%= [listing.location, listing.state].filter(Boolean).join(", ") %>
+              <%= [listing.location, listing.state, listing.country].filter(Boolean).join(", ") || "Location to be confirmed" %>
             </p>
-            <p class="small mb-1">
-              <%= listing.category || "Other" %> · <%= listing.ticket ? "Ticket ₹" + listing.ticket.toLocaleString("en-IN") : "Free entry" %>
-            </p>
-            <p class="listing-property-price">
-              <strong>₹<%= perDay.toLocaleString("en-IN") %></strong> per person / day
-            </p>
+            <p class="listing-property-description"><%= listing.description || "Open the guide for visitor information, local tips, and reviews." %></p>
+            <div class="travel-guide-cost">
+              <span>Estimated daily cost</span>
+              <% if (perDay > 0) { %>
+                <strong>₹<%= perDay.toLocaleString("en-IN") %> <small>/ person</small></strong>
+              <% } else { %>
+                <strong>See place guide</strong>
+              <% } %>
+            </div>
+            <a class="trip-guide-link" href="/listings/<%= listing._id %>">
+              View travel guide <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </a>
           </div>
         </article>
       <% } %>

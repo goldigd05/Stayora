@@ -1,13 +1,63 @@
 <% layout("/layouts/boilerplate") %>
 
-<main class="py-4">
-  <section class="sell-hero">
-    <span class="home-eyebrow">ABOUT US</span>
-    <h1>About Stayora</h1>
-    <p>Stayora is a property listing website where people can upload photos, price and location of their place, and others can browse and review listings.</p>
-    <div class="sell-hero-actions">
-      <a class="listings-create-link" href="/listings">Browse listings</a>
-      <a class="sell-secondary-link" href="/contact">Contact us</a>
+<main class="about-page py-4 py-lg-5">
+  <section class="about-intro">
+    <div class="about-intro-copy">
+      <span class="home-eyebrow">ABOUT STAYORA · TRAVEL GUIDES</span>
+      <h1>Good trips start with useful local information.</h1>
+      <p>Stayora helps travelers discover places, compare practical visit details, and plan a trip budget before they go.</p>
+      <div class="about-actions">
+        <a class="dashboard-button dashboard-button-primary" href="/listings">Explore places</a>
+        <a class="dashboard-button dashboard-button-secondary" href="/planner">Plan your budget</a>
+      </div>
     </div>
+    <aside class="about-summary">
+      <i class="fa-solid fa-compass" aria-hidden="true"></i>
+      <h2>Explore with context</h2>
+      <p>Place details, traveler reviews, and estimated costs—together in one guide.</p>
+    </aside>
+  </section>
+
+  <section class="about-section" aria-labelledby="about-purpose-title">
+    <div class="about-section-heading">
+      <span class="home-eyebrow">WHAT YOU CAN DO HERE</span>
+      <h2 id="about-purpose-title">Make trip planning more practical</h2>
+    </div>
+    <div class="about-feature-grid">
+      <article class="about-feature-card">
+        <span>01</span>
+        <h3>Discover places</h3>
+        <p>Search by destination and explore places shared with useful visitor information.</p>
+      </article>
+      <article class="about-feature-card">
+        <span>02</span>
+        <h3>Compare the details</h3>
+        <p>Read reviews and check estimated ticket, food, and local travel costs.</p>
+      </article>
+      <article class="about-feature-card">
+        <span>03</span>
+        <h3>Plan around your budget</h3>
+        <p>Use the trip planner to build a simple day-by-day estimate for your group.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="about-community">
+    <div>
+      <span class="home-eyebrow">COMMUNITY-POWERED DETAILS</span>
+      <h2>Travel information can change.</h2>
+      <p>Travelers can share reviews and report details that need attention. Stayora admins can review reports and update a place’s last-verified date.</p>
+    </div>
+    <a class="dashboard-button dashboard-button-secondary" href="/contact">Get in touch</a>
+  </section>
+
+  <section class="about-next-step">
+    <div>
+      <span class="home-eyebrow">READY TO EXPLORE?</span>
+      <h2>Start with a place that interests you.</h2>
+    </div>
+    <a class="dashboard-button dashboard-button-primary" href="/listings">
+      Browse travel guides <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+    </a>
   </section>
 </main>

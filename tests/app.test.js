@@ -3,18 +3,20 @@ process.env.SECRET = "stayora-test-session-secret";
 
 jest.mock("dotenv", () => ({ config: jest.fn() }));
 jest.mock("@mapbox/mapbox-sdk/services/geocoding", () =>
-  jest.fn(() => ({ forwardGeocode: jest.fn() }))
+  jest.fn(() => ({ forwardGeocode: mockForwardGeocode }))
 );
 
 const mongoose = require("mongoose");
 const request = require("supertest");
 const { MongoMemoryServer } = require("mongodb-memory-server");
+const mockForwardGeocode = jest.fn();
 
 let mongoServer;
 let app;
 let User;
 let Listing;
 let Review;
+let cloudinary;
 
 jest.setTimeout(120000);
 
@@ -26,6 +28,7 @@ beforeAll(async () => {
   User = require("../models/user.js");
   Listing = require("../models/listing.js");
   Review = require("../models/review.js");
+  cloudinary = require("../cloudConfig.js").cloudinary;
   await Promise.all([User.syncIndexes(), Listing.syncIndexes(), Review.syncIndexes()]);
 });
 
@@ -69,6 +72,29 @@ const createPlace = (owner, overrides = {}) =>
   });
 
 describe("authentication and permissions", () => {
+  test("renders the travel-focused home page", async () => {
+    const response = await request(app).get("/").expect(200);
+
+    expect(response.text).toContain("Discover places.");
+    expect(response.text).toContain("Plan your budget");
+    expect(response.text).toContain("Recently added places");
+    expect(response.text).not.toContain("Have a property or plot to sell?");
+  });
+
+  test("shows place results as travel guides with per-person daily costs", async () => {
+    const owner = await User.create({ username: "guide-host", email: "guide-host@example.test" });
+    await createPlace(owner, { title: "City Palace", description: "Explore the historic palace.", price: 5000000 });
+
+    const response = await request(app).get("/listings").expect(200);
+
+    expect(response.text).toContain("Find places for your next trip");
+    expect(response.text).toContain("Max daily budget per person");
+    expect(response.text).toContain("Estimated daily cost");
+    expect(response.text).toContain("₹400");
+    expect(response.text).not.toContain("5000000");
+    expect(response.text).toContain("View travel guide");
+  });
+
   test("signs up, keeps the session, and logs out", async () => {
     const agent = request.agent(app);
 
@@ -76,6 +102,127 @@ describe("authentication and permissions", () => {
     await agent.get("/dashboard").expect(200);
     await agent.post("/logout").expect(302).expect("Location", "/listings");
     await agent.get("/dashboard").expect(302).expect("Location", "/login");
+  });
+
+  test("shows place and review management cards in the dashboard", async () => {
+    const agent = request.agent(app);
+    await register(agent, "dashboard-user");
+    const user = await User.findOne({ username: "dashboard-user" });
+    const place = await createPlace(user, { title: "City Palace" });
+    const review = await Review.create({
+      place: place._id,
+      author: user._id,
+      rating: 5,
+      comment: "A lovely place to explore.",
+    });
+    place.reviews.push(review._id);
+    await place.save();
+
+    const response = await agent.get("/dashboard").expect(200);
+
+    expect(response.text).toContain("Places shared");
+    expect(response.text).toContain("Open guide");
+    expect(response.text).toContain("Edit place");
+    expect(response.text).toContain("Delete review");
+    expect(response.text).toContain("City Palace");
+  });
+
+  test("shows multi-photo previews on create and edit forms", async () => {
+    const agent = request.agent(app);
+    await register(agent, "photo-editor");
+    const owner = await User.findOne({ username: "photo-editor" });
+    const place = await createPlace(owner);
+
+    const createForm = await agent.get("/listings/new").expect(200);
+    expect(createForm.text).toContain('name="listing[images]"');
+    expect(createForm.text).toContain('data-preview-target="image-previews"');
+    expect(createForm.text).toContain("No photos selected yet.");
+
+    const editForm = await agent.get(`/listings/${place._id}/edit`).expect(200);
+    expect(editForm.text).toContain('data-preview-target="replacement-image-previews"');
+    expect(editForm.text).toContain("Selecting new photos replaces the current set.");
+  });
+
+  test("uploads and stores every selected photo when creating a place", async () => {
+    const agent = request.agent(app);
+    await register(agent, "multi-photo-owner");
+
+    mockForwardGeocode.mockReturnValue({
+      send: async () => ({
+        body: {
+          features: [{ geometry: { type: "Point", coordinates: [75.8, 26.9] } }],
+        },
+      }),
+    });
+
+    let photoNumber = 0;
+    const uploadSpy = jest.spyOn(cloudinary.uploader, "upload_stream").mockImplementation((options, callback) => {
+      return {
+        end: () => {
+          photoNumber += 1;
+          callback(null, {
+            secure_url: `https://res.cloudinary.com/test/image/upload/photo-${photoNumber}.jpg`,
+            public_id: `test-photo-${photoNumber}`,
+          });
+        },
+      };
+    });
+
+    try {
+      await agent
+        .post("/listings")
+        .field("listing[title]", "Two-photo travel guide")
+        .field("listing[description]", "A place with two useful travel photos.")
+        .field("listing[category]", "Historical")
+        .field("listing[location]", "Jaipur")
+        .field("listing[state]", "Rajasthan")
+        .field("listing[country]", "India")
+        .attach("listing[images]", Buffer.from("first photo"), {
+          filename: "first.jpg",
+          contentType: "image/jpeg",
+        })
+        .attach("listing[images]", Buffer.from("second photo"), {
+          filename: "second.jpg",
+          contentType: "image/jpeg",
+        })
+        .expect(302)
+        .expect("Location", "/listings");
+
+      const savedPlace = await Listing.findOne({ title: "Two-photo travel guide" });
+      expect(savedPlace.images).toHaveLength(2);
+      expect(savedPlace.images.map((photo) => photo.filename)).toEqual([
+        "test-photo-1",
+        "test-photo-2",
+      ]);
+      expect(savedPlace.image.filename).toBe("test-photo-1");
+    } finally {
+      uploadSpy.mockRestore();
+    }
+  });
+
+  test("renders a swipeable gallery with thumbnails for multiple place photos", async () => {
+    const owner = await User.create({ username: "photo-guide", email: "photo-guide@example.test" });
+    const place = await createPlace(owner, {
+      images: [
+        { url: "https://images.example.test/place-one.jpg", filename: "place-one" },
+        { url: "https://images.example.test/place-two.jpg", filename: "place-two" },
+      ],
+    });
+
+    const response = await request(app).get(`/listings/${place._id}`).expect(200);
+
+    expect(response.text).toContain('data-bs-touch="true"');
+    expect(response.text).toContain('data-bs-slide-to="1"');
+    expect(response.text).toContain('aria-label="Next photo"');
+    expect(response.text).toContain('<span data-gallery-current>1</span> / 2');
+    expect(response.text).toContain("Amber Fort photo 2");
+
+    const legacyPlace = await createPlace(owner, {
+      images: [],
+      image: { url: "https://images.example.test/legacy-cover.jpg", filename: "legacy-cover" },
+    });
+    const legacyResponse = await request(app).get(`/listings/${legacyPlace._id}`).expect(200);
+    expect(legacyResponse.text).toContain("https://images.example.test/legacy-cover.jpg");
   });
 
   test("invalidates all sessions after a password change", async () => {
@@ -174,5 +321,19 @@ describe("budget planner", () => {
       .query({ city: "Jaipur", budget: 1000, days: 16, people: 1 })
       .expect(200);
     expect(invalid.text).toContain("Enter a city, a budget, 1 to 15 days and 1 to 20 people.");
+  });
+});
+
+describe("about and contact pages", () => {
+  test("describes Stayora as a trip guide and labels sample contacts as demo-only", async () => {
+    const about = await request(app).get("/about").expect(200);
+    expect(about.text).toContain("Good trips start with useful local information.");
+    expect(about.text).toContain("Plan your budget");
+    expect(about.text).not.toContain("property listing website");
+
+    const contact = await request(app).get("/contact").expect(200);
+    expect(contact.text).toContain("Demo contact details");
+    expect(contact.text).toContain("hello@stayora.example");
+    expect(contact.text).toContain("not active Stayora support channels");
   });
 });

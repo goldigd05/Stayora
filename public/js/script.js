@@ -79,3 +79,56 @@ if (stayoraThemeToggle) {
         if (menu) menu.open = false
     })
 }
+
+document.querySelectorAll('.listing-photo-input').forEach((input) => {
+    const preview = document.getElementById(input.dataset.previewTarget)
+    const status = document.getElementById(input.dataset.previewStatus)
+    if (!preview) return
+
+    let objectUrls = []
+
+    input.addEventListener('change', () => {
+        objectUrls.forEach((url) => URL.revokeObjectURL(url))
+        objectUrls = []
+        preview.replaceChildren()
+
+        const files = Array.from(input.files || [])
+        const invalid = files.length > 5 || files.some((file) => file.size > 5 * 1024 * 1024)
+        input.setCustomValidity(invalid ? 'Choose up to 5 photos, each under 5 MB.' : '')
+        input.classList.toggle('is-invalid', invalid)
+
+        files.forEach((file, index) => {
+            const tile = document.createElement('figure')
+            tile.className = 'listing-photo-preview'
+
+            const image = document.createElement('img')
+            const url = URL.createObjectURL(file)
+            objectUrls.push(url)
+            image.src = url
+            image.alt = `Selected photo ${index + 1}`
+
+            const caption = document.createElement('figcaption')
+            caption.textContent = file.name
+
+            tile.append(image, caption)
+            preview.append(tile)
+        })
+
+        if (status) {
+            status.textContent = files.length
+                ? `${files.length} ${files.length === 1 ? 'photo' : 'photos'} selected${invalid ? ' — choose up to 5 photos under 5 MB each' : ''}.`
+                : input.dataset.emptyStatus || 'No photos selected.'
+        }
+    })
+})
+
+document.querySelectorAll('.place-gallery').forEach((gallery) => {
+    const slides = Array.from(gallery.querySelectorAll('.carousel-item'))
+    const currentPhoto = gallery.querySelector('[data-gallery-current]')
+    if (!currentPhoto || slides.length < 2) return
+
+    gallery.addEventListener('slid.bs.carousel', (event) => {
+        const activeIndex = slides.indexOf(event.relatedTarget)
+        if (activeIndex >= 0) currentPhoto.textContent = String(activeIndex + 1)
+    })
+})

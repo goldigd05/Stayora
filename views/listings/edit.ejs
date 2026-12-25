@@ -35,12 +35,17 @@
         <p class="mb-2">Current photos</p>
         <div class="d-flex flex-wrap gap-2 mb-3">
           <% photos.forEach((photo) => { %>
-            <img src="<%= photo.url %>" alt="Current photo" class="rounded-3" style="width:120px;height:90px;object-fit:cover">
+            <img src="<%= photo.url %>" alt="Current photo" class="edit-current-photo">
           <% }) %>
         </div>
         <label for="images" class="form-label">Replace photos (optional)</label>
-        <input id="images" name="listing[images]" type="file" accept=".jpg,.jpeg,.png" class="form-control" multiple />
-        <div class="form-text">Choosing new photos replaces all current ones (maximum 5, 5 MB each).</div>
+        <input id="images" name="listing[images]" type="file" accept=".jpg,.jpeg,.png"
+               class="form-control listing-photo-input" data-preview-target="replacement-image-previews"
+               data-preview-status="replacement-image-preview-status"
+               data-empty-status="No replacement photos selected." multiple />
+        <div class="form-text">Selecting new photos replaces the current set. Choose up to 5 JPG or PNG photos, up to 5 MB each.</div>
+        <div id="replacement-image-previews" class="listing-photo-preview-list" aria-label="Selected replacement photos"></div>
+        <p id="replacement-image-preview-status" class="listing-photo-preview-status" aria-live="polite">No replacement photos selected.</p>
         <div class="invalid-feedback">Choose up to 5 photos, each under 5 MB</div>
       </div>
 
