@@ -39,7 +39,9 @@
           <a class="stayora-signup-btn" href="/signup">Sign up</a>
         <% } else { %>
           <span class="stayora-username"><i class="fa-regular fa-user" aria-hidden="true"></i> <%= currentUser.username %></span>
-          <a class="stayora-host-link" href="/logout">Log out</a>
+          <form method="POST" action="/logout">
+            <button type="submit" class="stayora-host-link">Log out</button>
+          </form>
         <% } %>
       </div>
 
@@ -55,7 +57,9 @@
             <a href="/login">Log in</a>
             <a href="/signup">Sign up</a>
           <% } else { %>
-            <a href="/logout">Log out</a>
+            <form method="POST" action="/logout">
+              <button type="submit">Log out</button>
+            </form>
           <% } %>
         </div>
       </details>

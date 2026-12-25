@@ -19,6 +19,6 @@ router.post("/login",
   userController.loginUser
 );
 
-router.get("/logout", userController.logoutUser);
+router.post("/logout", userController.logoutUser);
 
 module.exports = router;
