@@ -86,14 +86,24 @@ document.querySelectorAll('.listing-photo-input').forEach((input) => {
     if (!preview) return
 
     let objectUrls = []
+    let selectedFiles = []
 
     input.addEventListener('change', () => {
+        const newlySelectedFiles = Array.from(input.files || [])
+        const combinedFiles = [...selectedFiles, ...newlySelectedFiles]
+        const hasMoreThanFive = combinedFiles.length > 5
+        selectedFiles = combinedFiles.slice(0, 5)
+
+        const fileSelection = new DataTransfer()
+        selectedFiles.forEach((file) => fileSelection.items.add(file))
+        input.files = fileSelection.files
+
         objectUrls.forEach((url) => URL.revokeObjectURL(url))
         objectUrls = []
         preview.replaceChildren()
 
-        const files = Array.from(input.files || [])
-        const invalid = files.length > 5 || files.some((file) => file.size > 5 * 1024 * 1024)
+        const files = selectedFiles
+        const invalid = files.some((file) => file.size > 5 * 1024 * 1024)
         input.setCustomValidity(invalid ? 'Choose up to 5 photos, each under 5 MB.' : '')
         input.classList.toggle('is-invalid', invalid)
 
@@ -116,7 +126,7 @@ document.querySelectorAll('.listing-photo-input').forEach((input) => {
 
         if (status) {
             status.textContent = files.length
-                ? `${files.length} ${files.length === 1 ? 'photo' : 'photos'} selected${invalid ? ' — choose up to 5 photos under 5 MB each' : ''}.`
+                ? `${files.length} ${files.length === 1 ? 'photo' : 'photos'} selected${hasMoreThanFive ? ' — maximum 5 photos allowed' : invalid ? ' — choose photos under 5 MB each' : '.'}`
                 : input.dataset.emptyStatus || 'No photos selected.'
         }
     })
