@@ -1,57 +1,95 @@
 # Stayora
 
-Stayora helps travelers discover places, plan trip budgets, and share reviews.
+**Discover places. Plan better trips.**
+
+Stayora is a travel-guide and trip-planning web application. Travelers can explore places, compare practical visit information, read community reviews, and estimate trip costs before they go.
 
 ## Features
 
-- Browse, search, filter, and map places; view estimated travel costs and last-verified dates.
-- Register and sign in; manage your places and reviews from your dashboard.
-- Add one review per place, including an optional amount spent; view rating summaries.
-- Report place information and review reports from the admin page.
-- Admins can manage users, places, reviews, and reports.
-- Change your password or delete your account and associated content in Settings.
-- Upload place photos to Cloudinary; protect forms with validation, access checks, and CSRF checks.
+- **Explore places:** Search and filter travel guides by destination, category, and estimated daily cost.
+- **Useful visitor information:** View photos, location maps, travel tips, visit details, estimated costs, and last-verified dates.
+- **Plan a trip:** Build a day-by-day place plan based on destination, budget, trip length, and group size.
+- **Share and review:** Authenticated users can add places with up to five JPG or PNG photos and leave one review per place. Reviews support ratings and an optional amount spent.
+- **Manage your account:** Use the dashboard to manage your places and reviews. Settings support password changes and account deletion.
+- **Admin tools:** Review reports, verify place information, and manage places, reviews, and users.
+- **Responsive interface:** Use the site on desktop or mobile, with light and dark themes.
+
+## Technology
+
+- Node.js and Express
+- MongoDB and Mongoose
+- EJS templates
+- Passport local authentication and sessions
+- Cloudinary for place photos
+- Mapbox for maps and location lookup
+- Bootstrap
+- Jest, Supertest, and MongoDB Memory Server for tests
 
 ## Requirements
 
-- Node.js 26.14.0
-- MongoDB
-- Cloudinary account for photo uploads
-- Mapbox token for maps
+- Node.js **26.14.0**
+- A reachable MongoDB database
+- Cloudinary credentials for photo uploads
+- A Mapbox access token for location lookup and maps
 
 ## Setup
 
-1. Install dependencies:
+1. Install the dependencies:
 
    ```sh
    npm install
    ```
 
-2. Create a `.env` file in the project root and provide values for the environment variable names below.
+2. Configure the environment variables listed below. For local development, the application loads them from a root `.env` file; deployments can use their environment-variable settings. Do not commit credentials.
 
-3. Start the app:
+3. Start MongoDB, then start Stayora:
 
    ```sh
    node app.js
    ```
 
-   Open `http://localhost:3000`.
-
-4. Run the automated tests:
-
-   ```sh
-   npm test
-   ```
-
-   Tests use an in-memory MongoDB instance and do not need a configured database.
+4. Open `http://localhost:3000`. Set `PORT` if the application should listen on another port.
 
 ## Environment variables
 
+Configure these names; do not put secret values in source control.
+
+**Application**
+
 - `MONGO_URL`
 - `SECRET`
+- `MAP_TOKEN`
+
+**Cloudinary photo uploads**
+
 - `CLOUD_NAME`
 - `CLOUD_API_KEY`
 - `CLOUD_API_SECRET`
-- `MAP_TOKEN`
-- `PORT` (optional)
-- `NODE_ENV` (optional)
+
+**Optional**
+
+- `PORT`
+- `NODE_ENV`
+
+Set `NODE_ENV` to `production` when deploying over HTTPS so production session cookies use the secure flag.
+
+## Tests
+
+Run the integration suite with:
+
+```sh
+npm test
+```
+
+The tests use an in-memory MongoDB instance and cover authentication, permissions, reviews, uploads, and trip planning.
+
+## Project structure
+
+```text
+controllers/   Request handlers and application logic
+models/        Mongoose models
+routes/        Express routes
+views/         EJS pages and shared layouts
+public/        Stylesheets, scripts, and static assets
+tests/         Jest and Supertest integration tests
+```
