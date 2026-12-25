@@ -20,10 +20,14 @@ const userRouter = require("./routes/user.js");
 
 const app = express();
 const MONGO_URL = process.env.MONGO_URL;
+const isProduction = process.env.NODE_ENV === "production";
 
 mongoose.connect(MONGO_URL)
   .then(() => console.log("Connected to db"))
   .catch((err) => console.log(err));
+
+// Render proxy ke peeche HTTPS pehchanne ke liye
+app.set("trust proxy", 1);
 
 // Views aur static files
 app.engine("ejs", ejsMate);
@@ -45,10 +49,12 @@ app.use(session({
   store,
   secret: process.env.SECRET,
   resave: false,
-  saveUninitialized: true,
+  saveUninitialized: false,
   cookie: {
     maxAge: 7 * 24 * 60 * 60 * 1000,
     httpOnly: true,
+    sameSite: "lax",
+    secure: isProduction, // live par cookie sirf HTTPS par
   },
 }));
 app.use(flash());
@@ -65,24 +71,20 @@ app.use((req, res, next) => {
   res.locals.success = req.flash("success");
   res.locals.error = req.flash("error");
   res.locals.currentUser = req.user;
-  res.locals.currentPath = req.path; // navbar mein active tab
+  res.locals.currentPath = req.path;
   next();
 });
 
-// Home: 4 sabse nayi listings
+// Home: 8 sabse nayi listings
 app.get("/", async (req, res) => {
   const recentListings = await Listing.find({}).sort({ _id: -1 }).limit(8);
   res.render("home.ejs", { recentListings });
 });
 
 app.get("/index", (req, res) => res.redirect("/listings"));
+app.get("/contact", (req, res) => res.render("contact.ejs"));
+app.get("/about", (req, res) => res.render("about.ejs"));
 
-app.get("/contact", (req, res) => {
-  res.render("contact.ejs");
-});
-app.get("/about", (req, res) => {
-  res.render("about.ejs");
-});
 app.use("/listings", listingsRouter);
 app.use("/listings/:id/reviews", reviewsRouter);
 app.use("/", userRouter);
