@@ -37,6 +37,24 @@ app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
 app.use(express.urlencoded({ extended: true }));
 app.use(methodOverride("_method"));
+// CSRF protection: dusri website se aayi POST/PUT/DELETE request block karo.
+app.use((req, res, next) => {
+  if (["GET", "HEAD", "OPTIONS"].includes(req.method)) return next();
+
+  const origin = req.get("origin");
+  if (origin) {
+    let originHost = null;
+    try {
+      originHost = new URL(origin).host;
+    } catch {
+      originHost = null;
+    }
+    if (originHost !== req.get("host")) {
+      return next(new ExpressError(403, "Request blocked"));
+    }
+  }
+  next();
+});
 app.use(helmet({
   contentSecurityPolicy: false, // warna Bootstrap aur Mapbox block ho sakte hain
   referrerPolicy: { policy: "strict-origin-when-cross-origin" },
