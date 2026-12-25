@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
 const Listing = require("../models/listing.js");
+const Report = require("../models/report.js");
 const { cloudinary } = require("../cloudConfig.js");
 const mbxGeocoding = require("@mapbox/mapbox-sdk/services/geocoding");
 const geocodingClient = mbxGeocoding({ accessToken: process.env.MAP_TOKEN });
@@ -87,7 +88,10 @@ module.exports.showListing = async (req, res) => {
     req.flash("error", "This place does not exist");
     return res.redirect("/listings");
   }
-  res.render("./listings/show.ejs", { listing });
+  const hasReported = req.user
+    ? await Report.exists({ place: listing._id, reporter: req.user._id })
+    : false;
+  res.render("./listings/show.ejs", { listing, hasReported: Boolean(hasReported) });
 };
 
 // POST /listings
@@ -153,6 +157,33 @@ module.exports.updateListing = async (req, res) => {
 module.exports.destroyListing = async (req, res) => {
   const listing = await Listing.findByIdAndDelete(req.params.id);
   await removePhotos(listing?.images);
+  if (listing && !listing.images?.length && listing.image?.filename && listing.image.filename !== "listingimage") {
+    await removePhotos([listing.image]);
+  }
   req.flash("success", "Place deleted");
   res.redirect("/listings");
+};
+
+module.exports.createReport = async (req, res) => {
+  const { id } = req.params;
+  const listing = mongoose.isValidObjectId(id) ? await Listing.findById(id) : null;
+  if (!listing) {
+    req.flash("error", "This place does not exist");
+    return res.redirect("/listings");
+  }
+  try {
+    await Report.create({
+      place: listing._id,
+      reporter: req.user._id,
+      reason: req.body.reason,
+    });
+    req.flash("success", "Report submitted");
+  } catch (err) {
+    if (err.code === 11000) {
+      req.flash("error", "You have already reported this place");
+    } else {
+      throw err;
+    }
+  }
+  res.redirect(`/listings/${id}`);
 };

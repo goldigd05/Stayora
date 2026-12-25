@@ -10,8 +10,16 @@ module.exports.createReview = async (req, res) => {
     req.flash("error", "This listing does not exist");
     return res.redirect("/listings");
   }
+  const existingReview = await Review.findOne({
+    $or: [{ place: listing._id, author: req.user._id }, { _id: { $in: listing.reviews }, author: req.user._id }],
+  });
+  if (existingReview) {
+    req.flash("error", "You have already reviewed this place");
+    return res.redirect(`/listings/${id}`);
+  }
   const newReview = new Review(req.body.review);
   newReview.author = req.user._id;
+  newReview.place = listing._id;
   listing.reviews.push(newReview);
   await newReview.save();
   await listing.save();

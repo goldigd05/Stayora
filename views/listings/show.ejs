@@ -12,6 +12,23 @@
     ["fa-shield-halved", "Safety tip", listing.safetyTip],
   ].filter((d) => d[2]);
   const isOwnerUser = currentUser && listing.owner && currentUser._id.equals(listing.owner._id);
+  const canReport = currentUser;
+  const placeReviews = listing.reviews || [];
+  const averageRating = placeReviews.length
+    ? placeReviews.reduce((sum, review) => sum + Number(review.rating || 0), 0) / placeReviews.length
+    : 0;
+  const spentValues = placeReviews
+    .map((review) => Number(review.amountSpent || 0))
+    .filter((amount) => amount > 0);
+  const averageSpent = spentValues.length
+    ? spentValues.reduce((sum, amount) => sum + amount, 0) / spentValues.length
+    : 0;
+  const ratingCounts = [5, 4, 3, 2, 1].map((stars) =>
+    placeReviews.filter((review) => Number(review.rating) === stars).length
+  );
+  const myReview = currentUser
+    ? placeReviews.find((review) => review.author && currentUser._id.equals(review.author._id))
+    : null;
 %>
 
 <style>
@@ -91,6 +108,27 @@
           </form>
         </div>
       <% } %>
+      <% if (canReport && !hasReported) { %>
+        <div class="mb-3">
+          <button class="btn btn-outline-danger w-100" type="button" data-bs-toggle="collapse"
+                  data-bs-target="#reportPlace" aria-expanded="false" aria-controls="reportPlace">
+            Report this place
+          </button>
+          <div class="collapse mt-2" id="reportPlace">
+            <form method="POST" action="/listings/<%= listing._id %>/report" class="needs-validation" novalidate>
+              <label for="reportReason" class="form-label">Reason</label>
+              <textarea id="reportReason" name="reason" class="form-control" rows="3"
+                        minlength="3" maxlength="500" required></textarea>
+              <div class="invalid-feedback">Please provide a reason</div>
+              <button class="btn btn-danger btn-sm mt-2">Submit report</button>
+            </form>
+          </div>
+        </div>
+      <% } else if (canReport) { %>
+        <button class="btn btn-outline-secondary w-100 mb-3" type="button" disabled>Already reported</button>
+      <% } else { %>
+        <a class="btn btn-outline-danger w-100 mb-3" href="/login">Log in to report this place</a>
+      <% } %>
     </div>
 
     <div class="col-lg-8 order-lg-1">
@@ -128,9 +166,34 @@
       </section>
 
       <section class="place-box">
+        <h2 class="place-heading">Ratings</h2>
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <strong style="font-size:2rem"><%= averageRating ? averageRating.toFixed(1) : "0.0" %></strong>
+          <span>out of 5 (<%= placeReviews.length %> reviews)</span>
+        </div>
+        <div class="mb-3">
+          <% [5, 4, 3, 2, 1].forEach((stars, index) => { %>
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <span style="width:3.5rem"><%= stars %> star</span>
+              <div class="progress flex-grow-1" style="height:0.55rem">
+                <div class="progress-bar bg-warning" role="progressbar"
+                     style="width:<%= placeReviews.length ? (ratingCounts[index] / placeReviews.length * 100) : 0 %>%"
+                     aria-label="<%= stars %> star reviews"></div>
+              </div>
+              <span style="width:2rem"><%= ratingCounts[index] %></span>
+            </div>
+          <% }) %>
+        </div>
+        <% if (averageSpent > 0) { %>
+          <p class="mb-0"><strong>Average amount spent:</strong> <%= money(averageSpent) %></p>
+        <% } %>
+      </section>
+
+      <section class="place-box">
         <% if (currentUser) { %>
-          <h2 class="place-heading">Leave a review</h2>
-          <form method="POST" action="/listings/<%= listing._id %>/reviews" class="needs-validation" novalidate>
+          <% if (!myReview) { %>
+            <h2 class="place-heading">Leave a review</h2>
+            <form method="POST" action="/listings/<%= listing._id %>/reviews" class="needs-validation" novalidate>
             <div class="mb-3">
               <label class="form-label">Rating</label>
               <fieldset class="starability-slot">
@@ -152,8 +215,16 @@
               <textarea id="comment" name="review[comment]" rows="4" class="form-control" minlength="5" maxlength="500" required></textarea>
               <div class="invalid-feedback">Please write at least 5 characters</div>
             </div>
+            <div class="mb-3">
+              <label for="amountSpent" class="form-label">Amount spent (optional)</label>
+              <input id="amountSpent" name="review[amountSpent]" type="number" min="0" max="10000000"
+                     class="form-control" placeholder="₹">
+            </div>
             <button class="btn btn-outline-dark">Submit</button>
           </form>
+          <% } else { %>
+            <p class="mb-0">You have already reviewed this place.</p>
+          <% } %>
         <% } else { %>
           <p class="mb-0">Please <a href="/login">login</a> to leave a review.</p>
         <% } %>
@@ -170,6 +241,9 @@
                       Rated: <%= review.rating %> stars
                     </p>
                     <p class="card-text"><%= review.comment %></p>
+                    <% if (Number(review.amountSpent || 0) > 0) { %>
+                      <p class="card-text small"><strong>Amount spent:</strong> <%= money(review.amountSpent) %></p>
+                    <% } %>
                     <% if (currentUser && review.author && currentUser._id.equals(review.author._id)) { %>
                       <form method="POST" action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE">
                         <button class="btn btn-sm btn-dark">Delete</button>

@@ -14,6 +14,14 @@
       <a class="stayora-category-tab <%= path.startsWith('/listings') ? 'is-active' : '' %>" href="/listings">
         <i class="fa-solid fa-compass" aria-hidden="true"></i><span>All Listings</span>
       </a>
+      <a class="stayora-category-tab <%= path === '/planner' ? 'is-active' : '' %>" href="/planner">
+        <i class="fa-solid fa-wallet" aria-hidden="true"></i><span>Budget planner</span>
+      </a>
+      <% if (currentUser) { %>
+        <a class="stayora-category-tab <%= path === '/dashboard' ? 'is-active' : '' %>" href="/dashboard">
+          <i class="fa-solid fa-table-columns" aria-hidden="true"></i><span>My dashboard</span>
+        </a>
+      <% } %>
       <a class="stayora-category-tab <%= path === '/contact' ? 'is-active' : '' %>" href="/contact">
         <i class="fa-solid fa-envelope" aria-hidden="true"></i><span>Contact</span>
       </a>
@@ -39,6 +47,9 @@
           <a class="stayora-signup-btn" href="/signup">Sign up</a>
         <% } else { %>
           <span class="stayora-username"><i class="fa-regular fa-user" aria-hidden="true"></i> <%= currentUser.username %></span>
+          <% if (currentUser.isAdmin) { %>
+            <a class="stayora-host-link" href="/admin">Admin</a>
+          <% } %>
           <form method="POST" action="/logout">
             <button type="submit" class="stayora-host-link">Log out</button>
           </form>
@@ -50,6 +61,7 @@
         <div class="stayora-menu-panel">
           <a href="/">Home</a>
           <a href="/listings">All listings</a>
+          <a href="/planner">Budget planner</a>
           <a href="/contact">Contact</a>
           <a href="/about">About us</a>
           <a href="/listings/new">Create a listing</a>
@@ -57,6 +69,10 @@
             <a href="/login">Log in</a>
             <a href="/signup">Sign up</a>
           <% } else { %>
+            <a href="/dashboard">My dashboard</a>
+            <% if (currentUser.isAdmin) { %>
+              <a href="/admin">Admin</a>
+            <% } %>
             <form method="POST" action="/logout">
               <button type="submit">Log out</button>
             </form>
@@ -87,6 +103,13 @@
 <nav class="stayora-mobile-nav" aria-label="Mobile">
   <a class="<%= path === '/' ? 'is-active' : '' %>" href="/"><i class="fa-solid fa-house" aria-hidden="true"></i><span>Home</span></a>
   <a class="<%= path.startsWith('/listings') ? 'is-active' : '' %>" href="/listings"><i class="fa-solid fa-compass" aria-hidden="true"></i><span>Listings</span></a>
+  <a class="<%= path === '/planner' ? 'is-active' : '' %>" href="/planner"><i class="fa-solid fa-wallet" aria-hidden="true"></i><span>Planner</span></a>
+  <% if (currentUser) { %>
+    <a class="<%= path === '/dashboard' ? 'is-active' : '' %>" href="/dashboard"><i class="fa-solid fa-table-columns" aria-hidden="true"></i><span>Dashboard</span></a>
+  <% } %>
+  <% if (currentUser && currentUser.isAdmin) { %>
+    <a class="<%= path === '/admin' ? 'is-active' : '' %>" href="/admin"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span>Admin</span></a>
+  <% } %>
   <a class="<%= path === '/contact' ? 'is-active' : '' %>" href="/contact"><i class="fa-solid fa-envelope" aria-hidden="true"></i><span>Contact</span></a>
   <a class="<%= path === '/about' ? 'is-active' : '' %>" href="/about"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>About</span></a>
 </nav>

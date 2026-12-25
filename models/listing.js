@@ -2,6 +2,7 @@
 const mongoose = require("mongoose");
 const Schema = mongoose.Schema;
 const Review = require("./review.js");
+const Report = require("./report.js");
 
 const DEFAULT_IMAGE =
   "https://images.unsplash.com/photo-1507525428034-b723cf961d3e";
@@ -71,6 +72,7 @@ const listingSchema = new Schema({
 listingSchema.post("findOneAndDelete", async (listing) => {
   if (listing) {
     await Review.deleteMany({ _id: { $in: listing.reviews } });
+    await Report.deleteMany({ place: listing._id });
   }
 });
 

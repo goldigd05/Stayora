@@ -1,0 +1,72 @@
+<% layout("/layouts/boilerplate") -%>
+<%
+  const money = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");
+%>
+
+<div class="container py-4">
+  <h1 class="mb-4">My dashboard</h1>
+
+  <section class="place-box mb-4">
+    <h2 class="place-heading">My places</h2>
+    <% if (!myPlaces.length) { %>
+      <p class="mb-0">You have not added any places.</p>
+    <% } else { %>
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead><tr><th>Place</th><th>Location</th><th>Actions</th></tr></thead>
+          <tbody>
+            <% myPlaces.forEach((place) => { %>
+              <tr>
+                <td><a href="/listings/<%= place._id %>"><%= place.title %></a></td>
+                <td><%= [place.location, place.state, place.country].filter(Boolean).join(", ") %></td>
+                <td>
+                  <div class="d-flex gap-2">
+                    <a class="btn btn-sm btn-dark" href="/listings/<%= place._id %>/edit">Edit</a>
+                    <form method="POST" action="/listings/<%= place._id %>?_method=DELETE"
+                          onsubmit="return confirm('Delete this place?')">
+                      <button class="btn btn-sm btn-danger">Delete</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </section>
+
+  <section class="place-box">
+    <h2 class="place-heading">My reviews</h2>
+    <% if (!myReviews.length) { %>
+      <p class="mb-0">You have not written any reviews.</p>
+    <% } else { %>
+      <div class="row g-3">
+        <% myReviews.forEach((review) => { %>
+          <div class="col-md-6">
+            <div class="card h-100">
+              <div class="card-body">
+                <% if (review.place) { %>
+                  <h5 class="card-title">
+                    <a href="/listings/<%= review.place._id %>"><%= review.place.title %></a>
+                  </h5>
+                <% } %>
+                <p class="card-text"><strong>Rating:</strong> <%= review.rating %>/5</p>
+                <p class="card-text"><%= review.comment %></p>
+                <% if (Number(review.amountSpent || 0) > 0) { %>
+                  <p class="card-text"><strong>Amount spent:</strong> <%= money(review.amountSpent) %></p>
+                <% } %>
+                <% if (review.place) { %>
+                  <form method="POST"
+                        action="/listings/<%= review.place._id %>/reviews/<%= review._id %>?_method=DELETE">
+                    <button class="btn btn-sm btn-danger">Delete review</button>
+                  </form>
+                <% } %>
+              </div>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </section>
+</div>

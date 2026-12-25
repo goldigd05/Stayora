@@ -1,4 +1,6 @@
 const User = require("../models/user.js");
+const Listing = require("../models/listing.js");
+const Review = require("../models/review.js");
 
 module.exports.isUserSignedIn = (req, res) => {
   res.render("users/signup.ejs");
@@ -40,4 +42,28 @@ module.exports.logoutUser = (req, res, next) => {
     req.flash("success", "Logged out successfully");
     res.redirect("/listings");
   });
+};
+
+module.exports.dashboard = async (req, res) => {
+  const myPlaces = await Listing.find({ owner: req.user._id }).sort({ _id: -1 });
+  const myReviews = await Review.find({ author: req.user._id })
+    .populate("place")
+    .sort({ createdAT: -1 });
+
+  const fallbackReviews = await Listing.find({ reviews: { $exists: true } })
+    .populate({ path: "reviews", populate: { path: "author" } })
+    .lean();
+  const knownReviewIds = new Set(myReviews.map((review) => review._id.toString()));
+  for (const listing of fallbackReviews) {
+    for (const review of listing.reviews || []) {
+      const knownReview = myReviews.find((item) => item._id && item._id.toString() === review._id.toString());
+      if (knownReview && !knownReview.place) {
+        knownReview.place = listing;
+      } else if (!knownReviewIds.has(review._id.toString()) && review.author?._id?.equals(req.user._id)) {
+        myReviews.push({ ...review, place: listing });
+      }
+    }
+  }
+
+  res.render("users/dashboard.ejs", { myPlaces, myReviews });
 };

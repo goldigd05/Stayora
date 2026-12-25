@@ -14,7 +14,8 @@ const userSchema = new Schema({
         type: String,
         required: true,
         unique: true
-    },   
+    },
+    isAdmin: { type: Boolean, default: false },
 });
 
 // User schema me registration/login aur password handling ke methods add karta hai.

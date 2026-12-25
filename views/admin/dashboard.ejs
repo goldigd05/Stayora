@@ -1,0 +1,138 @@
+<% layout("/layouts/boilerplate") -%>
+
+<div class="container py-4">
+  <h1 class="mb-4">Admin dashboard</h1>
+
+  <section class="place-box mb-4">
+    <h2 class="place-heading">Reports</h2>
+    <% if (reports.length === 0) { %>
+      <p class="mb-0">No reports.</p>
+    <% } else { %>
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead>
+            <tr>
+              <th>Place</th>
+              <th>Reporter</th>
+              <th>Reason</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% reports.forEach((report) => { %>
+              <tr>
+                <td>
+                  <% if (report.place) { %>
+                    <a href="/listings/<%= report.place._id %>"><%= report.place.title %></a>
+                  <% } else { %>
+                    Deleted place
+                  <% } %>
+                </td>
+                <td><%= report.reporter?.username || "Unknown" %></td>
+                <td><%= report.reason %></td>
+                <td>
+                  <div class="d-flex gap-2 flex-wrap">
+                    <form method="POST" action="/admin/reports/<%= report._id %>/resolve">
+                      <button class="btn btn-sm btn-outline-success">Resolve</button>
+                    </form>
+                    <% if (report.place) { %>
+                      <form method="POST" action="/admin/listings/<%= report.place._id %>/delete"
+                            onsubmit="return confirm('Delete this place and its photos and reviews?')">
+                        <button class="btn btn-sm btn-danger">Delete place</button>
+                      </form>
+                    <% } %>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </section>
+
+  <section class="place-box">
+    <h2 class="place-heading">Users</h2>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead><tr><th>Username</th><th>Email</th><th>Role</th><th>Action</th></tr></thead>
+        <tbody>
+          <% users.forEach((user) => { %>
+            <tr>
+              <td><%= user.username %></td>
+              <td><%= user.email %></td>
+              <td><%= user.isAdmin ? "Admin" : "User" %></td>
+              <td>
+                <% if (!user.isAdmin && !user._id.equals(currentUser._id)) { %>
+                  <form method="POST" action="/admin/users/<%= user._id %>/delete"
+                        onsubmit="return confirm('Delete this user and all of their places, photos and reviews?')">
+                    <button class="btn btn-sm btn-danger">Delete user</button>
+                  </form>
+                <% } else { %>
+                  <span class="text-muted">Protected</span>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="place-box mt-4">
+    <h2 class="place-heading">All places</h2>
+    <% if (!places.length) { %>
+      <p class="mb-0">No places.</p>
+    <% } else { %>
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead><tr><th>Place</th><th>Owner</th><th>Action</th></tr></thead>
+          <tbody>
+            <% places.forEach((place) => { %>
+              <tr>
+                <td><a href="/listings/<%= place._id %>"><%= place.title %></a></td>
+                <td><%= place.owner?.username || "Unknown" %></td>
+                <td>
+                  <form method="POST" action="/admin/listings/<%= place._id %>/delete"
+                        onsubmit="return confirm('Delete this place and its photos and reviews?')">
+                    <button class="btn btn-sm btn-danger">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </section>
+
+  <section class="place-box mt-4">
+    <h2 class="place-heading">All reviews</h2>
+    <% if (!reviews.length) { %>
+      <p class="mb-0">No reviews.</p>
+    <% } else { %>
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead><tr><th>Place</th><th>Author</th><th>Rating</th><th>Comment</th><th>Amount spent</th><th>Action</th></tr></thead>
+          <tbody>
+            <% reviews.forEach((review) => { %>
+              <tr>
+                <td><% if (review.place) { %><a href="/listings/<%= review.place._id %>"><%= review.place.title %></a><% } else { %>Deleted place<% } %></td>
+                <td><%= review.author?.username || "Unknown" %></td>
+                <td><%= review.rating %>/5</td>
+                <td><%= review.comment %></td>
+                <td><%= Number(review.amountSpent || 0) > 0 ? "₹" + Number(review.amountSpent).toLocaleString("en-IN") : "-" %></td>
+                <td>
+                  <form method="POST" action="/admin/reviews/<%= review._id %>/delete"
+                        onsubmit="return confirm('Delete this review?')">
+                    <button class="btn btn-sm btn-danger">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </section>
+</div>

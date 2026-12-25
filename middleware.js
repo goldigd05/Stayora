@@ -2,7 +2,7 @@
 const mongoose = require("mongoose");
 const Listing = require("./models/listing.js");
 const Review = require("./models/review.js");
-const { listingSchema, reviewSchema } = require("./schema.js");
+const { listingSchema, reviewSchema, reportSchema } = require("./schema.js");
 
 // Login zaroori; GET page ho to login ke baad wahi wapas le jata hai
 module.exports.isLoggedIn = (req, res, next) => {
@@ -63,3 +63,12 @@ const { error, value } = schema.validate(req.body || {});
 
 module.exports.validateListing = validate(listingSchema);
 module.exports.validateReview = validate(reviewSchema);
+module.exports.validateReport = validate(reportSchema);
+
+module.exports.isAdmin = (req, res, next) => {
+  if (!req.user?.isAdmin) {
+    req.flash("error", "Admin access required");
+    return res.redirect("/listings");
+  }
+  next();
+};

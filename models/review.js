@@ -3,6 +3,7 @@ const mongoose = require("mongoose");
 const { Schema } = mongoose;
 
 const reviewSchema = new Schema({
+  place: { type: Schema.Types.ObjectId, ref: "Listing" },
   comment: {
     type: String,
     required: true,
@@ -22,6 +23,9 @@ const reviewSchema = new Schema({
     type: Schema.Types.ObjectId,
     ref: "User",
   },
+  amountSpent: { type: Number, min: 0, default: 0 },
 });
+
+reviewSchema.index({ place: 1, author: 1 }, { unique: true, sparse: true });
 
 module.exports = mongoose.model("Review", reviewSchema);

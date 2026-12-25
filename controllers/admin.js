@@ -1,0 +1,133 @@
+const mongoose = require("mongoose");
+const Listing = require("../models/listing.js");
+const Review = require("../models/review.js");
+const Report = require("../models/report.js");
+const User = require("../models/user.js");
+const { cloudinary } = require("../cloudConfig.js");
+
+const removePhotos = (images = []) =>
+  Promise.allSettled(
+    images
+      .filter((image) => image?.filename)
+      .map((image) => cloudinary.uploader.destroy(image.filename))
+  );
+
+module.exports.dashboard = async (req, res) => {
+  const reports = await Report.find({})
+    .populate("place")
+    .populate("reporter")
+    .sort({ createdAt: -1 });
+  const users = await User.find({}).sort({ username: 1 });
+  const places = await Listing.find({}).populate("owner").sort({ _id: -1 });
+  let reviews = await Review.find({})
+    .populate("place")
+    .populate("author")
+    .sort({ createdAT: -1 });
+  const reviewListingMap = await Listing.find({ reviews: { $exists: true, $ne: [] } })
+    .populate({ path: "reviews", populate: { path: "author" } });
+  const knownReviewIds = new Set(reviews.map((review) => review._id.toString()));
+  for (const listing of reviewListingMap) {
+    for (const review of listing.reviews || []) {
+      const knownReview = reviews.find((item) => item._id.toString() === review._id.toString());
+      if (knownReview && !knownReview.place) {
+        knownReview.place = listing;
+      } else if (!knownReviewIds.has(review._id.toString())) {
+        const reviewObject = review.toObject ? review.toObject() : review;
+        reviews.push({ ...reviewObject, place: listing });
+      }
+    }
+  }
+  res.render("admin/dashboard.ejs", { reports, users, places, reviews });
+};
+
+module.exports.resolveReport = async (req, res) => {
+  const { reportId } = req.params;
+  if (!mongoose.isValidObjectId(reportId)) {
+    req.flash("error", "This report does not exist");
+    return res.redirect("/admin");
+  }
+  const report = await Report.findByIdAndDelete(reportId);
+  req.flash(report ? "success" : "error", report ? "Report resolved" : "This report does not exist");
+  res.redirect("/admin");
+};
+
+module.exports.deletePlace = async (req, res) => {
+  const { id } = req.params;
+  if (!mongoose.isValidObjectId(id)) {
+    req.flash("error", "This place does not exist");
+    return res.redirect("/admin");
+  }
+  const listing = await Listing.findByIdAndDelete(id);
+  if (!listing) {
+    req.flash("error", "This place does not exist");
+    return res.redirect("/admin");
+  }
+  await Review.deleteMany({ _id: { $in: listing.reviews } });
+  await Report.deleteMany({ place: listing._id });
+  await removePhotos(listing.images);
+  if (!listing.images?.length && listing.image?.filename && listing.image.filename !== "listingimage") {
+    await removePhotos([listing.image]);
+  }
+  req.flash("success", "Place deleted");
+  res.redirect("/admin");
+};
+
+module.exports.deleteUser = async (req, res) => {
+  const { id } = req.params;
+  if (!mongoose.isValidObjectId(id)) {
+    req.flash("error", "This user does not exist");
+    return res.redirect("/admin");
+  }
+  const target = await User.findById(id);
+  if (!target) {
+    req.flash("error", "This user does not exist");
+    return res.redirect("/admin");
+  }
+  if (target._id.equals(req.user._id)) {
+    req.flash("error", "You cannot delete your own admin account");
+    return res.redirect("/admin");
+  }
+  if (target.isAdmin) {
+    req.flash("error", "You cannot delete another administrator");
+    return res.redirect("/admin");
+  }
+
+  const listings = await Listing.find({ owner: target._id });
+  const listingReviewIds = listings.flatMap((listing) => listing.reviews || []);
+  await removePhotos(listings.flatMap((listing) => listing.images || []));
+  const legacyImages = listings
+    .map((listing) => listing.image)
+    .filter((image) => image?.filename && image.filename !== "listingimage");
+  await removePhotos(legacyImages);
+
+  const authoredReviews = await Review.find({ author: target._id }).select("_id");
+  const authoredReviewIds = authoredReviews.map((review) => review._id);
+  await Listing.updateMany(
+    {},
+    { $pull: { reviews: { $in: [...listingReviewIds, ...authoredReviewIds] } } }
+  );
+  await Review.deleteMany({ _id: { $in: [...listingReviewIds, ...authoredReviewIds] } });
+  await Listing.deleteMany({ owner: target._id });
+  await Report.deleteMany({ $or: [{ reporter: target._id }, { place: { $in: listings.map((listing) => listing._id) } }] });
+  await User.findByIdAndDelete(target._id);
+
+  req.flash("success", "User and their places, photos and reviews deleted");
+  res.redirect("/admin");
+};
+
+module.exports.deleteReview = async (req, res) => {
+  const { id } = req.params;
+  if (!mongoose.isValidObjectId(id)) {
+    req.flash("error", "This review does not exist");
+    return res.redirect("/admin");
+  }
+  const review = await Review.findById(id);
+  if (!review) {
+    req.flash("error", "This review does not exist");
+    return res.redirect("/admin");
+  }
+  await Listing.updateMany({ reviews: review._id }, { $pull: { reviews: review._id } });
+  await Review.findByIdAndDelete(review._id);
+  req.flash("success", "Review deleted");
+  res.redirect("/admin");
+};

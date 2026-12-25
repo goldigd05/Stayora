@@ -19,6 +19,7 @@ const User = require("./models/user.js");
 const listingsRouter = require("./routes/listing.js");
 const reviewsRouter = require("./routes/review.js");
 const userRouter = require("./routes/user.js");
+const adminRouter = require("./routes/admin.js");
 
 const app = express();
 const MONGO_URL = process.env.MONGO_URL;
@@ -123,10 +124,12 @@ const writeLimiter = rateLimit({
 });
 app.use(["/login", "/signup"], authLimiter);
 app.use("/listings", writeLimiter);
+app.use("/admin", writeLimiter);
 app.use("/planner", require("./routes/planner.js"));
 app.use("/listings", listingsRouter);
 app.use("/listings/:id/reviews", reviewsRouter);
 app.use("/", userRouter);
+app.use("/admin", adminRouter);
 
 // Koi route match na ho to 404
 app.all("/*splat", (req, res, next) => {
