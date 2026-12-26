@@ -86,4 +86,6 @@ module.exports.profileSchema = Joi.object({
   city: Joi.string().trim().min(2).max(100).required(),
   state: Joi.string().trim().min(2).max(100).required(),
   addressLine: Joi.string().trim().max(250).allow("").default(""),
+  // Sirf email badalte waqt zaroori (controller check karta hai)
+  currentPassword: Joi.string().max(128).allow(""),
 }).unknown(false);

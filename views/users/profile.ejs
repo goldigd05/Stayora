@@ -17,6 +17,10 @@
       <input class="form-control" id="email" name="email" type="email" maxlength="100" value="<%= currentUser.email || '' %>" required>
     </div>
     <div class="mb-3">
+      <label class="form-label" for="currentPassword">Current password (only needed to change email)</label>
+      <input class="form-control" id="currentPassword" name="currentPassword" type="password" maxlength="128" autocomplete="current-password">
+    </div>
+    <div class="mb-3">
       <label class="form-label" for="phone">Phone (Indian mobile)</label>
       <input class="form-control" id="phone" name="phone" type="tel" inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" value="<%= currentUser.phone || '' %>" required>
     </div>

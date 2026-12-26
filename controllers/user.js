@@ -128,7 +128,8 @@ module.exports.createUser = async (req, res, next) => {
     } else if (e.name === "UserExistsError") {
       req.flash("error", "That username is already taken.");
     } else {
-      req.flash("error", e.message);
+      console.error("Signup failed:", e.message);
+      req.flash("error", "Signup failed. Please try again.");
     }
     res.redirect("/signup");
   }
@@ -204,11 +205,21 @@ module.exports.updateProfile = async (req, res) => {
     return res.redirect("/profile");
   }
 
+  const emailChanged = normalizedEmail !== req.user.email;
+  // Email badalne se pehle password confirm karo, warna khula session account le sakta hai
+  if (emailChanged) {
+    const { currentPassword } = req.body;
+    const user = currentPassword ? (await req.user.authenticate(currentPassword)).user : false;
+    if (!user) {
+      req.flash("error", "Enter your current password to change your email.");
+      return res.redirect("/profile");
+    }
+  }
+
   const oldPhoto = req.user.profilePhoto?.filename
     ? { filename: req.user.profilePhoto.filename }
     : null;
   const newPhoto = req.file ? await uploadProfilePhoto(req.file) : null;
-  const emailChanged = normalizedEmail !== req.user.email;
   req.user.set({
     fullName,
     username: username.trim(),
@@ -232,6 +243,12 @@ module.exports.updateProfile = async (req, res) => {
   } catch (err) {
     await removeProfilePhoto(newPhoto);
     throw err;
+  }
+  if (emailChanged) {
+    await User.updateOne(
+      { _id: req.user._id },
+      { $unset: { passwordResetTokenHash: "", passwordResetTokenExpiresAt: "" } }
+    );
   }
   if (newPhoto) await removeProfilePhoto(oldPhoto);
   if (emailChanged) {
@@ -329,6 +346,7 @@ module.exports.resetPassword = async (req, res) => {
     return res.redirect("/forgot-password");
   }
   await user.setPassword(req.body.password);
+  await user.save();
   req.flash("success", "Your password has been reset. Please log in.");
   res.redirect("/login");
 };

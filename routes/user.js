@@ -32,6 +32,11 @@ const makeAuthActionLimiter = () => rateLimit({
 const resendLimiter = makeAuthActionLimiter();
 const forgotLimiter = makeAuthActionLimiter();
 const resetLimiter = makeAuthActionLimiter();
+const profileLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  message: "Too many profile updates. Please try again in 15 minutes.",
+});
 const profileUpload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 2 * 1024 * 1024, files: 1 },
@@ -109,6 +114,7 @@ router.get("/profile", isLoggedIn, userController.renderProfile);
 router.post(
   "/profile",
   isLoggedIn,
+  profileLimiter,
   uploadProfile,
   validatePhotoSignature,
   validateProfile,

@@ -189,7 +189,7 @@ describe("authentication and permissions", () => {
     await freshSession.post("/login").type("form").send({
       username: "reset-user",
       password: "new-test-password-456",
-    }).expect(302);
+    }).expect(302).expect("Location", "/listings");
   });
 
   test("keeps the same forgot-password response for known and unknown emails", async () => {
@@ -263,6 +263,12 @@ describe("authentication and permissions", () => {
 
     delete body.isAdmin;
     delete body.sessionVersion;
+    // Galat password se email nahi badalna chahiye
+    await agent.post("/profile").type("form").send({ ...body, currentPassword: "wrong-password" })
+      .expect(302).expect("Location", "/profile");
+    expect((await User.findOne({ username: "profile-owner" })).email).toBe("profile-owner@example.test");
+
+    body.currentPassword = "test-password-123";
     await agent.post("/profile").type("form").send(body).expect(302).expect("Location", "/dashboard");
     const changed = await User.findOne({ username: "profile-owner" });
     expect(changed.email).toBe("new-profile-owner@example.test");
@@ -437,12 +443,10 @@ describe("authentication and permissions", () => {
     await otherSession.get("/dashboard").expect(302).expect("Location", "/login");
 
     const freshSession = request.agent(app);
-    await freshSession
-      .post("/login")
-      .type("form")
-      .send({ username: "password-owner", password: "new-test-password-456" })
-      .expect(302);
-    await freshSession.get("/dashboard").expect(200);
+    await freshSession.post("/login").type("form").send({
+      username: "password-owner",
+      password: "new-test-password-456",
+    }).expect(302).expect("Location", "/listings");
   });
 
   test("requires login and prevents non-owners from editing or deleting a place", async () => {
