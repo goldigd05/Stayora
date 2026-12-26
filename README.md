@@ -1,108 +1,101 @@
-# Stayora
+# 🧭 Stayora
 
-**Discover places. Plan better trips.**
+**Discover places. Plan trips within your budget.**
 
-Stayora is a travel-guide and trip-planning web application. Travelers can explore places, compare practical visit information, read community reviews, and estimate trip costs before they go.
+🔗 **Live demo:** https://stayora-djkg.onrender.com
+*(Free hosting: the first load may take a little while.)*
 
-## Features
+Stayora is a travel guide and budget planner. Explore places, check ticket and daily costs, read reviews and get a day-wise trip plan.
 
-- **Explore places:** Search and filter travel guides by destination, category, and estimated daily cost.
-- **Useful visitor information:** View photos, location maps, travel tips, visit details, estimated costs, and last-verified dates.
-- **Plan a trip:** Build a day-by-day place plan based on destination, budget, trip length, and group size.
-- **Share and review:** Verified users can add places with up to five JPG or PNG photos and leave one review per place. Reviews support ratings and an optional amount spent.
-- **Manage your account:** Edit your profile, manage places and reviews, and save places to a wishlist. Change your password or delete your account in Settings.
-- **Email security:** Verify email addresses and reset passwords using single-use, expiring links sent through the Brevo HTTP API.
-- **Admin tools:** Review reports, verify place information, search users, and manage places, reviews, and users.
-- **Suggestions:** Signed-in users can submit rated feedback for admin approval.
-- **Trip links:** Place pages provide Google Maps directions, nearby service searches, and emergency guidance.
-- **Planner exports:** Download a PDF plan, print it, or share a short summary to WhatsApp.
-- **Responsive interface:** Use the site on desktop or mobile, with light and dark themes.
+## 🌱 The story
 
-## Technology
+Stayora began as **Wanderlust**, a property listing project I was building while learning from Shradha Ma’am at Apna College. I wanted to make it my own, so I turned it into a travel discovery and planning app, then added security, roles and tests.
 
-- Node.js and Express
-- MongoDB and Mongoose
-- EJS templates
-- Passport local authentication and sessions
-- Cloudinary for place photos
-- Mapbox for maps and location lookup
-- Bootstrap
-- Jest, Supertest, and MongoDB Memory Server for tests
+## ✨ Features
 
-## Requirements
+**Explore**
+- Search and filter by city, category and daily budget
+- Photo gallery, map, visit details and last-verified date
+- Google Maps directions and nearby services
 
-- Node.js **26.14.0**
-- A reachable MongoDB database
-- Cloudinary credentials for photo uploads
-- A Mapbox access token for location lookup and maps
-- A Brevo API key and verified sender address for production account emails
+**Plan**
+- Day-wise plan based on city, budget, days and group size
+- Download as PDF, print or share on WhatsApp
 
-## Setup
+**Share**
+- Add places with up to 5 photos
+- One review per place, with an optional amount spent
+- Wishlist, profile and personal dashboard
+- Report wrong or outdated information
 
-1. Install the dependencies:
+**Admin**
+- Handle reports and feedback, verify places
+- Manage users, places and reviews
 
-   ```sh
-   npm install
-   ```
+## 🔐 Security
 
-2. Configure the environment variables listed below. For local development, the application loads them from a root `.env` file; deployments can use their environment-variable settings. Do not commit credentials.
+- Email verification and single-use, expiring password reset links
+- Owner and admin checks on the server
+- Origin-based CSRF protection, Content Security Policy and rate limiting
+- Secure session cookies and input validation
 
-3. Start MongoDB, then start Stayora:
+Found a security problem? Please contact me privately instead of opening a public issue.
 
-   ```sh
-   node app.js
-   ```
+## 🛠️ Tech stack
 
-4. Open `http://localhost:3000`. Set `PORT` if the application should listen on another port.
+Node.js · Express · MongoDB (Mongoose) · EJS · Bootstrap · Passport · Cloudinary · Mapbox · Brevo · PDFKit · Jest · Supertest
 
-## Environment variables
+## 🚀 Run locally
 
-Configure these names; do not put secret values in source control.
+You need Node.js 26.14.0, a MongoDB database, and Cloudinary and Mapbox accounts.
 
-**Application**
+```bash
+git clone <your-repo-url>
+cd <repo-folder>
+npm install
+cp .env.example .env    # Windows: copy .env.example .env
+node app.js
+```
 
-- `MONGO_URL`
-- `SECRET`
-- `MAP_TOKEN`
+Open http://localhost:3000
 
-**Cloudinary photo uploads**
+| Variable | Purpose |
+|---|---|
+| `MONGO_URL` | Database connection |
+| `SECRET` | Long random session secret |
+| `CLOUD_NAME`, `CLOUD_API_KEY`, `CLOUD_API_SECRET` | Photo uploads |
+| `MAP_TOKEN` | Mapbox public token |
+| `BREVO_API_KEY`, `EMAIL_FROM` | Account emails |
+| `APP_URL` | Public URL used in email links |
+| `PORT`, `NODE_ENV` | Optional locally; use `production` when deployed |
 
-- `CLOUD_NAME`
-- `CLOUD_API_KEY`
-- `CLOUD_API_SECRET`
+Without `BREVO_API_KEY` in development, email links are printed in the console.
 
-**Email and canonical URL**
+> ⚠️ `init/index.js` replaces all listings. Never run it on a live database.
 
-- `BREVO_API_KEY`
-- `EMAIL_FROM` (for example `Stayora <no-reply@example.com>`)
-- `APP_URL` (public canonical URL, such as `https://stayora.example`; links never use the request Host header)
+## ✅ Tests
 
-**Optional**
-
-- `PORT`
-- `NODE_ENV`
-
-In non-production, leaving `BREVO_API_KEY` unset prints verification and reset links to the server console. Production requires the Brevo API key and `APP_URL`.
-
-Set `NODE_ENV` to `production` when deploying over HTTPS so production session cookies use the secure flag.
-
-## Tests
-
-Run the integration suite with:
-
-```sh
+```bash
 npm test
 ```
 
-The tests use an in-memory MongoDB instance and cover authentication, email verification and reset, permissions, reviews, uploads, feedback, wishlists, planner PDF export, privacy and terms pages, city filtering, and trip planning.
+Integration tests use an in-memory MongoDB and cover authentication, permissions, uploads, reviews, wishlist, planner and admin actions.
 
-## Project structure
+## 📁 Structure
 
 ```text
-controllers/   Request handlers and application logic
-models/        Mongoose models
-routes/        Express routes
-views/         EJS pages and shared layouts
-public/        Stylesheets, scripts, and static assets
-tests/         Jest and Supertest integration tests
+controllers/  Request logic
+models/       Mongoose models
+routes/       Express routes
+views/        EJS pages
+public/       CSS and scripts
+tests/        Jest tests
 ```
+
+## 🔮 Ideas for later
+
+Nearby places by location, route-aware planning and review photos.
+
+## 👩‍💻 Author
+
+Built by **Goldi** · [LinkedIn](https://www.linkedin.com/in/goldi-k-35a019316/) · [GitHub](https://github.com/goldigd05)
