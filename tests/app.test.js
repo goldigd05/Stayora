@@ -340,7 +340,7 @@ describe("about and contact pages", () => {
     expect(about.text).not.toContain("home-eyebrow");
 
     const contact = await request(app).get("/contact").expect(200);
-    expect(contact.text).toContain("YOUR_EMAIL");
+    expect(contact.text).toContain("goldigond44@gmail.com");
     expect(contact.text).not.toContain("hello@stayora.example");
     expect(contact.text).not.toContain("+91 00000 00000");
     expect(contact.text).not.toContain("guides@stayora.example");

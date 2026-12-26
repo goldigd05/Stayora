@@ -103,7 +103,7 @@
             const title = document.createElement('h4')
             title.textContent = mapElement.dataset.listingTitle
             const note = document.createElement('p')
-            note.textContent = 'Exact location will be provided after booking.'
+            note.textContent = 'Location shown is approximate.';
             popupContent.append(title, note)
 
             new window.mapboxgl.Marker({ color: '#0f766e' })
