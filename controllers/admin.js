@@ -17,16 +17,26 @@ module.exports.dashboard = async (req, res) => {
   const feedback = await Feedback.find({}).populate("user", "username").sort({ createdAt: -1 });
   const reports = await Report.find({})
     .populate("place")
-    .populate("reporter")
+    .populate("reporter", "username")
     .sort({ createdAt: -1 });
-  const users = await User.find({}).sort({ username: 1 });
-  const places = await Listing.find({}).populate("owner").sort({ _id: -1 });
+  const search = typeof req.query.userSearch === "string" ? req.query.userSearch.trim() : "";
+  const userFilter = search
+    ? {
+        $or: ["fullName", "username", "email", "phone", "profession", "city"].map((field) => ({
+          [field]: new RegExp(search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"),
+        })),
+      }
+    : {};
+  const users = await User.find(userFilter)
+    .select("profilePhoto fullName username email phone profession city state isVerified createdAt isAdmin")
+    .sort({ username: 1 });
+  const places = await Listing.find({}).populate("owner", "username").sort({ _id: -1 });
   let reviews = await Review.find({})
     .populate("place")
-    .populate("author")
+    .populate("author", "username")
     .sort({ createdAT: -1 });
   const reviewListingMap = await Listing.find({ reviews: { $exists: true, $ne: [] } })
-    .populate({ path: "reviews", populate: { path: "author" } });
+    .populate({ path: "reviews", populate: { path: "author", select: "username" } });
   const knownReviewIds = new Set(reviews.map((review) => review._id.toString()));
   for (const listing of reviewListingMap) {
     for (const review of listing.reviews || []) {
@@ -39,7 +49,7 @@ module.exports.dashboard = async (req, res) => {
       }
     }
   }
-  res.render("admin/dashboard.ejs", { reports, users, places, reviews, feedback });
+  res.render("admin/dashboard.ejs", { reports, users, places, reviews, feedback, search });
 };
 
 module.exports.resolveReport = async (req, res) => {
@@ -70,6 +80,7 @@ module.exports.deletePlace = async (req, res) => {
   if (!listing.images?.length && listing.image?.filename && listing.image.filename !== "listingimage") {
     await removePhotos([listing.image]);
   }
+  await User.updateMany({}, { $pull: { wishlist: listing._id } });
   req.flash("success", "Place deleted");
   res.redirect("/admin");
 };
@@ -94,6 +105,8 @@ module.exports.deleteUser = async (req, res) => {
     return res.redirect("/admin");
   }
 
+  const targetPhoto = target.profilePhoto;
+  if (targetPhoto?.filename) await cloudinary.uploader.destroy(targetPhoto.filename);
   const listings = await Listing.find({ owner: target._id });
   const listingReviewIds = listings.flatMap((listing) => listing.reviews || []);
   await removePhotos(listings.flatMap((listing) => listing.images || []));
@@ -110,6 +123,7 @@ module.exports.deleteUser = async (req, res) => {
   );
   await Review.deleteMany({ _id: { $in: [...listingReviewIds, ...authoredReviewIds] } });
   await Listing.deleteMany({ owner: target._id });
+  await User.updateMany({}, { $pull: { wishlist: { $in: listings.map((listing) => listing._id) } } });
   await Report.deleteMany({ $or: [{ reporter: target._id }, { place: { $in: listings.map((listing) => listing._id) } }] });
   await Feedback.deleteMany({ user: target._id });
   await User.findByIdAndDelete(target._id);

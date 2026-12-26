@@ -60,6 +60,19 @@
           <a class="listing-property-image-link" href="/listings/<%= listing._id %>">
             <img src="<%= coverUrl %>" alt="<%= listing.title %>" loading="lazy">
           </a>
+          <% if (currentUser) { %>
+            <% const saved = (currentUser.wishlist || []).some((id) => id.toString() === listing._id.toString()); %>
+            <form class="wishlist-card-action" method="POST" action="/wishlist/<%= listing._id %><%= saved ? '/remove' : '' %>">
+              <input type="hidden" name="returnTo" value="/listings">
+              <button type="submit" class="wishlist-heart <%= saved ? 'is-saved' : '' %>" aria-label="<%= saved ? 'Remove from wishlist' : 'Add to wishlist' %>" title="<%= saved ? 'Remove from wishlist' : 'Add to wishlist' %>">
+                <i class="fa-solid fa-heart" aria-hidden="true"></i>
+              </button>
+            </form>
+          <% } else { %>
+            <a class="wishlist-card-action wishlist-heart" href="/login" aria-label="Log in to save this place" title="Log in to save this place">
+              <i class="fa-regular fa-heart" aria-hidden="true"></i>
+            </a>
+          <% } %>
           <div class="listing-property-content">
             <span class="trip-place-category"><%= listing.category || "Travel guide" %></span>
             <a class="listing-property-title" href="/listings/<%= listing._id %>">

@@ -1,7 +1,13 @@
 const express = require("express");
 const multer = require("multer");
 const wrapAsync = require("../utils/wrapAsync.js");
-const { isLoggedIn, isOwner, validateListing, validateReport } = require("../middleware.js");
+const {
+  isLoggedIn,
+  isVerified,
+  isOwner,
+  validateListing,
+  validateReport,
+} = require("../middleware.js");
 const listingController = require("../controllers/listing.js");
 
 const router = express.Router();
@@ -34,17 +40,17 @@ const uploadPhotos = (req, res, next) => {
 router
   .route("/")
   .get(wrapAsync(listingController.index))
-  .post(isLoggedIn, uploadPhotos, validateListing, wrapAsync(listingController.createListing));
+  .post(isLoggedIn, isVerified, uploadPhotos, validateListing, wrapAsync(listingController.createListing));
 
 router.get("/new", isLoggedIn, wrapAsync(listingController.renderNewForm));
 
 router
   .route("/:id")
   .get(wrapAsync(listingController.showListing))
-  .put(isLoggedIn, isOwner, uploadPhotos, validateListing, wrapAsync(listingController.updateListing))
+  .put(isLoggedIn, isOwner, isVerified, uploadPhotos, validateListing, wrapAsync(listingController.updateListing))
   .delete(isLoggedIn, isOwner, wrapAsync(listingController.destroyListing));
 
 router.get("/:id/edit", isLoggedIn, isOwner, wrapAsync(listingController.renderEditForm));
-router.post("/:id/report", isLoggedIn, validateReport, wrapAsync(listingController.createReport));
+router.post("/:id/report", isLoggedIn, isVerified, validateReport, wrapAsync(listingController.createReport));
 
 module.exports = router;

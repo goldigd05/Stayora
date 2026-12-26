@@ -1,15 +1,20 @@
 process.env.NODE_ENV = "test";
 process.env.SECRET = "stayora-test-session-secret";
+process.env.APP_URL = "https://stayora.test";
 
 jest.mock("dotenv", () => ({ config: jest.fn() }));
 jest.mock("@mapbox/mapbox-sdk/services/geocoding", () =>
   jest.fn(() => ({ forwardGeocode: mockForwardGeocode }))
 );
+jest.mock("../utils/email.js", () => ({
+  sendEmail: (...args) => mockSendEmail(...args),
+}));
 
 const mongoose = require("mongoose");
 const request = require("supertest");
 const { MongoMemoryServer } = require("mongodb-memory-server");
 const mockForwardGeocode = jest.fn();
+const mockSendEmail = jest.fn();
 
 let mongoServer;
 let app;
@@ -40,6 +45,8 @@ afterAll(async () => {
 });
 
 beforeEach(async () => {
+  mockSendEmail.mockReset();
+  mockSendEmail.mockResolvedValue(undefined);
   await Promise.all([
     User.deleteMany({}),
     Listing.deleteMany({}),
@@ -54,10 +61,18 @@ const register = async (agent, username = "traveler") => {
     .type("form")
     .send({
       username,
+      fullName: "Stayora Traveler",
       email: `${username}@example.test`,
       password: "test-password-123",
+      confirmPassword: "test-password-123",
+      phone: "9876543210",
+      profession: "Traveler",
+      city: "Jaipur",
+      state: "Rajasthan",
     })
-    .expect(302);
+    .expect(302)
+    .expect("Location", "/listings");
+  await User.updateOne({ username }, { isVerified: true });
 };
 
 const createPlace = (owner, overrides = {}) =>
@@ -107,6 +122,171 @@ describe("authentication and permissions", () => {
     await agent.get("/dashboard").expect(200);
     await agent.post("/logout").expect(302).expect("Location", "/listings");
     await agent.get("/dashboard").expect(302).expect("Location", "/login");
+  });
+
+  test("verifies an email once and rejects expired or reused links", async () => {
+    const agent = request.agent(app);
+    await agent.post("/signup").type("form").send({
+      username: "verify-user",
+      fullName: "Verify User",
+      email: "verify-user@example.test",
+      password: "test-password-123",
+      confirmPassword: "test-password-123",
+      phone: "9876543210",
+      profession: "Traveler",
+      city: "Jaipur",
+      state: "Rajasthan",
+    }).expect(302);
+    const user = await User.findOne({ username: "verify-user" }).select("+verificationTokenHash");
+    const token = mockSendEmail.mock.calls[0][0].text.match(/verify-email\/([a-f0-9]{64})/)[1];
+    expect(user.isVerified).toBe(false);
+    expect(user.verificationTokenHash).not.toBe(token);
+
+    await request(app).get(`/verify-email/${token}`).expect(302);
+    const verified = await User.findById(user._id).select("+verificationTokenHash");
+    expect(verified.isVerified).toBe(true);
+    expect(verified.verificationTokenHash).toBeUndefined();
+    await request(app).get(`/verify-email/${token}`).expect(302);
+
+    const expiredAgent = request.agent(app);
+    await expiredAgent.post("/signup").type("form").send({
+      username: "expired-user",
+      fullName: "Expired User",
+      email: "expired-user@example.test",
+      password: "test-password-123",
+      confirmPassword: "test-password-123",
+      phone: "9876543211",
+      profession: "Traveler",
+      city: "Jaipur",
+      state: "Rajasthan",
+    }).expect(302);
+    const expiredUser = await User.findOne({ username: "expired-user" });
+    const expiredToken = mockSendEmail.mock.calls.at(-1)[0].text.match(/verify-email\/([a-f0-9]{64})/)[1];
+    await User.updateOne({ _id: expiredUser._id }, { verificationTokenExpiresAt: new Date(Date.now() - 1000) });
+    await request(app).get(`/verify-email/${expiredToken}`).expect(302);
+    expect((await User.findById(expiredUser._id)).isVerified).toBe(false);
+  });
+
+  test("resets a password with one-time token and invalidates existing sessions", async () => {
+    const activeSession = request.agent(app);
+    await register(activeSession, "reset-user");
+    await activeSession.get("/dashboard").expect(200);
+    await request(app).post("/forgot-password").type("form").send({ email: "reset-user@example.test" }).expect(302);
+    const resetText = mockSendEmail.mock.calls.at(-1)[0].text;
+    const token = resetText.match(/reset-password\/([a-f0-9]{64})/)[1];
+    const userBefore = await User.findOne({ username: "reset-user" });
+
+    await request(app).get(`/reset-password/${token}`).expect(200);
+    await request(app).post(`/reset-password/${token}`).type("form").send({
+      password: "new-test-password-456",
+      confirmPassword: "new-test-password-456",
+    }).expect(302).expect("Location", "/login");
+    expect((await User.findById(userBefore._id)).sessionVersion).toBe((userBefore.sessionVersion || 0) + 1);
+    await activeSession.get("/dashboard").expect(302).expect("Location", "/login");
+    await request(app).get(`/reset-password/${token}`).expect(302).expect("Location", "/forgot-password");
+
+    const freshSession = request.agent(app);
+    await freshSession.post("/login").type("form").send({
+      username: "reset-user",
+      password: "new-test-password-456",
+    }).expect(302);
+  });
+
+  test("keeps the same forgot-password response for known and unknown emails", async () => {
+    const user = await User.create({ username: "forgot-known", email: "forgot-known@example.test" });
+    const knownAgent = request.agent(app);
+    await knownAgent.post("/forgot-password").type("form")
+      .send({ email: user.email }).expect(302);
+    const knownPage = await knownAgent.get("/forgot-password").expect(200);
+    const unknownAgent = request.agent(app);
+    await unknownAgent.post("/forgot-password").type("form")
+      .send({ email: "unknown@example.test" }).expect(302);
+    const unknownPage = await unknownAgent.get("/forgot-password").expect(200);
+    const message = "If an account exists for that email, password reset instructions will be sent.";
+    expect(knownPage.text.match(new RegExp(message, "g"))).toHaveLength(1);
+    expect(unknownPage.text.match(new RegExp(message, "g"))).toHaveLength(1);
+    expect(mockSendEmail).toHaveBeenCalledTimes(1);
+  });
+
+  test("requires verification for account contributions", async () => {
+    const agent = request.agent(app);
+    await agent.post("/signup").type("form").send({
+      username: "unverified-user",
+      fullName: "Unverified User",
+      email: "unverified-user@example.test",
+      password: "test-password-123",
+      confirmPassword: "test-password-123",
+      phone: "9876543212",
+      profession: "Traveler",
+      city: "Jaipur",
+      state: "Rajasthan",
+    }).expect(302);
+
+    await agent.post("/listings").type("form").send({ listing: { title: "Blocked place" } }).expect(302);
+    await agent.post("/listings/000000000000000000000001/reviews").type("form")
+      .send({ review: { rating: "5", comment: "Helpful travel details" } }).expect(302);
+    await agent.post("/listings/000000000000000000000001/report").type("form")
+      .send({ reportType: "Other", reason: "Please review this place" }).expect(302);
+    await agent.post("/feedback").type("form").send({ rating: "5", message: "Useful trip planning information." }).expect(302);
+    await User.updateOne({ username: "unverified-user" }, {
+      $unset: { fullName: "", phone: "", profession: "", city: "", state: "" },
+    });
+    await agent.get("/dashboard").expect(200).expect((res) => {
+      expect(res.text).toContain("Resend verification email");
+      expect(res.text).toContain("Complete your profile");
+    });
+    expect(await Listing.countDocuments()).toBe(0);
+    expect(await Review.countDocuments()).toBe(0);
+    expect(await Feedback.countDocuments()).toBe(0);
+  });
+
+  test("email changes need verification and profile writes cannot set admin fields", async () => {
+    const agent = request.agent(app);
+    await register(agent, "profile-owner");
+    const body = {
+      fullName: "Profile Owner",
+      username: "profile-owner",
+      email: "new-profile-owner@example.test",
+      phone: "9876543210",
+      profession: "Guide",
+      city: "Jaipur",
+      state: "Rajasthan",
+      addressLine: "Private lane",
+      isAdmin: "true",
+      sessionVersion: "99",
+    };
+    await agent.post("/profile").type("form").send(body).expect(302);
+    const unchanged = await User.findOne({ username: "profile-owner" });
+    expect(unchanged.email).toBe("profile-owner@example.test");
+    expect(unchanged.isAdmin).toBe(false);
+    expect(unchanged.sessionVersion).toBe(0);
+
+    delete body.isAdmin;
+    delete body.sessionVersion;
+    await agent.post("/profile").type("form").send(body).expect(302).expect("Location", "/dashboard");
+    const changed = await User.findOne({ username: "profile-owner" });
+    expect(changed.email).toBe("new-profile-owner@example.test");
+    expect(changed.isVerified).toBe(false);
+    const token = mockSendEmail.mock.calls.at(-1)[0].text.match(/verify-email\/([a-f0-9]{64})/)[1];
+    await request(app).get(`/verify-email/${token}`).expect(302);
+    expect((await User.findById(changed._id)).isVerified).toBe(true);
+  });
+
+  test("signup rejects attempts to set administrator or session fields", async () => {
+    await request(app).post("/signup").type("form").send({
+      username: "injected-admin",
+      fullName: "Injected Admin",
+      email: "injected-admin@example.test",
+      password: "test-password-123",
+      confirmPassword: "test-password-123",
+      phone: "9876543213",
+      profession: "Traveler",
+      city: "Jaipur",
+      state: "Rajasthan",
+      isAdmin: "true",
+      sessionVersion: "99",
+    }).expect(302);
+    expect(await User.findOne({ username: "injected-admin" })).toBeNull();
   });
 
   test("shows place and review management cards in the dashboard", async () => {
@@ -284,6 +464,93 @@ describe("authentication and permissions", () => {
 
     expect(await Listing.exists({ _id: place._id })).toBeTruthy();
   });
+
+  test("saves wishlist places once, renders the wishlist and removes deleted places", async () => {
+    const visitor = request.agent(app);
+    const owner = request.agent(app);
+    await register(visitor, "wishlist-visitor");
+    await register(owner, "wishlist-owner");
+    const ownerUser = await User.findOne({ username: "wishlist-owner" });
+    const place = await createPlace(ownerUser, { title: "Wishlist Fort" });
+
+    await visitor.post(`/wishlist/${place._id}`).type("form")
+      .send({ returnTo: `/listings/${place._id}` }).expect(302);
+    await visitor.post(`/wishlist/${place._id}`).type("form")
+      .send({ returnTo: `/listings/${place._id}` }).expect(302);
+    expect((await User.findOne({ username: "wishlist-visitor" })).wishlist).toHaveLength(1);
+    const page = await visitor.get("/wishlist").expect(200);
+    expect(page.text).toContain("Wishlist Fort");
+
+    await owner.delete(`/listings/${place._id}`).expect(302);
+    expect((await User.findOne({ username: "wishlist-visitor" })).wishlist).toHaveLength(0);
+    expect((await visitor.get("/wishlist").expect(200)).text).not.toContain("Wishlist Fort");
+  });
+
+  test("accepts a profile photo only after validation and deletes the replaced image", async () => {
+    const png = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10, 1, 2, 3]);
+    let uploadCount = 0;
+    const uploadSpy = jest.spyOn(cloudinary.uploader, "upload_stream").mockImplementation((options, callback) => ({
+      end: () => {
+        uploadCount += 1;
+        callback(null, {
+          secure_url: `https://res.cloudinary.com/test/profile-${uploadCount}.png`,
+          public_id: `profile-${uploadCount}`,
+        });
+      },
+    }));
+    const deleteSpy = jest.spyOn(cloudinary.uploader, "destroy").mockResolvedValue({ result: "ok" });
+    try {
+      const agent = request.agent(app);
+      const fields = {
+        fullName: "Photo User",
+        username: "photo-user",
+        email: "photo-user@example.test",
+        password: "test-password-123",
+        confirmPassword: "test-password-123",
+        phone: "9876543214",
+        profession: "Traveler",
+        city: "Jaipur",
+        state: "Rajasthan",
+      };
+      await agent.post("/signup").field(fields).attach("profilePhoto", png, {
+        filename: "avatar.png",
+        contentType: "image/png",
+      }).expect(302);
+      const user = await User.findOne({ username: "photo-user" });
+      expect(user.profilePhoto.filename).toBe("profile-1");
+
+      await agent.post("/profile").field({
+        fullName: fields.fullName,
+        username: fields.username,
+        email: fields.email,
+        phone: fields.phone,
+        profession: fields.profession,
+        city: fields.city,
+        state: fields.state,
+      }).attach("profilePhoto", png, {
+        filename: "replacement.png",
+        contentType: "image/png",
+      }).expect(302);
+      expect((await User.findById(user._id)).profilePhoto.filename).toBe("profile-2");
+      expect(deleteSpy).toHaveBeenCalledWith("profile-1");
+    } finally {
+      uploadSpy.mockRestore();
+      deleteSpy.mockRestore();
+    }
+  });
+
+  test("does not render a user's phone or address on a public place page", async () => {
+    const owner = await User.create({
+      username: "private-profile",
+      email: "private-profile@example.test",
+      phone: "9876500000",
+      addressLine: "Secret Address 123",
+    });
+    const place = await createPlace(owner);
+    const response = await request(app).get(`/listings/${place._id}`).expect(200);
+    expect(response.text).not.toContain("9876500000");
+    expect(response.text).not.toContain("Secret Address 123");
+  });
 });
 
 describe("reviews", () => {
@@ -328,6 +595,30 @@ describe("budget planner", () => {
       .query({ city: "Jaipur", budget: 1000, days: 16, people: 1 })
       .expect(200);
     expect(invalid.text).toContain("Enter a city, a budget, 1 to 15 days and 1 to 20 people.");
+  });
+
+  test("downloads a validated PDF plan using plain Rs. amounts", async () => {
+    const owner = await User.create({ username: "pdf-host", email: "pdf-host@example.test" });
+    await createPlace(owner);
+    const response = await request(app)
+      .get("/planner/download")
+      .query({ city: "Jaipur", budget: 1000, days: 1, people: 1 })
+      .buffer(true)
+      .parse((res, callback) => {
+        const chunks = [];
+        res.on("data", (chunk) => chunks.push(chunk));
+        res.on("end", () => callback(null, Buffer.concat(chunks)));
+      })
+      .expect(200)
+      .expect("Content-Type", /application\/pdf/);
+    expect(response.body.subarray(0, 5).toString()).toBe("%PDF-");
+  });
+
+  test("does not export a plan with invalid input", async () => {
+    await request(app).get("/planner/download")
+      .query({ city: "Jaipur", budget: 1000, days: 99, people: 1 })
+      .expect(302)
+      .expect("Location", /\/planner\?/);
   });
 });
 
@@ -391,8 +682,14 @@ describe("feedback and new pages", () => {
       .type("form")
       .send({
         username: "feedback-admin",
+        fullName: "Feedback Admin",
         email: "feedback-admin@example.test",
         password: "test-password-123",
+        confirmPassword: "test-password-123",
+        phone: "9876543210",
+        profession: "Administrator",
+        city: "Jaipur",
+        state: "Rajasthan",
       })
       .expect(302);
     await User.updateOne({ username: "feedback-admin" }, { isAdmin: true });

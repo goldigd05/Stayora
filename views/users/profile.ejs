@@ -1,0 +1,48 @@
+<% layout("/layouts/boilerplate") -%>
+
+<main class="container py-4 profile-form-page">
+  <h1>Edit profile</h1>
+  <p>Keep your account details up to date. A new email address must be verified.</p>
+  <form method="POST" action="/profile" enctype="multipart/form-data" class="place-box">
+    <div class="mb-3">
+      <label class="form-label" for="fullName">Full name</label>
+      <input class="form-control" id="fullName" name="fullName" maxlength="100" value="<%= currentUser.fullName || '' %>" required>
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="username">Username</label>
+      <input class="form-control" id="username" name="username" minlength="3" maxlength="50" value="<%= currentUser.username || '' %>" required>
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="email">Email</label>
+      <input class="form-control" id="email" name="email" type="email" maxlength="100" value="<%= currentUser.email || '' %>" required>
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="phone">Phone (Indian mobile)</label>
+      <input class="form-control" id="phone" name="phone" type="tel" inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" value="<%= currentUser.phone || '' %>" required>
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="profession">Profession</label>
+      <input class="form-control" id="profession" name="profession" maxlength="80" value="<%= currentUser.profession || '' %>" required>
+    </div>
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label class="form-label" for="city">City</label>
+        <input class="form-control" id="city" name="city" maxlength="100" value="<%= currentUser.city || '' %>" required>
+      </div>
+      <div class="col-md-6 mb-3">
+        <label class="form-label" for="state">State</label>
+        <input class="form-control" id="state" name="state" maxlength="100" value="<%= currentUser.state || '' %>" required>
+      </div>
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="addressLine">Address line (optional)</label>
+      <input class="form-control" id="addressLine" name="addressLine" maxlength="250" value="<%= currentUser.addressLine || '' %>">
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="profilePhoto">Change profile photo (JPG/PNG, max 2 MB)</label>
+      <input class="form-control" id="profilePhoto" name="profilePhoto" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png">
+    </div>
+    <button class="btn btn-dark">Save profile</button>
+    <a class="btn btn-outline-secondary" href="/dashboard">Cancel</a>
+  </form>
+</main>

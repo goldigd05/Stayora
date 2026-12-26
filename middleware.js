@@ -10,6 +10,8 @@ const {
   changePasswordSchema,
   deleteAccountSchema,
   feedbackSchema,
+  signupSchema,
+  profileSchema,
 } = require("./schema.js");
 
 // Login zaroori; GET page ho to login ke baad wahi wapas le jata hai
@@ -18,6 +20,14 @@ module.exports.isLoggedIn = (req, res, next) => {
     req.session.redirectUrl = req.method === "GET" ? req.originalUrl : "/listings";
     req.flash("error", "Please log in first");
     return res.redirect("/login");
+  }
+  next();
+};
+
+module.exports.isVerified = (req, res, next) => {
+  if (req.user?.isVerified === false) {
+    req.flash("error", "Verify your email before making changes.");
+    return res.redirect(req.get("Referrer") || "/dashboard");
   }
   next();
 };
@@ -59,11 +69,11 @@ module.exports.isReviewAuthor = async (req, res, next) => {
 };
 
 // Error ho to usi page par popup ke saath wapas bhejta hai
-const validate = (schema) => (req, res, next) => {
-const { error, value } = schema.validate(req.body || {});
+const validate = (schema, fallback) => (req, res, next) => {
+  const { error, value } = schema.validate(req.body || {});
   if (error) {
     req.flash("error", error.details.map((el) => el.message).join(", "));
-    return res.redirect(req.get("Referrer") || "/listings");
+    return res.redirect(req.get("Referrer") || fallback || "/listings");
   }
   req.body = value;
   next();
@@ -76,6 +86,8 @@ module.exports.validateLastVerified = validate(lastVerifiedSchema);
 module.exports.validatePasswordChange = validate(changePasswordSchema);
 module.exports.validateAccountDeletion = validate(deleteAccountSchema);
 module.exports.validateFeedback = validate(feedbackSchema);
+module.exports.validateSignup = validate(signupSchema, "/signup");
+module.exports.validateProfile = validate(profileSchema, "/profile");
 
 module.exports.isAdmin = (req, res, next) => {
   if (!req.user?.isAdmin) {

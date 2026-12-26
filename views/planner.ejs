@@ -48,7 +48,21 @@
   <% } %>
 
   <% if (result && result.days) { %>
-    <button type="button" class="btn btn-outline-dark mt-3" data-print-plan>Print plan</button>
+    <div class="d-flex flex-wrap gap-2 mt-3">
+      <a class="btn btn-dark" href="/planner/download?city=<%= encodeURIComponent(form.city) %>&amp;budget=<%= encodeURIComponent(form.budget) %>&amp;days=<%= encodeURIComponent(form.days) %>&amp;people=<%= encodeURIComponent(form.people) %>">Download PDF</a>
+      <button type="button" class="btn btn-outline-dark" data-print-plan>Print plan</button>
+      <%
+        const shareQuery = new URLSearchParams({
+          city: form.city,
+          budget: String(form.budget),
+          days: String(form.days),
+          people: String(form.people),
+        });
+        const planUrl = appUrl ? `${appUrl.replace(/\/+$/, "")}/planner?${shareQuery.toString()}` : `/planner?${shareQuery.toString()}`;
+        const shareText = `Stayora trip plan: ${form.city}, ${form.days} days, ${form.people} people. Estimated cost Rs. ${Number(result.total).toLocaleString("en-IN")}. Plan: ${planUrl}`;
+      %>
+      <a class="btn btn-outline-success" href="https://wa.me/?text=<%= encodeURIComponent(shareText) %>" target="_blank" rel="noopener noreferrer">Send to WhatsApp</a>
+    </div>
     <h2>Summary</h2>
     <table class="plan-table">
       <tr><td>Your budget</td><td><%= money(form.budget) %></td></tr>

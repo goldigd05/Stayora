@@ -26,8 +26,42 @@
         <span>Reviews written</span>
         <strong><%= myReviews.length %></strong>
       </div>
+      <div class="dashboard-summary-card">
+        <span>Saved places</span>
+        <strong><%= myWishlist.length %></strong>
+      </div>
     </div>
   </header>
+
+  <section class="profile-summary-card" aria-label="Profile summary">
+    <% const displayName = currentUser.fullName || currentUser.username || "Traveler"; %>
+    <% const initials = displayName.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase(); %>
+    <div class="profile-avatar">
+      <% if (currentUser.profilePhoto?.url) { %>
+        <img src="<%= currentUser.profilePhoto.url %>" alt="<%= displayName %>">
+      <% } else { %><span><%= initials %></span><% } %>
+    </div>
+    <div class="profile-summary-details">
+      <div class="profile-summary-heading">
+        <h2><%= displayName %></h2>
+        <% if (currentUser.isVerified !== false) { %>
+          <span class="verified-badge"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Verified</span>
+        <% } else { %>
+          <span class="unverified-badge">Email not verified</span>
+        <% } %>
+      </div>
+      <p><%= currentUser.profession || "Profession not added" %></p>
+      <dl>
+        <div><dt>Email</dt><dd><%= currentUser.email %></dd></div>
+        <div><dt>Phone</dt><dd><%= currentUser.phone || "Not added" %></dd></div>
+        <div><dt>Address</dt><dd><%= [currentUser.addressLine, currentUser.city, currentUser.state].filter(Boolean).join(", ") || "Not added" %></dd></div>
+      </dl>
+      <% if (!profileComplete) { %>
+        <p class="profile-completion-note">Complete your profile to add the missing account details.</p>
+      <% } %>
+      <a class="dashboard-button dashboard-button-secondary" href="/profile"><%= profileComplete ? "Edit profile" : "Complete your profile" %></a>
+    </div>
+  </section>
 
   <section class="dashboard-section" aria-labelledby="dashboard-places-title">
     <div class="dashboard-section-heading">
@@ -122,6 +156,25 @@
                 </form>
               <% } %>
             </div>
+          </article>
+        <% }) %>
+      </div>
+    <% } %>
+  </section>
+
+  <section class="dashboard-section" aria-labelledby="dashboard-wishlist-title">
+    <div class="dashboard-section-heading">
+      <div><h2 id="dashboard-wishlist-title">My wishlist</h2><p>Places you want to visit.</p></div>
+      <a class="dashboard-button dashboard-button-secondary" href="/wishlist">Open wishlist</a>
+    </div>
+    <% if (!myWishlist.length) { %>
+      <div class="dashboard-empty"><h3>No saved places yet</h3><p>Use the heart on a place to save it here.</p></div>
+    <% } else { %>
+      <div class="dashboard-card-grid">
+        <% myWishlist.forEach((place) => { %>
+          <article class="dashboard-review-card">
+            <h3><a href="/listings/<%= place._id %>"><%= place.title %></a></h3>
+            <p><%= [place.location, place.state].filter(Boolean).join(", ") %></p>
           </article>
         <% }) %>
       </div>

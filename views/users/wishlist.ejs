@@ -1,0 +1,32 @@
+<% layout("/layouts/boilerplate") -%>
+
+<main class="listings-page py-4 py-lg-5">
+  <header class="listings-page-heading">
+    <div><h1>My wishlist</h1><p>Your saved places, ready for your next trip.</p></div>
+    <a class="listings-create-link" href="/listings">Explore places</a>
+  </header>
+  <% if (!places.length) { %>
+    <section class="listings-empty-state">
+      <h2>No saved places yet</h2><p>Choose the heart on any place to add it to your wishlist.</p>
+      <a href="/listings">Explore places</a>
+    </section>
+  <% } else { %>
+    <section class="listing-card-grid" aria-label="Saved places">
+      <% places.forEach((place) => { %>
+        <% const cover = place.images?.[0]?.url || place.image?.url || "https://images.unsplash.com/photo-1507525428034-b723cf961d3e"; %>
+        <article class="listing-property-card travel-guide-card">
+          <a class="listing-property-image-link" href="/listings/<%= place._id %>"><img src="<%= cover %>" alt="<%= place.title %>" loading="lazy"></a>
+          <div class="listing-property-content">
+            <span class="trip-place-category"><%= place.category || "Travel guide" %></span>
+            <h2 class="listing-property-title"><a href="/listings/<%= place._id %>"><%= place.title %></a></h2>
+            <p class="listing-property-location"><%= [place.location, place.state].filter(Boolean).join(", ") %></p>
+            <form method="POST" action="/wishlist/<%= place._id %>/remove">
+              <input type="hidden" name="returnTo" value="/wishlist">
+              <button class="btn btn-outline-danger" type="submit"><i class="fa-solid fa-heart-crack" aria-hidden="true"></i> Remove</button>
+            </form>
+          </div>
+        </article>
+      <% }) %>
+    </section>
+  <% } %>
+</main>

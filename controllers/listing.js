@@ -87,8 +87,8 @@ module.exports.showListing = async (req, res) => {
   const { id } = req.params;
   const listing = mongoose.isValidObjectId(id)
     ? await Listing.findById(id)
-        .populate({ path: "reviews", populate: { path: "author" } })
-        .populate("owner")
+        .populate({ path: "reviews", populate: { path: "author", select: "username" } })
+        .populate("owner", "username")
     : null;
   if (!listing) {
     req.flash("error", "This place does not exist");
@@ -162,6 +162,10 @@ module.exports.updateListing = async (req, res) => {
 // DELETE /listings/:id
 module.exports.destroyListing = async (req, res) => {
   const listing = await Listing.findByIdAndDelete(req.params.id);
+  if (listing) {
+    const User = require("../models/user.js");
+    await User.updateMany({}, { $pull: { wishlist: listing._id } });
+  }
   await removePhotos(listing?.images);
   if (listing && !listing.images?.length && listing.image?.filename && listing.image.filename !== "listingimage") {
     await removePhotos([listing.image]);

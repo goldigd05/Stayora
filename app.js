@@ -191,7 +191,7 @@ app.get("/about", async (req, res) => {
 
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 20,
+  limit: process.env.NODE_ENV === "test" ? 100 : 20,
   skip: (req) => req.method === "GET",
   message: "Too many attempts. Please try again after 15 minutes.",
 });
@@ -204,6 +204,7 @@ const writeLimiter = rateLimit({
 app.post(
   "/feedback",
   require("./middleware.js").isLoggedIn,
+  require("./middleware.js").isVerified,
   require("./middleware.js").validateFeedback,
   writeLimiter,
   async (req, res) => {

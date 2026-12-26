@@ -4,10 +4,14 @@
 <div class="row mt-4 mb-4">
   <div class="col-md-6 offset-md-3">
     <h1 class="mb-3">Sign Up on Stayora</h1>
-    <form action="/signup" method="POST" class="needs-validation" novalidate>
+    <form action="/signup" method="POST" enctype="multipart/form-data" class="needs-validation" novalidate>
+      <div class="mb-3">
+        <label for="fullName" class="form-label">Full name</label>
+        <input id="fullName" name="fullName" type="text" class="form-control" maxlength="100" required />
+      </div>
       <div class="mb-3">
         <label for="username" class="form-label">Username</label>
-        <input id="username" name="username" type="text" class="form-control" required />
+        <input id="username" name="username" type="text" class="form-control" minlength="3" maxlength="50" required />
         <div class="invalid-feedback">Please choose a username.</div>
       </div>
       <div class="mb-3">
@@ -17,8 +21,39 @@
       </div>
       <div class="mb-3">
         <label for="password" class="form-label">Password</label>
-        <input id="password" name="password" type="password" minlength="8" class="form-control" required />
-<div class="invalid-feedback">Password must be at least 8 characters.</div>
+        <input id="password" name="password" type="password" minlength="8" maxlength="128" class="form-control" autocomplete="new-password" required />
+        <div class="invalid-feedback">Password must be at least 8 characters.</div>
+      </div>
+      <div class="mb-3">
+        <label for="confirmPassword" class="form-label">Confirm password</label>
+        <input id="confirmPassword" name="confirmPassword" type="password" minlength="8" maxlength="128" class="form-control" autocomplete="new-password" required />
+      </div>
+      <div class="mb-3">
+        <label for="phone" class="form-label">Phone (Indian mobile)</label>
+        <input id="phone" name="phone" type="tel" inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" class="form-control" required />
+        <div class="form-text">Enter a 10-digit Indian mobile number.</div>
+      </div>
+      <div class="mb-3">
+        <label for="profession" class="form-label">Profession</label>
+        <input id="profession" name="profession" type="text" maxlength="80" class="form-control" required />
+      </div>
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label for="city" class="form-label">City</label>
+          <input id="city" name="city" type="text" maxlength="100" class="form-control" required />
+        </div>
+        <div class="col-md-6 mb-3">
+          <label for="state" class="form-label">State</label>
+          <input id="state" name="state" type="text" maxlength="100" class="form-control" required />
+        </div>
+      </div>
+      <div class="mb-3">
+        <label for="addressLine" class="form-label">Address line (optional)</label>
+        <input id="addressLine" name="addressLine" type="text" maxlength="250" class="form-control" />
+      </div>
+      <div class="mb-3">
+        <label for="profilePhoto" class="form-label">Profile photo (optional, JPG/PNG, max 2 MB)</label>
+        <input id="profilePhoto" name="profilePhoto" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" class="form-control" />
       </div>
       <button type="submit" class="btn btn-success">Sign Up</button>
       <p class="mt-3">Already have an account? <a href="/login">Log in</a></p>

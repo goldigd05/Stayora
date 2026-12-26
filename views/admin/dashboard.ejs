@@ -55,15 +55,33 @@
 
   <section class="place-box">
     <h2 class="place-heading">Users</h2>
+    <form method="GET" action="/admin" class="mb-3 d-flex gap-2">
+      <label class="visually-hidden" for="userSearch">Search users</label>
+      <input class="form-control" id="userSearch" name="userSearch" type="search" value="<%= search %>" placeholder="Search name, username, email, phone, profession or city">
+      <button class="btn btn-outline-dark" type="submit">Search</button>
+    </form>
     <div class="table-responsive">
       <table class="table align-middle">
-        <thead><tr><th>Username</th><th>Email</th><th>Role</th><th>Action</th></tr></thead>
+        <thead><tr><th>Photo</th><th>Name</th><th>Username</th><th>Email</th><th>Phone</th><th>Profession</th><th>City</th><th>Verified</th><th>Joined</th><th>Action</th></tr></thead>
         <tbody>
           <% users.forEach((user) => { %>
             <tr>
+              <td>
+                <% if (user.profilePhoto?.url) { %>
+                  <img class="admin-user-photo" src="<%= user.profilePhoto.url %>" alt="">
+                <% } else { %>
+                  <% const initials = (user.fullName || user.username || "?").split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase(); %>
+                  <span class="admin-user-initials"><%= initials %></span>
+                <% } %>
+              </td>
+              <td><%= user.fullName || "Profile incomplete" %></td>
               <td><%= user.username %></td>
               <td><%= user.email %></td>
-              <td><%= user.isAdmin ? "Admin" : "User" %></td>
+              <td><%= user.phone || "—" %></td>
+              <td><%= user.profession || "—" %></td>
+              <td><%= user.city || "—" %></td>
+              <td><%= user.isVerified === false ? "No" : "Yes" %></td>
+              <td><%= user.createdAt ? new Date(user.createdAt).toLocaleDateString("en-IN") : "Unknown" %></td>
               <td>
                 <% if (!user.isAdmin && !user._id.equals(currentUser._id)) { %>
                   <form method="POST" action="/admin/users/<%= user._id %>/delete"
@@ -79,6 +97,7 @@
         </tbody>
       </table>
     </div>
+    <% if (!users.length) { %><p class="mb-0">No users match that search.</p><% } %>
   </section>
 
   <section class="place-box mt-4">

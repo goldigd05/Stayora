@@ -6,17 +6,18 @@
 
   <h2>Information we collect</h2>
   <ul>
-    <li>Account details: username and email address.</li>
+    <li>Account details: name, username, email, phone, profession, city, state, and optional address and profile photo.</li>
     <li>Content you add: place details, photos, reviews, reports, and approved or pending feedback.</li>
-    <li>Session data used to keep you logged in.</li>
+    <li>Wishlist items, email-verification and password-reset token hashes, and session data used to keep you logged in. Token values are not stored.</li>
   </ul>
 
   <h2>How information is used</h2>
-  <p>Account details support login and account management. Place, review, report, and feedback content supports the public guides and admin review process.</p>
+  <p>Account details support login, profile management, account security, and requested email messages. Phone numbers and address details are private and are shown only in your account and to authorized administrators. They are not shown on public place pages.</p>
+  <p>Users must verify their email before they can add or edit places, write or remove reviews, report a place, or send feedback.</p>
 
   <h2>Services used</h2>
-  <p>Stayora stores application data in MongoDB, photo files in Cloudinary, and uses Mapbox for location search and maps. These services receive only the data needed to provide those functions.</p>
+  <p>Stayora stores application data in MongoDB, profile and place photos in Cloudinary, uses Mapbox for location search and maps, and uses Brevo to send verification and password-reset emails. These services receive only the data needed to provide those functions.</p>
 
   <h2>Your choices</h2>
-  <p>You can change your password or delete your account in Settings. Account deletion removes your places, photos, reviews, reports, and feedback.</p>
+  <p>You can change your profile and password or delete your account in Settings. Account deletion removes your account photo, places, place photos, reviews, reports, feedback, and saved places.</p>
 </main>

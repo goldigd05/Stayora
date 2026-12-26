@@ -8,7 +8,7 @@ const express = require("express");
 const wrapAsync = require("../utils/wrapAsync.js");
 // Review validation rules schema.js me define hain.
 
-const { isLoggedIn } = require("../middleware.js");
+const { isLoggedIn, isVerified } = require("../middleware.js");
 // mergeParams parent route ka :id parameter is child router me available karta hai.
 const router = express.Router({ mergeParams: true });
 const validateReview = require("../middleware.js").validateReview;
@@ -21,11 +21,11 @@ const reviewController = require("../controllers/review.js");
 
 // POST /listings/:id/reviews: parent listing me naya review add karta hai.
 // Input req.params.id aur req.body.review; saved review ke baad success flash aur listing detail par redirect.
-router.post("/", isLoggedIn, validateReview, wrapAsync(reviewController.createReview));
+router.post("/", isLoggedIn, isVerified, validateReview, wrapAsync(reviewController.createReview));
 
 // DELETE /listings/:id/reviews/:reviewId: listing se review reference hatata hai aur review document delete karta hai.
 // Input parent listing ID aur reviewId; output success flash aur listing detail par redirect.
-router.delete("/:reviewId", isLoggedIn, isReviewAuthor, wrapAsync(reviewController.deleteReview));
+router.delete("/:reviewId", isLoggedIn, isVerified, isReviewAuthor, wrapAsync(reviewController.deleteReview));
 
 // Review router ko app.js me parent listing reviews path ke neeche mount karne ke liye export karta hai.
 module.exports = router;

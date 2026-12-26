@@ -63,3 +63,27 @@ module.exports.feedbackSchema = Joi.object({
   rating: Joi.number().integer().min(1).max(5).required(),
   message: Joi.string().trim().min(5).max(500).required(),
 });
+
+module.exports.signupSchema = Joi.object({
+  fullName: Joi.string().trim().min(2).max(100).required(),
+  username: Joi.string().trim().min(3).max(50).required(),
+  email: Joi.string().trim().email({ tlds: { allow: false } }).max(100).required(),
+  password: Joi.string().min(8).max(128).required(),
+  confirmPassword: Joi.string().valid(Joi.ref("password")).required(),
+  phone: Joi.string().pattern(/^[6-9]\d{9}$/).required(),
+  profession: Joi.string().trim().min(2).max(80).required(),
+  city: Joi.string().trim().min(2).max(100).required(),
+  state: Joi.string().trim().min(2).max(100).required(),
+  addressLine: Joi.string().trim().max(250).allow("").default(""),
+}).unknown(false);
+
+module.exports.profileSchema = Joi.object({
+  fullName: Joi.string().trim().min(2).max(100).required(),
+  username: Joi.string().trim().min(3).max(50).required(),
+  email: Joi.string().trim().email({ tlds: { allow: false } }).max(100).required(),
+  phone: Joi.string().pattern(/^[6-9]\d{9}$/).required(),
+  profession: Joi.string().trim().min(2).max(80).required(),
+  city: Joi.string().trim().min(2).max(100).required(),
+  state: Joi.string().trim().min(2).max(100).required(),
+  addressLine: Joi.string().trim().max(250).allow("").default(""),
+}).unknown(false);

@@ -1,4 +1,5 @@
 const Listing = require("../models/listing.js");
+const PDFDocument = require("pdfkit");
 
 const HOURS_PER_DAY = 8;
 const dailyCost = (p) => (p.foodCost || 0) + (p.localCost || 0); // ek aadmi, ek din
@@ -37,24 +38,24 @@ const buildPlan = (places, budget, days, people) => {
   return { days: plan, total, left: budget - total };
 };
 
-module.exports.showPlanner = async (req, res) => {
-  const city = typeof req.query.city === "string" ? req.query.city.trim() : "";
-  const budget = Number(req.query.budget);
-  const days = Number(req.query.days);
-  const people = Number(req.query.people);
+const plannerData = async (query) => {
+  const city = typeof query.city === "string" ? query.city.trim() : "";
+  const budget = typeof query.budget === "string" ? Number(query.budget) : NaN;
+  const days = typeof query.days === "string" ? Number(query.days) : NaN;
+  const people = typeof query.people === "string" ? Number(query.people) : NaN;
   const form = {
     city,
-    budget: req.query.budget || "",
-    days: req.query.days || "2",
-    people: req.query.people || "1",
+    budget: typeof query.budget === "string" ? query.budget : "",
+    days: typeof query.days === "string" ? query.days : "2",
+    people: typeof query.people === "string" ? query.people : "1",
   };
 
   let result = null;
   let error = "";
 
-  if (Object.keys(req.query).length) {
+  if (Object.keys(query).length) {
     const whole = (n, max) => Number.isInteger(n) && n >= 1 && n <= max;
-    if (!city || !whole(budget, 10000000) || !whole(days, 15) || !whole(people, 20)) {
+    if (!city || city.length > 100 || !whole(budget, 10000000) || !whole(days, 15) || !whole(people, 20)) {
       error = "Enter a city, a budget, 1 to 15 days and 1 to 20 people.";
     } else {
       const like = new RegExp(city.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
@@ -64,5 +65,51 @@ module.exports.showPlanner = async (req, res) => {
     }
   }
 
-  res.render("./planner.ejs", { form, result, error });
+  return { form, result, error };
 };
+
+module.exports.showPlanner = async (req, res) => {
+  const { form, result, error } = await plannerData(req.query);
+  res.render("./planner.ejs", { form, result, error, appUrl: process.env.APP_URL || "" });
+};
+
+module.exports.downloadPdf = async (req, res) => {
+  const { form, result, error } = await plannerData(req.query);
+  if (error || !result?.days) {
+    req.flash("error", error || "Create a valid trip plan before downloading it.");
+    const query = new URLSearchParams({
+      city: form.city,
+      budget: form.budget,
+      days: form.days,
+      people: form.people,
+    });
+    return res.redirect(`/planner?${query.toString()}`);
+  }
+
+  res.setHeader("Content-Type", "application/pdf");
+  res.setHeader("Content-Disposition", 'attachment; filename="stayora-trip-plan.pdf"');
+  const doc = new PDFDocument({ margin: 52 });
+  doc.pipe(res);
+  const money = (amount) => `Rs. ${Number(amount || 0).toLocaleString("en-IN")}`;
+  doc.fontSize(22).font("Helvetica-Bold").text("Stayora trip plan");
+  doc.moveDown(0.5).fontSize(12).font("Helvetica")
+    .text(`${form.city} | ${form.days} days | ${form.people} people`);
+  doc.moveDown().font("Helvetica-Bold").text("Summary");
+  doc.font("Helvetica")
+    .text(`Your budget: ${money(form.budget)}`)
+    .text(`Estimated cost: ${money(result.total)}`)
+    .text(`Money left: ${money(result.left)}`);
+  result.days.forEach((day, index) => {
+    doc.moveDown().font("Helvetica-Bold").text(`Day ${index + 1}`);
+    doc.font("Helvetica");
+    if (!day.places.length) doc.text("Free day");
+    day.places.forEach((place) => {
+      doc.text(`${place.title} - ${place.ticket ? money(place.ticket * Number(form.people)) : "Free"}`);
+    });
+    doc.text(`Food and local travel: ${money(day.daily * Number(form.people))}`);
+  });
+  doc.moveDown().fontSize(9).text("This is an estimate. Hotel stay and travel to the city are not included.");
+  doc.end();
+};
+
+module.exports.buildPlan = buildPlan;

@@ -21,6 +21,11 @@
           <i class="fa-solid fa-table-columns" aria-hidden="true"></i><span>My dashboard</span>
         </a>
       <% } %>
+      <% if (currentUser) { %>
+        <a class="stayora-category-tab <%= path === '/wishlist' ? 'is-active' : '' %>" href="/wishlist">
+          <i class="fa-solid fa-heart" aria-hidden="true"></i><span>My wishlist</span>
+        </a>
+      <% } %>
       <a class="stayora-category-tab <%= path === '/contact' ? 'is-active' : '' %>" href="/contact" <%= path === '/contact' ? 'aria-current="page"' : '' %>>
         <i class="fa-solid fa-envelope" aria-hidden="true"></i><span>Contact</span>
       </a>
@@ -75,6 +80,7 @@
             <a href="/signup">Sign up</a>
           <% } else { %>
             <a href="/dashboard">My dashboard</a>
+            <a href="/wishlist">My wishlist</a>
             <a href="/settings">Settings</a>
             <% if (currentUser.isAdmin) { %>
               <a href="/admin">Admin</a>
@@ -104,6 +110,14 @@
       </button>
     </form>
   </div>
+  <% if (currentUser && currentUser.isVerified === false) { %>
+    <div class="stayora-verification-notice" role="status">
+      <span>Your email is not verified. Verify it to add or edit places, review, report, or send feedback.</span>
+      <form method="POST" action="/verification/resend">
+        <button type="submit">Resend verification email</button>
+      </form>
+    </div>
+  <% } %>
 </header>
 
 <nav class="stayora-mobile-nav" aria-label="Quick links">
@@ -112,6 +126,7 @@
   <a class="<%= path === '/planner' ? 'is-active' : '' %>" href="/planner" <%= path === '/planner' ? 'aria-current="page"' : '' %>><i class="fa-solid fa-wallet" aria-hidden="true"></i><span>Planner</span></a>
   <% if (currentUser) { %>
     <a class="<%= path === '/dashboard' ? 'is-active' : '' %>" href="/dashboard" <%= path === '/dashboard' ? 'aria-current="page"' : '' %>><i class="fa-solid fa-table-columns" aria-hidden="true"></i><span>Dashboard</span></a>
+    <a class="<%= path === '/wishlist' ? 'is-active' : '' %>" href="/wishlist"><i class="fa-solid fa-heart" aria-hidden="true"></i><span>Wishlist</span></a>
   <% } %>
   <% if (currentUser && currentUser.isAdmin) { %>
     <a class="<%= path === '/admin' ? 'is-active' : '' %>" href="/admin" <%= path === '/admin' ? 'aria-current="page"' : '' %>><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span>Admin</span></a>

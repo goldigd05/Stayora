@@ -13,6 +13,7 @@
   ].filter((d) => d[2]);
   const isOwnerUser = currentUser && listing.owner && currentUser._id.equals(listing.owner._id);
   const canReport = currentUser;
+  const isSaved = currentUser && (currentUser.wishlist || []).some((id) => id.toString() === listing._id.toString());
   const lastVerified = listing.lastVerified
     ? new Date(listing.lastVerified).toLocaleDateString("en-IN", { year: "numeric", month: "short", day: "numeric" })
     : null;
@@ -52,6 +53,18 @@
       </div>
     </div>
     <a class="place-planner-link" href="/planner"><i class="fa-solid fa-wallet" aria-hidden="true"></i> Plan your budget</a>
+    <div class="d-flex gap-2 mt-3">
+      <% if (currentUser) { %>
+        <form method="POST" action="/wishlist/<%= listing._id %><%= isSaved ? '/remove' : '' %>">
+          <input type="hidden" name="returnTo" value="/listings/<%= listing._id %>">
+          <button type="submit" class="btn <%= isSaved ? 'btn-danger' : 'btn-outline-danger' %>">
+            <i class="fa-solid fa-heart" aria-hidden="true"></i> <%= isSaved ? "Remove from wishlist" : "Save to wishlist" %>
+          </button>
+        </form>
+      <% } else { %>
+        <a class="btn btn-outline-danger" href="/login">Log in to save this place</a>
+      <% } %>
+    </div>
   </header>
 
   <section class="place-box mb-4" aria-label="Map and nearby services">

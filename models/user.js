@@ -15,9 +15,25 @@ const userSchema = new Schema({
         required: true,
         unique: true
     },
+    fullName: { type: String, trim: true, maxlength: 100 },
+    phone: { type: String, trim: true, match: /^[6-9]\d{9}$/ },
+    profession: { type: String, trim: true, maxlength: 80 },
+    city: { type: String, trim: true, maxlength: 100 },
+    state: { type: String, trim: true, maxlength: 100 },
+    addressLine: { type: String, trim: true, maxlength: 250 },
+    profilePhoto: {
+        url: { type: String },
+        filename: { type: String },
+    },
+    isVerified: { type: Boolean },
+    verificationTokenHash: { type: String, select: false },
+    verificationTokenExpiresAt: { type: Date, select: false },
+    passwordResetTokenHash: { type: String, select: false },
+    passwordResetTokenExpiresAt: { type: Date, select: false },
+    wishlist: [{ type: Schema.Types.ObjectId, ref: "Listing" }],
     isAdmin: { type: Boolean, default: false },
     sessionVersion: { type: Number, default: 0 },
-});
+}, { timestamps: true });
 
 // User schema me registration/login aur password handling ke methods add karta hai.
 userSchema.plugin(passportLocalMongoose);
