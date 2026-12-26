@@ -58,3 +58,8 @@ module.exports.deleteAccountSchema = Joi.object({
   currentPassword: Joi.string().required(),
   confirmAccountDeletion: Joi.string().valid("DELETE").required(),
 });
+
+module.exports.feedbackSchema = Joi.object({
+  rating: Joi.number().integer().min(1).max(5).required(),
+  message: Joi.string().trim().min(5).max(500).required(),
+});

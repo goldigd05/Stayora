@@ -48,6 +48,7 @@
   <% } %>
 
   <% if (result && result.days) { %>
+    <button type="button" class="btn btn-outline-dark mt-3" data-print-plan>Print plan</button>
     <h2>Summary</h2>
     <table class="plan-table">
       <tr><td>Your budget</td><td><%= money(form.budget) %></td></tr>

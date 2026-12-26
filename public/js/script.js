@@ -142,3 +142,8 @@ document.querySelectorAll('.place-gallery').forEach((gallery) => {
         if (activeIndex >= 0) currentPhoto.textContent = String(activeIndex + 1)
     })
 })
+
+const printPlanButton = document.querySelector('[data-print-plan]')
+if (printPlanButton) {
+    printPlanButton.addEventListener('click', () => window.print())
+}

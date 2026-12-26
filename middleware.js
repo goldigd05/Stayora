@@ -9,6 +9,7 @@ const {
   lastVerifiedSchema,
   changePasswordSchema,
   deleteAccountSchema,
+  feedbackSchema,
 } = require("./schema.js");
 
 // Login zaroori; GET page ho to login ke baad wahi wapas le jata hai
@@ -74,6 +75,7 @@ module.exports.validateReport = validate(reportSchema);
 module.exports.validateLastVerified = validate(lastVerifiedSchema);
 module.exports.validatePasswordChange = validate(changePasswordSchema);
 module.exports.validateAccountDeletion = validate(deleteAccountSchema);
+module.exports.validateFeedback = validate(feedbackSchema);
 
 module.exports.isAdmin = (req, res, next) => {
   if (!req.user?.isAdmin) {

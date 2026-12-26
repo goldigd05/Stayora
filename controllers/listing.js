@@ -50,10 +50,16 @@ module.exports.index = async (req, res) => {
   const budget = Number(req.query.budget) > 0 ? Number(req.query.budget) : "";
 
   const filter = {};
+  const andFilters = [];
   if (q) {
-    filter.$or = ["title", "location", "state", "country", "category"].map((f) => ({ [f]: like(q) }));
+    andFilters.push({
+      $or: ["title", "location", "state", "country", "category"].map((f) => ({ [f]: like(q) })),
+    });
   }
-  if (city) filter.location = like(city);
+  if (city) {
+    andFilters.push({ $or: [{ location: like(city) }, { state: like(city) }] });
+  }
+  if (andFilters.length) filter.$and = andFilters;
   if (category) filter.category = category;
 
   let allListings = await Listing.find(filter);

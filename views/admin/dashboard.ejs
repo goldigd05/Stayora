@@ -82,6 +82,42 @@
   </section>
 
   <section class="place-box mt-4">
+    <h2 class="place-heading">Feedback</h2>
+    <% if (!feedback.length) { %>
+      <p class="mb-0">No feedback.</p>
+    <% } else { %>
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead><tr><th>User</th><th>Rating</th><th>Message</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            <% feedback.forEach((item) => { %>
+              <tr>
+                <td><%= item.user?.username || "Unknown" %></td>
+                <td><%= item.rating %>/5</td>
+                <td><%= item.message %></td>
+                <td><%= new Date(item.createdAt).toLocaleDateString("en-IN") %></td>
+                <td><%= item.approved ? "Approved" : "Pending" %></td>
+                <td>
+                  <div class="d-flex gap-2">
+                    <% if (!item.approved) { %>
+                      <form method="POST" action="/admin/feedback/<%= item._id %>/approve">
+                        <button class="btn btn-sm btn-success">Approve</button>
+                      </form>
+                    <% } %>
+                    <form method="POST" action="/admin/feedback/<%= item._id %>/delete" data-confirm="Delete this feedback?">
+                      <button class="btn btn-sm btn-danger">Delete</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </section>
+
+  <section class="place-box mt-4">
     <h2 class="place-heading">All places</h2>
     <% if (!places.length) { %>
       <p class="mb-0">No places.</p>

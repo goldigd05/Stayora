@@ -56,4 +56,56 @@
       Browse travel guides <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
     </a>
   </section>
+
+  <section class="about-section" aria-labelledby="feedback-title">
+    <div class="about-section-heading">
+      <h2 id="feedback-title">Suggestions and feedback</h2>
+      <p>
+        Average rating:
+        <strong><%= averageRating ? averageRating.toFixed(1) : "0.0" %>/5</strong>
+        <% if (feedback.length) { %>
+          (<%= feedback.length %> <%= feedback.length === 1 ? "review" : "reviews" %>)
+        <% } %>
+      </p>
+    </div>
+
+    <% if (!feedback.length) { %>
+      <p class="mb-4">No approved feedback yet.</p>
+    <% } else { %>
+      <div class="about-feature-grid mb-4">
+        <% feedback.forEach((item) => { %>
+          <article class="about-feature-card">
+            <h3><%= item.user?.username || "Stayora traveler" %></h3>
+            <p><strong><%= item.rating %>/5</strong></p>
+            <p><%= item.message %></p>
+            <small><%= new Date(item.createdAt).toLocaleDateString("en-IN", { year: "numeric", month: "short", day: "numeric" }) %></small>
+          </article>
+        <% }) %>
+      </div>
+    <% } %>
+
+    <% if (currentUser) { %>
+      <h3>Share your suggestion</h3>
+      <form method="POST" action="/feedback" class="needs-validation" novalidate>
+        <div class="mb-3">
+          <label for="feedbackRating" class="form-label">Rating</label>
+          <select id="feedbackRating" name="rating" class="form-select" required>
+            <option value="">Choose a rating</option>
+            <option value="1">1 - Poor</option>
+            <option value="2">2 - Fair</option>
+            <option value="3">3 - Good</option>
+            <option value="4">4 - Very good</option>
+            <option value="5">5 - Excellent</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label for="feedbackMessage" class="form-label">Your suggestion</label>
+          <textarea id="feedbackMessage" name="message" class="form-control" rows="4" minlength="5" maxlength="500" required></textarea>
+        </div>
+        <button class="btn btn-dark add-btn" type="submit">Submit feedback</button>
+      </form>
+    <% } else { %>
+      <a class="dashboard-button dashboard-button-primary" href="/login">Log in to share your suggestion</a>
+    <% } %>
+  </section>
 </main>

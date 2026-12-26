@@ -32,6 +32,9 @@
   const myReview = currentUser
     ? placeReviews.find((review) => review.author && currentUser._id.equals(review.author._id))
     : null;
+  const mapQuery = [listing.title, listing.location, listing.state, listing.country].filter(Boolean).join(", ");
+  const directionsUrl = "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(mapQuery);
+  const nearbyBase = "https://www.google.com/maps/search/" + encodeURIComponent(mapQuery);
 %>
 
 <div class="place-page">
@@ -50,6 +53,18 @@
     </div>
     <a class="place-planner-link" href="/planner"><i class="fa-solid fa-wallet" aria-hidden="true"></i> Plan your budget</a>
   </header>
+
+  <section class="place-box mb-4" aria-label="Map and nearby services">
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-dark" href="<%= directionsUrl %>" target="_blank" rel="noopener noreferrer">
+        <i class="fa-solid fa-location-arrow" aria-hidden="true"></i> Get directions
+      </a>
+      <a class="btn btn-outline-dark" href="<%= nearbyBase + '+' + encodeURIComponent('hotels') %>" target="_blank" rel="noopener noreferrer">Nearby hotels</a>
+      <a class="btn btn-outline-dark" href="<%= nearbyBase + '+' + encodeURIComponent('restaurants') %>" target="_blank" rel="noopener noreferrer">Nearby restaurants</a>
+      <a class="btn btn-outline-dark" href="<%= nearbyBase + '+' + encodeURIComponent('hospitals') %>" target="_blank" rel="noopener noreferrer">Nearby hospitals</a>
+    </div>
+    <p class="small mb-0 mt-3">Emergency number in India: <strong>112</strong></p>
+  </section>
 
   <%# Photos: swipe or use arrows, click to zoom %>
   <div id="photoCarousel" class="carousel slide place-gallery mb-4" data-bs-touch="true"
@@ -284,4 +299,4 @@
     });
   });
 </script>
-<script src="/js/map.js"></script>
+<script nonce="<%= cspNonce %>" src="/js/map.js"></script>

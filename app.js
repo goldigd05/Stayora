@@ -17,6 +17,7 @@ const LocalStrategy = require("passport-local");
 const ExpressError = require("./utils/ExpressError.js");
 const Listing = require("./models/listing.js");
 const User = require("./models/user.js");
+const Feedback = require("./models/feedback.js");
 const listingsRouter = require("./routes/listing.js");
 const reviewsRouter = require("./routes/review.js");
 const userRouter = require("./routes/user.js");
@@ -171,12 +172,22 @@ app.use((req, res, next) => {
 // Home: 8 sabse nayi listings
 app.get("/", async (req, res) => {
   const recentListings = await Listing.find({}).sort({ _id: -1 }).limit(8);
-  res.render("home.ejs", { recentListings });
+  res.render("home.ejs", { recentListings, categories: Listing.CATEGORIES });
 });
 
 app.get("/index", (req, res) => res.redirect("/listings"));
 app.get("/contact", (req, res) => res.render("contact.ejs"));
-app.get("/about", (req, res) => res.render("about.ejs"));
+app.get("/privacy", (req, res) => res.render("privacy.ejs"));
+app.get("/terms", (req, res) => res.render("terms.ejs"));
+app.get("/about", async (req, res) => {
+  const feedback = await Feedback.find({ approved: true })
+    .populate("user", "username")
+    .sort({ createdAt: -1 });
+  const averageRating = feedback.length
+    ? feedback.reduce((sum, item) => sum + item.rating, 0) / feedback.length
+    : 0;
+  res.render("about.ejs", { feedback, averageRating });
+});
 
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -190,6 +201,21 @@ const writeLimiter = rateLimit({
   skip: (req) => req.method === "GET",
   message: "Too many requests. Please try again later.",
 });
+app.post(
+  "/feedback",
+  require("./middleware.js").isLoggedIn,
+  require("./middleware.js").validateFeedback,
+  writeLimiter,
+  async (req, res) => {
+    await Feedback.create({
+      user: req.user._id,
+      rating: req.body.rating,
+      message: req.body.message,
+    });
+    req.flash("success", "Thank you! Your feedback will appear after review.");
+    res.redirect("/about");
+  }
+);
 app.use(["/login", "/signup"], authLimiter);
 app.use("/listings", writeLimiter);
 app.use("/admin", writeLimiter);

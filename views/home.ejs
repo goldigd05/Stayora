@@ -59,6 +59,30 @@
     </aside>
   </section>
 
+  <section class="home-section" aria-labelledby="browse-categories-title">
+    <div class="home-section-heading">
+      <div>
+        <h2 id="browse-categories-title">Explore by category</h2>
+      </div>
+    </div>
+    <div class="listing-card-grid">
+      <% categories.forEach((category) => { %>
+        <a class="listing-property-card p-3 text-decoration-none" href="/listings?category=<%= encodeURIComponent(category) %>">
+          <span class="trip-place-category"><%= category %></span>
+          <h3 class="mt-2"><%= category %></h3>
+        </a>
+      <% }) %>
+      <a class="listing-property-card p-3 text-decoration-none" href="/listings?budget=500">
+        <span class="trip-place-category">Budget</span>
+        <h3 class="mt-2">Under ₹500</h3>
+      </a>
+      <a class="listing-property-card p-3 text-decoration-none" href="/listings?budget=1000">
+        <span class="trip-place-category">Budget</span>
+        <h3 class="mt-2">Under ₹1000</h3>
+      </a>
+    </div>
+  </section>
+
   <section class="trip-steps" aria-labelledby="trip-steps-title">
     <div class="trip-steps-heading">
       <h2 id="trip-steps-title">From inspiration to a practical plan</h2>

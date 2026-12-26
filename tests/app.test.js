@@ -16,6 +16,7 @@ let app;
 let User;
 let Listing;
 let Review;
+let Feedback;
 let cloudinary;
 
 jest.setTimeout(120000);
@@ -28,8 +29,9 @@ beforeAll(async () => {
   User = require("../models/user.js");
   Listing = require("../models/listing.js");
   Review = require("../models/review.js");
+  Feedback = require("../models/feedback.js");
   cloudinary = require("../cloudConfig.js").cloudinary;
-  await Promise.all([User.syncIndexes(), Listing.syncIndexes(), Review.syncIndexes()]);
+  await Promise.all([User.syncIndexes(), Listing.syncIndexes(), Review.syncIndexes(), Feedback.syncIndexes()]);
 });
 
 afterAll(async () => {
@@ -42,6 +44,7 @@ beforeEach(async () => {
     User.deleteMany({}),
     Listing.deleteMany({}),
     Review.deleteMany({}),
+    Feedback.deleteMany({}),
   ]);
 });
 
@@ -329,7 +332,7 @@ describe("budget planner", () => {
 });
 
 describe("about and contact pages", () => {
-  test("describes Stayora as a trip guide and labels sample contacts as demo-only", async () => {
+  test("describes Stayora as a trip guide and uses the email placeholder", async () => {
     const about = await request(app).get("/about").expect(200);
     expect(about.text).toContain("Good trips start with useful local information.");
     expect(about.text).toContain("Plan your budget");
@@ -337,9 +340,94 @@ describe("about and contact pages", () => {
     expect(about.text).not.toContain("home-eyebrow");
 
     const contact = await request(app).get("/contact").expect(200);
-    expect(contact.text).toContain("Demo contact details");
-    expect(contact.text).toContain("hello@stayora.example");
-    expect(contact.text).toContain("not active Stayora support channels");
+    expect(contact.text).toContain("YOUR_EMAIL");
+    expect(contact.text).not.toContain("hello@stayora.example");
+    expect(contact.text).not.toContain("+91 00000 00000");
+    expect(contact.text).not.toContain("guides@stayora.example");
     expect(contact.text).not.toContain("home-eyebrow");
+  });
+});
+
+describe("feedback and new pages", () => {
+  test("feedback requires login and hides unapproved feedback", async () => {
+    await request(app)
+      .post("/feedback")
+      .type("form")
+      .send({ rating: "5", message: "Useful trip planning information." })
+      .expect(302)
+      .expect("Location", "/login");
+
+    const user = await User.create({ username: "feedback-user", email: "feedback-user@example.test" });
+    await Feedback.create({
+      user: user._id,
+      rating: 5,
+      message: "This suggestion has not been reviewed.",
+      approved: false,
+    });
+
+    const response = await request(app).get("/about").expect(200);
+    expect(response.text).not.toContain("This suggestion has not been reviewed.");
+  });
+
+  test("only admin can approve or delete feedback", async () => {
+    const user = await User.create({ username: "feedback-author", email: "feedback-author@example.test" });
+    const feedback = await Feedback.create({
+      user: user._id,
+      rating: 4,
+      message: "Please add more travel details.",
+      approved: false,
+    });
+    const visitor = request.agent(app);
+    await register(visitor, "feedback-visitor");
+
+    await visitor
+      .post(`/admin/feedback/${feedback._id}/approve`)
+      .expect(302);
+    expect((await Feedback.findById(feedback._id)).approved).toBe(false);
+
+    const adminAgent = request.agent(app);
+    await adminAgent
+      .post("/signup")
+      .type("form")
+      .send({
+        username: "feedback-admin",
+        email: "feedback-admin@example.test",
+        password: "test-password-123",
+      })
+      .expect(302);
+    await User.updateOne({ username: "feedback-admin" }, { isAdmin: true });
+
+    await adminAgent
+      .post(`/admin/feedback/${feedback._id}/approve`)
+      .expect(302);
+    expect((await Feedback.findById(feedback._id)).approved).toBe(true);
+
+    await adminAgent
+      .post(`/admin/feedback/${feedback._id}/delete`)
+      .expect(302);
+    expect(await Feedback.findById(feedback._id)).toBeNull();
+  });
+
+  test("privacy and terms pages return 200", async () => {
+    await request(app).get("/privacy").expect(200);
+    await request(app).get("/terms").expect(200);
+  });
+
+  test("city filter finds matching state and works with search", async () => {
+    const owner = await User.create({ username: "state-owner", email: "state-owner@example.test" });
+    await createPlace(owner, {
+      title: "Jaipur City Palace",
+      location: "Pink City",
+      state: "Rajasthan",
+    });
+
+    const stateResult = await request(app).get("/listings").query({ city: "Rajasthan" }).expect(200);
+    expect(stateResult.text).toContain("Jaipur City Palace");
+
+    const combinedResult = await request(app)
+      .get("/listings")
+      .query({ city: "Rajasthan", q: "Palace" })
+      .expect(200);
+    expect(combinedResult.text).toContain("Jaipur City Palace");
   });
 });

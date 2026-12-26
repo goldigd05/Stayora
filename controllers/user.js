@@ -2,6 +2,7 @@ const User = require("../models/user.js");
 const Listing = require("../models/listing.js");
 const Review = require("../models/review.js");
 const Report = require("../models/report.js");
+const Feedback = require("../models/feedback.js");
 const { cloudinary } = require("../cloudConfig.js");
 
 const removePhotos = async (images = []) => {
@@ -28,6 +29,16 @@ module.exports.createUser = async (req, res, next) => {
   req.flash("error", "Password must be at least 8 characters");
   return res.redirect("/signup");
 }
+    const existingEmail = await User.findOne({ email: email.trim() });
+    if (existingEmail) {
+      req.flash("error", "An account already exists with that email.");
+      return res.redirect("/signup");
+    }
+    const existingUsername = await User.findOne({ username });
+    if (existingUsername) {
+      req.flash("error", "That username is already taken.");
+      return res.redirect("/signup");
+    }
     const newUser = new User({ email, username });
     const registeredUser = await User.register(newUser, password);
     // Signup ke baad seedha login
@@ -37,7 +48,16 @@ module.exports.createUser = async (req, res, next) => {
       res.redirect(res.locals.redirectUrl || "/listings");
     });
   } catch (e) {
-    req.flash("error", e.message);
+    if (e.code === 11000) {
+      const field = e.keyPattern?.email ? "email" : e.keyPattern?.username ? "username" : null;
+      if (field === "email") req.flash("error", "An account already exists with that email.");
+      else if (field === "username") req.flash("error", "That username is already taken.");
+      else req.flash("error", "An account already exists with that email or username.");
+    } else if (e.name === "UserExistsError") {
+      req.flash("error", "That username is already taken.");
+    } else {
+      req.flash("error", e.message);
+    }
     res.redirect("/signup");
   }
 };
@@ -131,6 +151,7 @@ module.exports.deleteAccount = async (req, res, next) => {
   await Review.deleteMany({ author: userId });
   await Promise.all(listings.map((listing) => Listing.findByIdAndDelete(listing._id)));
   await Report.deleteMany({ reporter: userId });
+  await Feedback.deleteMany({ user: userId });
   await User.findByIdAndDelete(userId);
 
   req.logout((err) => {

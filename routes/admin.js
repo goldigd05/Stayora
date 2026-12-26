@@ -10,6 +10,8 @@ router.post("/reports/:reportId/resolve", isLoggedIn, isAdmin, wrapAsync(adminCo
 router.post("/listings/:id/delete", isLoggedIn, isAdmin, wrapAsync(adminController.deletePlace));
 router.post("/users/:id/delete", isLoggedIn, isAdmin, wrapAsync(adminController.deleteUser));
 router.post("/reviews/:id/delete", isLoggedIn, isAdmin, wrapAsync(adminController.deleteReview));
+router.post("/feedback/:id/approve", isLoggedIn, isAdmin, wrapAsync(adminController.approveFeedback));
+router.post("/feedback/:id/delete", isLoggedIn, isAdmin, wrapAsync(adminController.deleteFeedback));
 router.post(
   "/listings/:id/verify",
   isLoggedIn,

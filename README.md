@@ -12,6 +12,9 @@ Stayora is a travel-guide and trip-planning web application. Travelers can explo
 - **Share and review:** Authenticated users can add places with up to five JPG or PNG photos and leave one review per place. Reviews support ratings and an optional amount spent.
 - **Manage your account:** Use the dashboard to manage your places and reviews. Settings support password changes and account deletion.
 - **Admin tools:** Review reports, verify place information, and manage places, reviews, and users.
+- **Suggestions:** Signed-in users can submit rated feedback for admin approval.
+- **Trip links:** Place pages provide Google Maps directions, nearby service searches, and emergency guidance.
+- **Printable plans:** The trip planner can print a clean plan.
 - **Responsive interface:** Use the site on desktop or mobile, with light and dark themes.
 
 ## Technology
@@ -81,7 +84,7 @@ Run the integration suite with:
 npm test
 ```
 
-The tests use an in-memory MongoDB instance and cover authentication, permissions, reviews, uploads, and trip planning.
+The tests use an in-memory MongoDB instance and cover authentication, permissions, reviews, uploads, feedback, privacy and terms pages, city filtering, and trip planning.
 
 ## Project structure
 

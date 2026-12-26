@@ -3,6 +3,7 @@ const Listing = require("../models/listing.js");
 const Review = require("../models/review.js");
 const Report = require("../models/report.js");
 const User = require("../models/user.js");
+const Feedback = require("../models/feedback.js");
 const { cloudinary } = require("../cloudConfig.js");
 
 const removePhotos = (images = []) =>
@@ -13,6 +14,7 @@ const removePhotos = (images = []) =>
   );
 
 module.exports.dashboard = async (req, res) => {
+  const feedback = await Feedback.find({}).populate("user", "username").sort({ createdAt: -1 });
   const reports = await Report.find({})
     .populate("place")
     .populate("reporter")
@@ -37,7 +39,7 @@ module.exports.dashboard = async (req, res) => {
       }
     }
   }
-  res.render("admin/dashboard.ejs", { reports, users, places, reviews });
+  res.render("admin/dashboard.ejs", { reports, users, places, reviews, feedback });
 };
 
 module.exports.resolveReport = async (req, res) => {
@@ -109,6 +111,7 @@ module.exports.deleteUser = async (req, res) => {
   await Review.deleteMany({ _id: { $in: [...listingReviewIds, ...authoredReviewIds] } });
   await Listing.deleteMany({ owner: target._id });
   await Report.deleteMany({ $or: [{ reporter: target._id }, { place: { $in: listings.map((listing) => listing._id) } }] });
+  await Feedback.deleteMany({ user: target._id });
   await User.findByIdAndDelete(target._id);
 
   req.flash("success", "User and their places, photos and reviews deleted");
@@ -129,6 +132,34 @@ module.exports.deleteReview = async (req, res) => {
   await Listing.updateMany({ reviews: review._id }, { $pull: { reviews: review._id } });
   await Review.findByIdAndDelete(review._id);
   req.flash("success", "Review deleted");
+  res.redirect("/admin");
+};
+
+module.exports.approveFeedback = async (req, res) => {
+  const { id } = req.params;
+  if (!mongoose.isValidObjectId(id)) {
+    req.flash("error", "This feedback does not exist");
+    return res.redirect("/admin");
+  }
+  const feedback = await Feedback.findById(id);
+  if (!feedback) {
+    req.flash("error", "This feedback does not exist");
+    return res.redirect("/admin");
+  }
+  feedback.approved = true;
+  await feedback.save();
+  req.flash("success", "Feedback approved");
+  res.redirect("/admin");
+};
+
+module.exports.deleteFeedback = async (req, res) => {
+  const { id } = req.params;
+  if (!mongoose.isValidObjectId(id)) {
+    req.flash("error", "This feedback does not exist");
+    return res.redirect("/admin");
+  }
+  const feedback = await Feedback.findByIdAndDelete(id);
+  req.flash(feedback ? "success" : "error", feedback ? "Feedback deleted" : "This feedback does not exist");
   res.redirect("/admin");
 };
 
