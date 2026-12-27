@@ -19,7 +19,7 @@ const buildPlan = (places, budget, days, people) => {
 
   const sorted = [...places].sort((a, b) => (a.ticket || 0) - (b.ticket || 0));
   for (const place of sorted) {
-    const hours = Math.min(place.visitHours || 3, HOURS_PER_DAY);
+    const hours = Math.min(place.visitHoursMax || place.visitHours || 3, HOURS_PER_DAY);
     for (const day of plan) {
       if (day.hours + hours > HOURS_PER_DAY) continue;
       const oldDaily = day.daily;

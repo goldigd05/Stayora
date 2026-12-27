@@ -184,7 +184,7 @@ Run `npm test`. The 27 integration tests use a temporary in-memory database and 
 | Brevo unrecognised IP address | Turn off IP blocking for API keys in Brevo security settings |
 | EMAIL\_FROM is not configured | Add the line to .env and restart the server |
 
-> ⚠️ `node init/index.js` deletes all places before adding sample data. Do not run it against the live database.
+> ⚠️ `node init/index.js <username> --delete-all` deletes all places before adding sample data. Do not run it against the live database.
 
 ## Limitations and future work
 

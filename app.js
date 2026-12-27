@@ -166,6 +166,8 @@ app.use((req, res, next) => {
   res.locals.error = req.flash("error");
   res.locals.currentUser = req.user;
   res.locals.currentPath = req.path;
+  const [form] = req.flash("form");
+  res.locals.old = form ? JSON.parse(form) : {};
   next();
 });
 
@@ -201,6 +203,25 @@ const writeLimiter = rateLimit({
   skip: (req) => req.method === "GET",
   message: "Too many requests. Please try again later.",
 });
+const isTest = process.env.NODE_ENV === "test";
+// Pages baar-baar maang kar server slow na kiya ja sake
+app.use(rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: isTest ? 1000 : 300,
+  skip: (req) => req.method !== "GET",
+  message: "Too many requests. Please try again later.",
+}));
+app.use("/planner/download", rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: isTest ? 100 : 10,
+  message: "Too many PDF downloads. Please try again after 15 minutes.",
+}));
+// Email quota bachane ke liye signup par alag, sakht limit
+app.post("/signup", rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: isTest ? 100 : 10,
+  message: "Too many signups from this network. Please try again later.",
+}));
 app.post(
   "/feedback",
   require("./middleware.js").isLoggedIn,
@@ -246,12 +267,17 @@ res.status(statusCode).render("error.ejs", { err: { statusCode, message } });
 });
 
 if (require.main === module) {
-  mongoose.connect(MONGO_URL)
-    .then(() => console.log("Connected to db"))
-    .catch((err) => console.log(err));
-
   const PORT = process.env.PORT || 3000;
-  app.listen(PORT, () => console.log(`Server listening at port ${PORT}`));
+  // Database ke bina server chalu nahi karte
+  mongoose.connect(MONGO_URL)
+    .then(() => {
+      console.log("Connected to db");
+      app.listen(PORT, () => console.log(`Server listening at port ${PORT}`));
+    })
+    .catch((err) => {
+      console.error("Database connection failed:", err.message);
+      process.exit(1);
+    });
 }
 
 module.exports = app;

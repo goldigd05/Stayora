@@ -3,13 +3,23 @@ const Listing = require("../models/listing.js");
 const Report = require("../models/report.js");
 const { cloudinary } = require("../cloudConfig.js");
 const mbxGeocoding = require("@mapbox/mapbox-sdk/services/geocoding");
-const geocodingClient = mbxGeocoding({ accessToken: process.env.MAP_TOKEN });
+const { keepForm } = require("../utils/form.js");
+const { pageNumber, pageCount } = require("../utils/paginate.js");
+const PAGE_SIZE = 12;
+let geocodingClient;
 
 // Location se map coordinates; na mile to undefined
 const findGeometry = async ({ location, state, country }) => {
   const query = [location, state, country].filter(Boolean).join(", ");
-  const response = await geocodingClient.forwardGeocode({ query, limit: 1 }).send();
-  return response.body.features[0]?.geometry;
+  try {
+    // Token na ho to app start hote hi crash nahi hoti
+    geocodingClient ||= mbxGeocoding({ accessToken: process.env.MAP_TOKEN });
+    const response = await geocodingClient.forwardGeocode({ query, limit: 1 }).send();
+    return response.body.features[0]?.geometry;
+  } catch (err) {
+    console.error("Geocoding failed:", err.message);
+    return undefined;
+  }
 };
 
 // Ek photo (memory se) Cloudinary par bhejta hai
@@ -62,17 +72,28 @@ module.exports.index = async (req, res) => {
   if (andFilters.length) filter.$and = andFilters;
   if (category) filter.category = category;
 
-  let allListings = await Listing.find(filter);
+  let page = pageNumber(req.query.page);
+  let allListings;
+  let total;
 
   // Budget = ek aadmi ka ek din ka total kharcha
+  // Jis place ka kharcha pata nahi (0), use budget filter me nahi dikhate
   if (budget) {
-    allListings = allListings.filter(
-      (l) => (l.ticket || 0) + (l.foodCost || 0) + (l.localCost || 0) <= budget
-    );
+    const perDay = (l) => (l.ticket || 0) + (l.foodCost || 0) + (l.localCost || 0);
+    const matches = (await Listing.find(filter)).filter((l) => perDay(l) > 0 && perDay(l) <= budget);
+    total = matches.length;
+    page = Math.min(page, pageCount(total, PAGE_SIZE));
+    allListings = matches.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  } else {
+    total = await Listing.countDocuments(filter);
+    page = Math.min(page, pageCount(total, PAGE_SIZE));
+    allListings = await Listing.find(filter).skip((page - 1) * PAGE_SIZE).limit(PAGE_SIZE);
   }
 
   res.render("./listings/index.ejs", {
     allListings, q, city, category, budget,
+    total, page, totalPages: pageCount(total, PAGE_SIZE),
+    query: Object.fromEntries(Object.entries({ q, city, category, budget }).filter(([, v]) => v)),
     categories: Listing.CATEGORIES,
   });
 };
@@ -103,12 +124,14 @@ module.exports.showListing = async (req, res) => {
 // POST /listings
 module.exports.createListing = async (req, res) => {
   if (!req.files?.length) {
+    keepForm(req, req.body.listing);
     req.flash("error", "Add at least 1 photo");
     return res.redirect("/listings/new");
   }
   const geometry = await findGeometry(req.body.listing);
   if (!geometry) {
-    req.flash("error", "Location not found. Please enter a city or area name");
+    keepForm(req, req.body.listing);
+    req.flash("error", "Location not found or map service unavailable. Please check the city name and try again");
     return res.redirect("/listings/new");
   }
   const newListing = new Listing(req.body.listing);
@@ -140,13 +163,14 @@ module.exports.updateListing = async (req, res) => {
   if (["location", "state", "country"].some((f) => data[f] !== listing[f])) {
     const geometry = await findGeometry(data);
     if (!geometry) {
-      req.flash("error", "Location not found. Please enter a city or area name");
+      keepForm(req, data);
+      req.flash("error", "Location not found or map service unavailable. Please check the city name and try again");
       return res.redirect(`/listings/${id}/edit`);
     }
     listing.geometry = geometry;
   }
   // visitHours khali kiya ho to purani value bhi hat jaye
-  listing.set({ ...data, visitHours: data.visitHours });
+  listing.set({ ...data, visitHours: data.visitHours, visitHoursMax: data.visitHoursMax });
   let oldImages = [];
   if (req.files?.length) {
     oldImages = listing.images.map((img) => ({ filename: img.filename }));

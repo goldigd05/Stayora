@@ -6,6 +6,12 @@ const Report = require("../models/report.js");
 const Feedback = require("../models/feedback.js");
 const { cloudinary } = require("../cloudConfig.js");
 const { sendEmail } = require("../utils/email.js");
+const { keepForm } = require("../utils/form.js");
+
+const EMAIL_UNAVAILABLE = "We could not use that email. If you already have an account, log in or use Forgot password.";
+// "Goldi" aur "goldi" ko ek hi username maano
+const sameUsername = (name) =>
+  new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i");
 
 const hashToken = (token) => crypto.createHash("sha256").update(token).digest("hex");
 const createToken = () => crypto.randomBytes(32).toString("hex");
@@ -45,8 +51,14 @@ const uploadProfilePhoto = (file) =>
     stream.end(file.buffer);
   });
 
+// Photo delete fail ho to bhi baaki kaam nahi rukta
 const removeProfilePhoto = async (photo) => {
-  if (photo?.filename) await cloudinary.uploader.destroy(photo.filename);
+  if (!photo?.filename) return;
+  try {
+    await cloudinary.uploader.destroy(photo.filename);
+  } catch (err) {
+    console.error("Profile photo cleanup failed:", err.message);
+  }
 };
 
 const removePhotos = async (images = []) => {
@@ -59,7 +71,7 @@ const removePhotos = async (images = []) => {
     filenames.map((filename) => cloudinary.uploader.destroy(filename))
   );
   const failed = results.find((result) => result.status === "rejected");
-  if (failed) throw failed.reason;
+  if (failed) console.error("Photo cleanup failed:", failed.reason?.message);
 };
 
 module.exports.isUserSignedIn = (req, res) => {
@@ -74,11 +86,13 @@ module.exports.createUser = async (req, res, next) => {
     const normalizedEmail = email.trim().toLowerCase();
     const existingEmail = await User.findOne({ email: normalizedEmail });
     if (existingEmail) {
-      req.flash("error", "An account already exists with that email.");
+      keepForm(req, req.body);
+      req.flash("error", EMAIL_UNAVAILABLE);
       return res.redirect("/signup");
     }
-    const existingUsername = await User.findOne({ username: username.trim() });
+    const existingUsername = await User.findOne({ username: sameUsername(username.trim()) });
     if (existingUsername) {
+      keepForm(req, req.body);
       req.flash("error", "That username is already taken.");
       return res.redirect("/signup");
     }
@@ -120,9 +134,10 @@ module.exports.createUser = async (req, res, next) => {
         });
     });
   } catch (e) {
+    keepForm(req, req.body);
     if (e.code === 11000) {
       const field = e.keyPattern?.email ? "email" : e.keyPattern?.username ? "username" : null;
-      if (field === "email") req.flash("error", "An account already exists with that email.");
+      if (field === "email") req.flash("error", EMAIL_UNAVAILABLE);
       else if (field === "username") req.flash("error", "That username is already taken.");
       else req.flash("error", "An account already exists with that email or username.");
     } else if (e.name === "UserExistsError") {
@@ -162,18 +177,12 @@ module.exports.dashboard = async (req, res) => {
     .populate("place")
     .sort({ createdAT: -1 });
 
-  const fallbackReviews = await Listing.find({ reviews: { $exists: true } })
-    .populate({ path: "reviews", populate: { path: "author" } })
-    .lean();
-  const knownReviewIds = new Set(myReviews.map((review) => review._id.toString()));
-  for (const listing of fallbackReviews) {
-    for (const review of listing.reviews || []) {
-      const knownReview = myReviews.find((item) => item._id && item._id.toString() === review._id.toString());
-      if (knownReview && !knownReview.place) {
-        knownReview.place = listing;
-      } else if (!knownReviewIds.has(review._id.toString()) && review.author?._id?.equals(req.user._id)) {
-        myReviews.push({ ...review, place: listing });
-      }
+  // Purane reviews jinme place save nahi tha: sirf unki listings dhoondo
+  const orphanIds = myReviews.filter((r) => !r.place).map((r) => r._id);
+  if (orphanIds.length) {
+    const places = await Listing.find({ reviews: { $in: orphanIds } });
+    for (const review of myReviews.filter((r) => !r.place)) {
+      review.place = places.find((p) => p.reviews.some((id) => id.equals(review._id)));
     }
   }
 
@@ -195,12 +204,12 @@ module.exports.updateProfile = async (req, res) => {
   const { fullName, username, email, phone, profession, city, state, addressLine } = req.body;
   const normalizedEmail = email.trim().toLowerCase();
   const existingEmail = await User.findOne({ email: normalizedEmail, _id: { $ne: req.user._id } });
-  const existingUsername = await User.findOne({ username: username.trim(), _id: { $ne: req.user._id } });
+  const existingUsername = await User.findOne({ username: sameUsername(username.trim()), _id: { $ne: req.user._id } });
   if (existingEmail) {
-    req.flash("error", "An account already exists with that email.");
+    req.flash("error", EMAIL_UNAVAILABLE);
     return res.redirect("/profile");
   }
-  if (existingUsername) {
+  if (existingUsername && username.trim() !== req.user.username) {
     req.flash("error", "That username is already taken.");
     return res.redirect("/profile");
   }
@@ -346,6 +355,7 @@ module.exports.resetPassword = async (req, res) => {
     return res.redirect("/forgot-password");
   }
   await user.setPassword(req.body.password);
+  user.attempts = 0; // reset ke baad lock khul jata hai
   await user.save();
   req.flash("success", "Your password has been reset. Please log in.");
   res.redirect("/login");
@@ -355,8 +365,8 @@ module.exports.changePassword = async (req, res, next) => {
   try {
     await req.user.changePassword(req.body.currentPassword, req.body.newPassword);
   } catch (err) {
-    if (err.name === "IncorrectPasswordError") {
-      req.flash("error", "Current password is incorrect");
+    if (["IncorrectPasswordError", "TooManyAttemptsError", "AttemptTooSoonError"].includes(err.name)) {
+      req.flash("error", err.name === "IncorrectPasswordError" ? "Current password is incorrect" : err.message);
       return res.redirect("/settings");
     }
     throw err;
@@ -370,6 +380,10 @@ module.exports.changePassword = async (req, res, next) => {
 };
 
 module.exports.deleteAccount = async (req, res, next) => {
+  if (req.user.isAdmin) {
+    req.flash("error", "Administrator accounts cannot be deleted");
+    return res.redirect("/settings");
+  }
   const { user } = await req.user.authenticate(req.body.currentPassword);
   if (!user) {
     req.flash("error", "Current password is incorrect");

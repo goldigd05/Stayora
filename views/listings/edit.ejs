@@ -1,6 +1,7 @@
 <%# Edit form. GET /listings/:id/edit renders it, submit goes to PUT /listings/:id. %>
 <% layout("/layouts/boilerplate") -%>
 <% const photos = listing.images && listing.images.length ? listing.images : [listing.image]; %>
+<% const v = { ...listing.toObject(), ...old }; // error ke baad bhari hui values %>
 
 <div class="row mt-5 mb-4">
   <div class="col-md-8 offset-md-2">
@@ -10,7 +11,7 @@
 
       <div class="mb-3">
         <label for="title" class="form-label">Place name</label>
-        <input id="title" name="listing[title]" value="<%= listing.title ?? "" %>" type="text" maxlength="100" class="form-control" required />
+        <input id="title" name="listing[title]" value="<%= v.title ?? "" %>" type="text" maxlength="100" class="form-control" required />
         <div class="invalid-feedback">Please enter the place name</div>
       </div>
 
@@ -19,7 +20,7 @@
         <select id="category" name="listing[category]" class="form-select" required>
           <option value="">Select category</option>
           <% categories.forEach((c) => { %>
-            <option value="<%= c %>" <%= listing.category === c ? "selected" : "" %>><%= c %></option>
+            <option value="<%= c %>" <%= v.category === c ? "selected" : "" %>><%= c %></option>
           <% }) %>
         </select>
         <div class="invalid-feedback">Please select a category</div>
@@ -27,7 +28,7 @@
 
       <div class="mb-3">
         <label for="description" class="form-label">Description</label>
-        <textarea id="description" name="listing[description]" class="form-control" rows="3" maxlength="2000" required><%= listing.description %></textarea>
+        <textarea id="description" name="listing[description]" class="form-control" rows="3" maxlength="2000" required><%= v.description %></textarea>
         <div class="invalid-feedback">Please enter a description</div>
       </div>
 
@@ -52,17 +53,17 @@
       <div class="row">
         <div class="mb-3 col-md-4">
           <label for="location" class="form-label">City / Area</label>
-          <input id="location" name="listing[location]" value="<%= listing.location ?? "" %>" type="text" maxlength="100" class="form-control" required />
+          <input id="location" name="listing[location]" value="<%= v.location ?? "" %>" type="text" maxlength="100" class="form-control" required />
           <div class="invalid-feedback">Please enter the city or area</div>
         </div>
         <div class="mb-3 col-md-4">
           <label for="state" class="form-label">State</label>
-          <input id="state" name="listing[state]" value="<%= listing.state ?? "" %>" type="text" maxlength="50" class="form-control" required />
+          <input id="state" name="listing[state]" value="<%= v.state ?? "" %>" type="text" maxlength="50" class="form-control" required />
           <div class="invalid-feedback">Please enter the state</div>
         </div>
         <div class="mb-3 col-md-4">
           <label for="country" class="form-label">Country</label>
-          <input id="country" name="listing[country]" type="text" maxlength="50" value="<%= listing.country || "India" %>" class="form-control" />
+          <input id="country" name="listing[country]" type="text" maxlength="50" value="<%= v.country || "India" %>" class="form-control" />
         </div>
       </div>
 
@@ -70,41 +71,45 @@
       <div class="row">
         <div class="mb-3 col-md-4">
           <label for="ticket" class="form-label">Ticket</label>
-          <input id="ticket" name="listing[ticket]" value="<%= listing.ticket ?? "" %>" type="number" min="0" max="100000" step="1" placeholder="0 = Free" class="form-control" />
+          <input id="ticket" name="listing[ticket]" value="<%= v.ticket ?? "" %>" type="number" min="0" max="100000" step="1" placeholder="0 = Free" class="form-control" />
         </div>
         <div class="mb-3 col-md-4">
           <label for="foodCost" class="form-label">Food (per day)</label>
-          <input id="foodCost" name="listing[foodCost]" value="<%= listing.foodCost ?? "" %>" type="number" min="0" max="100000" step="1" class="form-control" />
+          <input id="foodCost" name="listing[foodCost]" value="<%= v.foodCost ?? "" %>" type="number" min="0" max="100000" step="1" class="form-control" />
         </div>
         <div class="mb-3 col-md-4">
           <label for="localCost" class="form-label">Local travel (per day)</label>
-          <input id="localCost" name="listing[localCost]" value="<%= listing.localCost ?? "" %>" type="number" min="0" max="100000" step="1" class="form-control" />
+          <input id="localCost" name="listing[localCost]" value="<%= v.localCost ?? "" %>" type="number" min="0" max="100000" step="1" class="form-control" />
         </div>
       </div>
 
       <div class="row">
         <div class="mb-3 col-md-4">
-          <label for="visitHours" class="form-label">Hours needed</label>
-          <input id="visitHours" name="listing[visitHours]" value="<%= listing.visitHours ?? "" %>" type="number" min="0" max="72" step="0.5" class="form-control" />
+          <label for="visitHours" class="form-label">Hours needed (from – to)</label>
+          <div class="input-group">
+            <input id="visitHours" name="listing[visitHours]" value="<%= v.visitHours ?? "" %>" type="number" min="0" max="72" step="0.5" placeholder="2" class="form-control" />
+            <span class="input-group-text">to</span>
+            <input id="visitHoursMax" name="listing[visitHoursMax]" value="<%= v.visitHoursMax ?? "" %>" type="number" min="0" max="72" step="0.5" placeholder="4" class="form-control" aria-label="Hours needed, maximum" />
+          </div>
         </div>
         <div class="mb-3 col-md-4">
           <label for="bestTime" class="form-label">Best time</label>
-          <input id="bestTime" name="listing[bestTime]" value="<%= listing.bestTime ?? "" %>" type="text" maxlength="100" placeholder="October to March" class="form-control" />
+          <input id="bestTime" name="listing[bestTime]" value="<%= v.bestTime ?? "" %>" type="text" maxlength="100" placeholder="October to March" class="form-control" />
         </div>
         <div class="mb-3 col-md-4">
           <label for="timing" class="form-label">Timing</label>
-          <input id="timing" name="listing[timing]" value="<%= listing.timing ?? "" %>" type="text" maxlength="100" placeholder="9 AM to 6 PM" class="form-control" />
+          <input id="timing" name="listing[timing]" value="<%= v.timing ?? "" %>" type="text" maxlength="100" placeholder="9 AM to 6 PM" class="form-control" />
         </div>
       </div>
 
       <div class="mb-3">
         <label for="howToReach" class="form-label">How to reach</label>
-        <textarea id="howToReach" name="listing[howToReach]" class="form-control" rows="2" maxlength="500"><%= listing.howToReach %></textarea>
+        <textarea id="howToReach" name="listing[howToReach]" class="form-control" rows="2" maxlength="500"><%= v.howToReach %></textarea>
       </div>
 
       <div class="mb-3">
         <label for="safetyTip" class="form-label">Safety tip</label>
-        <textarea id="safetyTip" name="listing[safetyTip]" class="form-control" rows="2" maxlength="500"><%= listing.safetyTip %></textarea>
+        <textarea id="safetyTip" name="listing[safetyTip]" class="form-control" rows="2" maxlength="500"><%= v.safetyTip %></textarea>
       </div>
 
       <button type="submit" class="btn btn-dark add-btn mt-2">Save changes</button>

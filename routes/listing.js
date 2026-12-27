@@ -8,6 +8,7 @@ const {
   validateListing,
   validateReport,
 } = require("../middleware.js");
+const uploadGate = require("../utils/uploadGate.js");
 const listingController = require("../controllers/listing.js");
 
 const router = express.Router();
@@ -40,17 +41,17 @@ const uploadPhotos = (req, res, next) => {
 router
   .route("/")
   .get(wrapAsync(listingController.index))
-  .post(isLoggedIn, isVerified, uploadPhotos, validateListing, wrapAsync(listingController.createListing));
+  .post(isLoggedIn, isVerified, uploadGate, uploadPhotos, validateListing, wrapAsync(listingController.createListing));
 
-router.get("/new", isLoggedIn, wrapAsync(listingController.renderNewForm));
+router.get("/new", isLoggedIn, isVerified, wrapAsync(listingController.renderNewForm));
 
 router
   .route("/:id")
   .get(wrapAsync(listingController.showListing))
-  .put(isLoggedIn, isOwner, isVerified, uploadPhotos, validateListing, wrapAsync(listingController.updateListing))
+  .put(isLoggedIn, isOwner, isVerified, uploadGate, uploadPhotos, validateListing, wrapAsync(listingController.updateListing))
   .delete(isLoggedIn, isOwner, wrapAsync(listingController.destroyListing));
 
-router.get("/:id/edit", isLoggedIn, isOwner, wrapAsync(listingController.renderEditForm));
+router.get("/:id/edit", isLoggedIn, isOwner, isVerified, wrapAsync(listingController.renderEditForm));
 router.post("/:id/report", isLoggedIn, isVerified, validateReport, wrapAsync(listingController.createReport));
 
 module.exports = router;

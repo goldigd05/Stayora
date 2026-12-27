@@ -47,7 +47,7 @@
     </section>
   <% } else { %>
     <p class="listings-results-count">
-      <strong><%= allListings.length %> <%= allListings.length === 1 ? "place" : "places" %></strong> to explore
+      <strong><%= total %> <%= total === 1 ? "place" : "places" %></strong> to explore
     </p>
     <section class="listing-card-grid" aria-label="Travel guide results">
       <% for (const listing of allListings) { %>
@@ -99,4 +99,5 @@
       <% } %>
     </section>
   <% } %>
+  <%- include("../includes/pagination.ejs", { page, totalPages, param: "page", query }) %>
 </main>

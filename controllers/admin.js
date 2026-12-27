@@ -5,6 +5,16 @@ const Report = require("../models/report.js");
 const User = require("../models/user.js");
 const Feedback = require("../models/feedback.js");
 const { cloudinary } = require("../cloudConfig.js");
+const { pageNumber, pageCount } = require("../utils/paginate.js");
+const PAGE_SIZE = 20;
+
+// Ek section ka ek page database se laata hai
+const paged = async (Model, filter, value, build) => {
+  const totalPages = pageCount(await Model.countDocuments(filter), PAGE_SIZE);
+  const page = Math.min(pageNumber(value), totalPages);
+  const items = await build(Model.find(filter)).skip((page - 1) * PAGE_SIZE).limit(PAGE_SIZE);
+  return { items, page, totalPages };
+};
 
 const removePhotos = (images = []) =>
   Promise.allSettled(
@@ -14,11 +24,10 @@ const removePhotos = (images = []) =>
   );
 
 module.exports.dashboard = async (req, res) => {
-  const feedback = await Feedback.find({}).populate("user", "username").sort({ createdAt: -1 });
-  const reports = await Report.find({})
-    .populate("place")
-    .populate("reporter", "username")
-    .sort({ createdAt: -1 });
+  const feedback = await paged(Feedback, {}, req.query.feedbackPage,
+    (q) => q.populate("user", "username").sort({ createdAt: -1 }));
+  const reports = await paged(Report, {}, req.query.reportPage,
+    (q) => q.populate("place").populate("reporter", "username").sort({ createdAt: -1 }));
   const search = typeof req.query.userSearch === "string" ? req.query.userSearch.trim() : "";
   const userFilter = search
     ? {
@@ -27,29 +36,25 @@ module.exports.dashboard = async (req, res) => {
         })),
       }
     : {};
-  const users = await User.find(userFilter)
+  const users = await paged(User, userFilter, req.query.userPage, (q) => q
     .select("profilePhoto fullName username email phone profession city state isVerified createdAt isAdmin")
-    .sort({ username: 1 });
-  const places = await Listing.find({}).populate("owner", "username").sort({ _id: -1 });
-  let reviews = await Review.find({})
-    .populate("place")
-    .populate("author", "username")
-    .sort({ createdAT: -1 });
-  const reviewListingMap = await Listing.find({ reviews: { $exists: true, $ne: [] } })
-    .populate({ path: "reviews", populate: { path: "author", select: "username" } });
-  const knownReviewIds = new Set(reviews.map((review) => review._id.toString()));
-  for (const listing of reviewListingMap) {
-    for (const review of listing.reviews || []) {
-      const knownReview = reviews.find((item) => item._id.toString() === review._id.toString());
-      if (knownReview && !knownReview.place) {
-        knownReview.place = listing;
-      } else if (!knownReviewIds.has(review._id.toString())) {
-        const reviewObject = review.toObject ? review.toObject() : review;
-        reviews.push({ ...reviewObject, place: listing });
-      }
+    .sort({ username: 1 }));
+  const places = await paged(Listing, {}, req.query.placePage,
+    (q) => q.populate("owner", "username").sort({ _id: -1 }));
+  const reviews = await paged(Review, {}, req.query.reviewPage,
+    (q) => q.populate("place").populate("author", "username").sort({ createdAT: -1 }));
+  // Purane reviews jinme place save nahi tha
+  const orphans = reviews.items.filter((r) => !r.place);
+  if (orphans.length) {
+    const found = await Listing.find({ reviews: { $in: orphans.map((r) => r._id) } });
+    for (const review of orphans) {
+      review.place = found.find((p) => p.reviews.some((id) => id.equals(review._id)));
     }
   }
-  res.render("admin/dashboard.ejs", { reports, users, places, reviews, feedback, search });
+  const sections = { reports, users, places, reviews, feedback };
+  const data = Object.fromEntries(Object.entries(sections).map(([k, v]) => [k, v.items]));
+  const query = Object.fromEntries(Object.entries(req.query).filter(([, v]) => typeof v === "string"));
+  res.render("admin/dashboard.ejs", { ...data, pages: sections, query, search });
 };
 
 module.exports.resolveReport = async (req, res) => {
@@ -106,7 +111,10 @@ module.exports.deleteUser = async (req, res) => {
   }
 
   const targetPhoto = target.profilePhoto;
-  if (targetPhoto?.filename) await cloudinary.uploader.destroy(targetPhoto.filename);
+  if (targetPhoto?.filename) {
+    await cloudinary.uploader.destroy(targetPhoto.filename)
+      .catch((err) => console.error("Profile photo cleanup failed:", err.message));
+  }
   const listings = await Listing.find({ owner: target._id });
   const listingReviewIds = listings.flatMap((listing) => listing.reviews || []);
   await removePhotos(listings.flatMap((listing) => listing.images || []));

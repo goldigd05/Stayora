@@ -7,7 +7,9 @@
   const details = [
     ["fa-calendar-days", "Best time to visit", listing.bestTime],
     ["fa-clock", "Opening hours", listing.timing],
-    ["fa-hourglass-half", "Time needed", listing.visitHours ? listing.visitHours + " hours" : ""],
+    ["fa-hourglass-half", "Time needed", listing.visitHours
+      ? (listing.visitHoursMax > listing.visitHours ? listing.visitHours + " – " + listing.visitHoursMax : listing.visitHours) + " hours"
+      : ""],
     ["fa-route", "How to reach", listing.howToReach],
     ["fa-shield-halved", "Safety tip", listing.safetyTip],
   ].filter((d) => d[2]);
@@ -219,11 +221,9 @@
           <% [5, 4, 3, 2, 1].forEach((stars, index) => { %>
             <div class="d-flex align-items-center gap-2 mb-1">
               <span style="width:3.5rem"><%= stars %> star</span>
-              <div class="progress flex-grow-1" style="height:0.55rem">
-                <div class="progress-bar bg-warning" role="progressbar"
-                     style="width:<%= placeReviews.length ? (ratingCounts[index] / placeReviews.length * 100) : 0 %>%"
-                     aria-label="<%= stars %> star reviews"></div>
-              </div>
+              <progress class="flex-grow-1" style="height:0.55rem; accent-color:#ffc107"
+                     value="<%= ratingCounts[index] %>" max="<%= placeReviews.length || 1 %>"
+                     aria-label="<%= stars %> star reviews"></progress>
               <span style="width:2rem"><%= ratingCounts[index] %></span>
             </div>
           <% }) %>
@@ -235,13 +235,15 @@
 
       <section class="place-box">
         <% if (currentUser) { %>
-          <% if (!myReview) { %>
+          <% if (isOwnerUser) { %>
+            <p class="mb-0">This is your place, so you cannot review it.</p>
+          <% } else if (!myReview) { %>
             <h2 class="place-heading">Leave a review</h2>
             <form method="POST" action="/listings/<%= listing._id %>/reviews" class="needs-validation" novalidate>
             <div class="mb-3">
               <label class="form-label">Rating</label>
               <fieldset class="starability-slot">
-                <input type="radio" id="no-rate" class="input-no-rate" name="review[rating]" value="1" checked aria-label="No rating.">
+                <input type="radio" id="no-rate" class="input-no-rate" name="review[rating]" value="" checked aria-label="No rating.">
                 <input type="radio" id="first-rate1" name="review[rating]" value="1">
                 <label for="first-rate1" title="Terrible">1 star</label>
                 <input type="radio" id="first-rate2" name="review[rating]" value="2">

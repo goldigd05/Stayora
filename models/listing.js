@@ -35,6 +35,7 @@ const listingSchema = new Schema({
 
   // Ghoomne ki jaankari
   visitHours: { type: Number, min: 0, max: 72 },
+  visitHoursMax: { type: Number, min: 0, max: 72 },
   bestTime: { type: String, trim: true },
   timing: { type: String, trim: true },
   howToReach: { type: String, trim: true },

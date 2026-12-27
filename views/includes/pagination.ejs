@@ -1,0 +1,8 @@
+<% if (totalPages > 1) {
+  const link = (n) => "?" + new URLSearchParams({ ...query, [param]: n }).toString(); %>
+  <nav class="d-flex justify-content-center align-items-center gap-3 my-3" aria-label="Pages">
+    <% if (page > 1) { %><a class="btn btn-sm btn-outline-dark" href="<%= link(page - 1) %>">Previous</a><% } %>
+    <span>Page <%= page %> of <%= totalPages %></span>
+    <% if (page < totalPages) { %><a class="btn btn-sm btn-outline-dark" href="<%= link(page + 1) %>">Next</a><% } %>
+  </nav>
+<% } %>

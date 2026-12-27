@@ -36,7 +36,17 @@ const userSchema = new Schema({
 }, { timestamps: true });
 
 // User schema me registration/login aur password handling ke methods add karta hai.
-userSchema.plugin(passportLocalMongoose);
+// 10 galat password ke baad account 15 minute ke liye lock
+userSchema.plugin(passportLocalMongoose, {
+    limitAttempts: true,
+    maxAttempts: 10,
+    // Login ke beech koi wait nahi; warna purane accounts ka pehla login fail hota hai
+    maxInterval: -1,
+    unlockInterval: 15 * 60 * 1000,
+    errorMessages: {
+        TooManyAttemptsError: "Too many wrong attempts. Try again in 15 minutes or reset your password.",
+    },
+});
 
 // User model ko export karta hai; app.js Passport serialization me aur routes/user.js signup me ise use karte hain.
 module.exports = mongoose.model('User', userSchema);

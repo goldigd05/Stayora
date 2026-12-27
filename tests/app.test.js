@@ -561,8 +561,8 @@ describe("reviews", () => {
   test("allows only one review per user and place", async () => {
     const agent = request.agent(app);
     await register(agent, "reviewer");
-    const author = await User.findOne({ username: "reviewer" });
-    const place = await createPlace(author);
+    const owner = await User.create({ username: "review-host", email: "review-host@example.test" });
+    const place = await createPlace(owner);
     const review = { rating: "5", comment: "A wonderful place to visit", amountSpent: "850" };
 
     await agent
@@ -730,5 +730,107 @@ describe("feedback and new pages", () => {
       .query({ city: "Rajasthan", q: "Palace" })
       .expect(200);
     expect(combinedResult.text).toContain("Jaipur City Palace");
+  });
+});
+
+describe("bug fixes", () => {
+  const geocodeOk = () => mockForwardGeocode.mockReturnValue({
+    send: async () => ({ body: { features: [{ geometry: { type: "Point", coordinates: [75.8, 26.9] } }] } }),
+  });
+  const listingBody = (extra) => ({
+    title: "Range Fort", description: "A fort to explore.", category: "Historical",
+    location: "Jaipur", state: "Rajasthan", ...extra,
+  });
+
+  test("rejects a review without a star rating and blocks owner reviews", async () => {
+    const agent = request.agent(app);
+    await register(agent, "rating-user");
+    const me = await User.findOne({ username: "rating-user" });
+    const host = await User.create({ username: "rating-host", email: "rating-host@example.test" });
+    const other = await createPlace(host);
+    await agent.post(`/listings/${other._id}/reviews`).type("form")
+      .send({ review: { rating: "", comment: "No stars chosen here" } }).expect(302);
+    const own = await createPlace(me);
+    await agent.post(`/listings/${own._id}/reviews`).type("form")
+      .send({ review: { rating: "5", comment: "My own place is great" } }).expect(302);
+    expect(await Review.countDocuments()).toBe(0);
+  });
+
+  test("saves, shows and edits an hours range, and keeps form values on error", async () => {
+    const agent = request.agent(app);
+    await register(agent, "range-user");
+    geocodeOk();
+    const me = await User.findOne({ username: "range-user" });
+    const place = await createPlace(me);
+    const body = listingBody({ visitHours: "2", visitHoursMax: "4" });
+    await agent.put(`/listings/${place._id}`).type("form").send({ listing: body }).expect(302);
+    expect((await Listing.findById(place._id)).visitHoursMax).toBe(4);
+    const page = await agent.get(`/listings/${place._id}`).expect(200);
+    expect(page.text).toContain("2 – 4 hours");
+    await agent.get(`/listings/${place._id}/edit`).expect(200);
+
+    await agent.post("/listings").set("Referrer", "/listings/new").type("form")
+      .send({ listing: listingBody({ title: "Kept Title", visitHours: "5", visitHoursMax: "1" }) }).expect(302);
+    const form = await agent.get("/listings/new").expect(200);
+    expect(form.text).toContain('value="Kept Title"');
+    expect(form.text).toContain("Hours needed: fill both values");
+  });
+
+  test("keeps signup values without passwords and treats username case as the same", async () => {
+    await register(request.agent(app), "CaseName");
+    const agent = request.agent(app);
+    await agent.post("/signup").type("form").send({
+      username: "casename", fullName: "Second Person", email: "second@example.test",
+      password: "secret-pass-999", confirmPassword: "secret-pass-999", phone: "9876543299",
+      profession: "Traveler", city: "Jaipur", state: "Rajasthan",
+    }).expect(302);
+    const page = await agent.get("/signup").expect(200);
+    expect(page.text).toContain('value="Second Person"');
+    expect(page.text).not.toContain("secret-pass-999");
+    expect(await User.countDocuments()).toBe(1);
+  });
+
+  test("locks an account after ten wrong passwords", async () => {
+    await register(request.agent(app), "lock-user");
+    const agent = request.agent(app);
+    for (let i = 0; i < 10; i += 1) {
+      await agent.post("/login").type("form").send({ username: "lock-user", password: "wrong-password" });
+    }
+    await agent.post("/login").type("form").send({ username: "lock-user", password: "test-password-123" })
+      .expect("Location", "/login");
+  });
+
+  test("lets an account created before the lockout feature log in first time", async () => {
+    await register(request.agent(app), "old-user");
+    await User.collection.updateOne({ username: "old-user" }, { $unset: { attempts: "", last: "" } });
+    await request(app).post("/login").type("form")
+      .send({ username: "old-user", password: "test-password-123" })
+      .expect("Location", "/listings");
+  });
+
+  test("does not let an administrator delete their own account", async () => {
+    const agent = request.agent(app);
+    await register(agent, "only-admin");
+    await User.updateOne({ username: "only-admin" }, { isAdmin: true });
+    await agent.post("/settings/delete").type("form")
+      .send({ currentPassword: "test-password-123", confirmAccountDeletion: "DELETE" }).expect(302);
+    expect(await User.countDocuments({ username: "only-admin" })).toBe(1);
+  });
+
+  test("paginates listings and the admin dashboard, and hides unknown costs from budget results", async () => {
+    const agent = request.agent(app);
+    await register(agent, "page-admin");
+    await User.updateOne({ username: "page-admin" }, { isAdmin: true });
+    const me = await User.findOne({ username: "page-admin" });
+    for (let i = 0; i < 25; i += 1) await createPlace(me, { title: `Place ${i}` });
+    await createPlace(me, { title: "Unknown Cost Spot", ticket: 0, foodCost: 0, localCost: 0 });
+    const list = await request(app).get("/listings?page=2").expect(200);
+    expect(list.text).toContain("Page 2 of 3");
+    const budget = await request(app).get("/listings?budget=1000&page=3").expect(200);
+    expect(budget.text).toContain("Page 3 of 3");
+    expect(budget.text).not.toContain("Unknown Cost Spot");
+    const admin = await agent.get("/admin?placePage=2").expect(200);
+    expect(admin.text).toContain("Page 2 of 2");
+    await agent.get("/dashboard").expect(200);
   });
 });

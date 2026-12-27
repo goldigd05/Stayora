@@ -25,7 +25,7 @@ router.post("/", isLoggedIn, isVerified, validateReview, wrapAsync(reviewControl
 
 // DELETE /listings/:id/reviews/:reviewId: listing se review reference hatata hai aur review document delete karta hai.
 // Input parent listing ID aur reviewId; output success flash aur listing detail par redirect.
-router.delete("/:reviewId", isLoggedIn, isVerified, isReviewAuthor, wrapAsync(reviewController.deleteReview));
+router.delete("/:reviewId", isLoggedIn, isReviewAuthor, wrapAsync(reviewController.deleteReview));
 
 // Review router ko app.js me parent listing reviews path ke neeche mount karne ke liye export karta hai.
 module.exports = router;

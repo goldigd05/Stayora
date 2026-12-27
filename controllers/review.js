@@ -10,6 +10,10 @@ module.exports.createReview = async (req, res) => {
     req.flash("error", "This listing does not exist");
     return res.redirect("/listings");
   }
+  if (listing.owner?.equals(req.user._id)) {
+    req.flash("error", "You cannot review your own place");
+    return res.redirect(`/listings/${id}`);
+  }
   const existingReview = await Review.findOne({
     $or: [{ place: listing._id, author: req.user._id }, { _id: { $in: listing.reviews }, author: req.user._id }],
   });
@@ -21,7 +25,14 @@ module.exports.createReview = async (req, res) => {
   newReview.author = req.user._id;
   newReview.place = listing._id;
   listing.reviews.push(newReview);
-  await newReview.save();
+  try {
+    await newReview.save();
+  } catch (err) {
+    // Double click: database doosra review rok deta hai
+    if (err.code !== 11000) throw err;
+    req.flash("error", "You have already reviewed this place");
+    return res.redirect(`/listings/${id}`);
+  }
   await listing.save();
   req.flash("success", "Review added");
   res.redirect(`/listings/${id}`);

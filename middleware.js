@@ -2,6 +2,7 @@
 const mongoose = require("mongoose");
 const Listing = require("./models/listing.js");
 const Review = require("./models/review.js");
+const { keepForm } = require("./utils/form.js");
 const {
   listingSchema,
   reviewSchema,
@@ -69,9 +70,10 @@ module.exports.isReviewAuthor = async (req, res, next) => {
 };
 
 // Error ho to usi page par popup ke saath wapas bhejta hai
-const validate = (schema, fallback) => (req, res, next) => {
+const validate = (schema, fallback, formData) => (req, res, next) => {
   const { error, value } = schema.validate(req.body || {});
   if (error) {
+    if (formData) keepForm(req, formData(req.body || {}));
     req.flash("error", error.details.map((el) => el.message).join(", "));
     return res.redirect(req.get("Referrer") || fallback || "/listings");
   }
@@ -79,14 +81,14 @@ const validate = (schema, fallback) => (req, res, next) => {
   next();
 };
 
-module.exports.validateListing = validate(listingSchema);
+module.exports.validateListing = validate(listingSchema, "/listings", (body) => body.listing);
 module.exports.validateReview = validate(reviewSchema);
 module.exports.validateReport = validate(reportSchema);
 module.exports.validateLastVerified = validate(lastVerifiedSchema);
 module.exports.validatePasswordChange = validate(changePasswordSchema);
 module.exports.validateAccountDeletion = validate(deleteAccountSchema);
 module.exports.validateFeedback = validate(feedbackSchema);
-module.exports.validateSignup = validate(signupSchema, "/signup");
+module.exports.validateSignup = validate(signupSchema, "/signup", (body) => body);
 module.exports.validateProfile = validate(profileSchema, "/profile");
 
 module.exports.isAdmin = (req, res, next) => {
