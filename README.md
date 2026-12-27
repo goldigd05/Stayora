@@ -201,3 +201,5 @@ Nearby places by location, route-aware planning and review photos.
 ## 👩‍💻 Author
 
 Built by **Goldi** · [LinkedIn](https://www.linkedin.com/in/goldi-k-35a019316/) · [GitHub](https://github.com/goldigd05)
+## Documentation
+See [DOCUMENTATION.md](DOCUMENTATION.md) for architecture, database, routes, security and setup.
