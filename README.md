@@ -5,11 +5,11 @@
 🔗 **Live demo:** https://stayora-djkg.onrender.com
 *(Free hosting: the first load may take a little while.)*
 
-Stayora is a travel guide and budget planner. Explore places, check ticket and daily costs, read reviews and get a day-wise trip plan.
+Stayora is a travel guide and budget planner. Explore places, check ticket and daily costs, read reviews and get a day-wise trip plan. The site works in **English and Hindi** and has an **AI help assistant**.
 
 ## 🌱 The story
 
-Stayora began as **Wanderlust**, a property listing project I was building while learning from Shradha Ma’am at Apna College. I wanted to make it my own, so I turned it into a travel discovery and planning app, then added security, roles and tests.
+Stayora began as **Wanderlust**, a property listing project I was building while learning from Shradha Ma’am at Apna College. I wanted to make it my own, so I turned it into a travel discovery and planning app, then added security, roles, Hindi support, an AI assistant and tests.
 
 ## ✨ Features
 
@@ -28,6 +28,10 @@ Stayora began as **Wanderlust**, a property listing project I was building while
 - Wishlist, profile and personal dashboard
 - Report wrong or outdated information
 
+**Language and help**
+- One-click English / Hindi switch (user-written content stays as written)
+- Floating AI chat assistant powered by Google Gemini, for website and travel questions
+
 **Admin**
 - Handle reports and feedback, verify places
 - Manage users, places and reviews
@@ -38,20 +42,27 @@ Stayora began as **Wanderlust**, a property listing project I was building while
 - Owner and admin checks on the server
 - Origin-based CSRF protection, Content Security Policy and rate limiting
 - Secure session cookies and input validation
+- Account lockout after repeated wrong passwords
+- AI API key kept on the server, with rate limits on chat
+
+Optional, turned on through environment variables:
+- Cloudflare Turnstile CAPTCHA on signup
+- Emailed one-time code for admin login
+- AES-256-GCM encryption for phone number and address
 
 Found a security problem? Please contact me privately instead of opening a public issue.
 
 ## 🛠️ Tech stack
 
-Node.js · Express · MongoDB (Mongoose) · EJS · Bootstrap · Passport · Cloudinary · Mapbox · Brevo · PDFKit · Jest · Supertest
+Node.js · Express · MongoDB (Mongoose) · EJS · Bootstrap · Passport · Cloudinary · Mapbox · Brevo · Gemini API · Cloudflare Turnstile · PDFKit · Jest · Supertest
 
 ## 🚀 Run locally
 
-You need Node.js 26.14.0, a MongoDB database, and Cloudinary and Mapbox accounts.
+You need Node.js 24.9 or newer (below 27), a MongoDB database, and Cloudinary and Mapbox accounts.
 
 ```bash
-git clone <your-repo-url>
-cd <repo-folder>
+git clone https://github.com/goldigd05/Stayora.git
+cd Stayora
 npm install
 cp .env.example .env    # Windows: copy .env.example .env
 node app.js
@@ -67,6 +78,11 @@ Open http://localhost:3000
 | `MAP_TOKEN` | Mapbox public token |
 | `BREVO_API_KEY`, `EMAIL_FROM` | Account emails |
 | `APP_URL` | Public URL used in email links |
+| `GEMINI_API_KEY` | Optional. Enables the AI chat button |
+| `GEMINI_MODEL`, `CHAT_DAILY_LIMIT` | Optional. Chat model and daily message limit |
+| `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Optional. Signup CAPTCHA |
+| `ADMIN_OTP` | Optional. `on` asks admins for an emailed code |
+| `DATA_KEY` | Optional. 64 hex characters for phone and address encryption. Keep a backup |
 | `PORT`, `NODE_ENV` | Optional locally; use `production` when deployed |
 
 Without `BREVO_API_KEY` in development, email links are printed in the console.
@@ -79,7 +95,7 @@ Without `BREVO_API_KEY` in development, email links are printed in the console.
 npm test
 ```
 
-Integration tests use an in-memory MongoDB and cover authentication, permissions, uploads, reviews, wishlist, planner and admin actions.
+Integration tests use an in-memory MongoDB and cover authentication, permissions, uploads, reviews, wishlist, planner, admin actions, CAPTCHA, admin code, encryption and the chat endpoint.
 
 ## 📁 Structure
 
@@ -89,6 +105,8 @@ models/       Mongoose models
 routes/       Express routes
 views/        EJS pages
 public/       CSS and scripts
+scripts/      One-time maintenance scripts
+utils/        Email, encryption and CAPTCHA helpers
 tests/        Jest tests
 ```
 
