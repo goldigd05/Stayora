@@ -6,7 +6,7 @@
 
   <h2>Information we collect</h2>
   <ul>
-    <li>Account details: name, username, email, phone, profession, city, state, and optional address and profile photo.</li>
+    <li>Account details: name, username and email. Phone, profession, city, state, address and profile photo are optional. Where encryption is configured, phone and address are stored encrypted. Signup may use Cloudflare Turnstile to block bots.</li>
     <li>Content you add: place details, photos, reviews, reports, and approved or pending feedback.</li>
     <li>Wishlist items, email-verification and password-reset token hashes, and session data used to keep you logged in. Token values are not stored.</li>
   </ul>
@@ -17,6 +17,9 @@
 
   <h2>Services used</h2>
   <p>Stayora stores application data in MongoDB, profile and place photos in Cloudinary, uses Mapbox for location search and maps, and uses Brevo to send verification and password-reset emails. These services receive only the data needed to provide those functions.</p>
+
+  <h2>AI chat assistant</h2>
+  <p>If you use the chat button, your messages are sent to Google Gemini to create a reply, and Google may use them to improve its products. Do not type passwords, phone numbers, addresses or other personal details in the chat. Stayora does not save your chat history.</p>
 
   <h2>Your choices</h2>
   <p>You can change your profile and password or delete your account in Settings. Account deletion removes your account photo, places, place photos, reviews, reports, feedback, and saved places.</p>

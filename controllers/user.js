@@ -154,7 +154,66 @@ module.exports.renderLoginForm = (req, res) => {
   res.render("users/login.ejs");
 };
 
-module.exports.loginUser = (req, res) => {
+// ADMIN_OTP=on ho to admin ko password ke baad email par aaya code bhi dena padta hai
+const startAdminOtp = (req, res, next) => {
+  const admin = req.user;
+  const redirectUrl = res.locals.redirectUrl;
+  req.logout(async (err) => {
+    if (err) return next(err);
+    const code = String(crypto.randomInt(100000, 1000000));
+    try {
+      await sendEmail({
+        to: admin.email,
+        subject: "Your Stayora admin login code",
+        text: `Your login code is ${code}. It expires in 10 minutes.`,
+        html: `<p>Your login code is <strong>${code}</strong>. It expires in 10 minutes.</p>`,
+      });
+    } catch (emailError) {
+      console.error("Admin OTP email failed:", emailError.message);
+      req.flash("error", "We could not send the login code. Please try again later.");
+      return res.redirect("/login");
+    }
+    req.session.adminOtp = {
+      userId: String(admin._id),
+      hash: hashToken(code),
+      expires: Date.now() + 10 * 60 * 1000,
+      tries: 0,
+      redirectUrl,
+    };
+    res.redirect("/login/otp");
+  });
+};
+
+module.exports.renderOtpForm = (req, res) => {
+  if (!req.session.adminOtp) return res.redirect("/login");
+  res.render("users/otp.ejs");
+};
+
+module.exports.verifyOtp = async (req, res, next) => {
+  const pending = req.session.adminOtp;
+  if (!pending || pending.expires < Date.now() || pending.tries >= 5) {
+    delete req.session.adminOtp;
+    req.flash("error", "Your login code expired. Please log in again.");
+    return res.redirect("/login");
+  }
+  pending.tries += 1;
+  const code = typeof req.body.code === "string" ? req.body.code.trim() : "";
+  if (hashToken(code) !== pending.hash) {
+    req.flash("error", "Incorrect code. Please try again.");
+    return res.redirect("/login/otp");
+  }
+  delete req.session.adminOtp;
+  const user = await User.findById(pending.userId);
+  if (!user) return res.redirect("/login");
+  req.login(user, (err) => {
+    if (err) return next(err);
+    req.flash("success", "Welcome back to Stayora!");
+    res.redirect(pending.redirectUrl || "/admin");
+  });
+};
+
+module.exports.loginUser = (req, res, next) => {
+  if (process.env.ADMIN_OTP === "on" && req.user.isAdmin) return startAdminOtp(req, res, next);
   if (req.user.isVerified === false) {
     req.flash("success", "Welcome back. Please verify your email to unlock account actions.");
   } else {
@@ -187,7 +246,7 @@ module.exports.dashboard = async (req, res) => {
   }
 
   const myWishlist = await Listing.find({ _id: { $in: req.user.wishlist || [] } });
-  const profileComplete = ["fullName", "phone", "profession", "city", "state"]
+  const profileComplete = ["fullName"]
     .every((field) => typeof req.user[field] === "string" && req.user[field].trim());
   res.render("users/dashboard.ejs", { myPlaces, myReviews, myWishlist, profileComplete });
 };

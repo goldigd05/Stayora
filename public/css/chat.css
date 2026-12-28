@@ -1,0 +1,130 @@
+/* Floating help chat aur language button. Dark theme style.css ke variables use karta hai. */
+.stayora-lang-toggle {
+    min-width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid var(--stayora-border, #d8dedb);
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font-weight: 700;
+    font-size: 0.85rem;
+}
+
+.stayora-chat {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 1045;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.6rem;
+}
+
+.stayora-chat-button {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.75rem 1.1rem;
+    border: 0;
+    border-radius: 999px;
+    background: #0f766e;
+    color: #fff;
+    font-weight: 600;
+    box-shadow: 0 6px 20px rgb(0 0 0 / 25%);
+}
+
+.stayora-chat-panel {
+    display: flex;
+    flex-direction: column;
+    width: min(22rem, calc(100vw - 2rem));
+    height: min(30rem, calc(100vh - 11rem));
+    overflow: hidden;
+    border: 1px solid var(--stayora-border, #d8dedb);
+    border-radius: 1rem;
+    background: var(--stayora-surface, #fff);
+    color: var(--stayora-text, #1f2927);
+    box-shadow: 0 12px 40px rgb(0 0 0 / 25%);
+}
+
+.stayora-chat-panel[hidden] { display: none; }
+
+.stayora-chat-panel header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.7rem 1rem;
+    background: #0f766e;
+    color: #fff;
+}
+
+.stayora-chat-close {
+    border: 0;
+    background: transparent;
+    color: #fff;
+    font-size: 1.5rem;
+    line-height: 1;
+}
+
+.stayora-chat-messages {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    overflow-y: auto;
+    padding: 0.8rem;
+}
+
+.stayora-chat-messages p {
+    max-width: 85%;
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.8rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: 0.92rem;
+}
+
+.stayora-chat-messages .bot { align-self: flex-start; background: var(--stayora-hover, #eef2f0); }
+.stayora-chat-messages .user { align-self: flex-end; background: #0f766e; color: #fff; }
+
+.stayora-chat-panel form {
+    display: flex;
+    gap: 0.4rem;
+    padding: 0.5rem 0.8rem;
+}
+
+.stayora-chat-panel input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.5rem 0.7rem;
+    border: 1px solid var(--stayora-border, #d8dedb);
+    border-radius: 0.6rem;
+    background: transparent;
+    color: inherit;
+    font-size: 1rem;
+}
+
+.stayora-chat-panel form button {
+    padding: 0 0.9rem;
+    border: 0;
+    border-radius: 0.6rem;
+    background: #0f766e;
+    color: #fff;
+}
+
+.stayora-chat-panel small {
+    padding: 0 0.8rem 0.6rem;
+    opacity: 0.7;
+    font-size: 0.72rem;
+    color: red;
+}
+
+/* Mobile par neeche wali nav ke upar */
+@media (max-width: 639.98px) {
+    .stayora-chat { bottom: 5.25rem; }
+}
+
+@media print {
+    .stayora-chat { display: none; }
+}

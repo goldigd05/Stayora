@@ -12,6 +12,7 @@ const {
   validateProfile,
 } = require("../middleware.js");
 const userController = require("../controllers/user.js");
+const verifyCaptcha = require("../utils/turnstile.js");
 const { validatePasswordChange, validateAccountDeletion } = require("../middleware.js");
 const wishlistController = require("../controllers/wishlist.js");
 // Login/signup me sirf simple text allow karo (object ya bahut lamba input nahi)
@@ -76,6 +77,7 @@ router.post(
   "/signup",
   uploadProfile,
   validatePhotoSignature,
+  wrapAsync(verifyCaptcha),
   checkAuthInput,
   validateSignup,
   saveRedirectUrl,
@@ -90,6 +92,9 @@ router.post("/login",
   passport.authenticate("local", { failureFlash: true, failureRedirect: "/login" }),
   userController.loginUser
 )
+
+router.get("/login/otp", userController.renderOtpForm);
+router.post("/login/otp", wrapAsync(userController.verifyOtp));
 
 router.post("/logout", userController.logoutUser);
 

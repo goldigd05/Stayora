@@ -8,6 +8,7 @@ const mongoose = require("mongoose");
 const Schema = mongoose.Schema;
 // Plugin username/password authentication helpers add karta hai; fallback require package ke export format ke liye hai.
 const passportLocalMongoose = require("passport-local-mongoose").default || require("passport-local-mongoose");
+const { encrypt, decrypt } = require("../utils/fieldCrypto.js");
 const userSchema = new Schema({
     email: {
         // User ka email text; har user ke liye required aur database me unique hona chahiye.
@@ -16,11 +17,12 @@ const userSchema = new Schema({
         unique: true
     },
     fullName: { type: String, trim: true, maxlength: 100 },
-    phone: { type: String, trim: true, match: /^[6-9]\d{9}$/ },
+    // phone aur address encrypt hote hain; format ki jaanch schema.js (Joi) karta hai
+    phone: { type: String, trim: true, set: encrypt, get: decrypt },
     profession: { type: String, trim: true, maxlength: 80 },
     city: { type: String, trim: true, maxlength: 100 },
     state: { type: String, trim: true, maxlength: 100 },
-    addressLine: { type: String, trim: true, maxlength: 250 },
+    addressLine: { type: String, trim: true, set: encrypt, get: decrypt },
     profilePhoto: {
         url: { type: String },
         filename: { type: String },

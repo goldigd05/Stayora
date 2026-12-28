@@ -31,7 +31,7 @@ module.exports.dashboard = async (req, res) => {
   const search = typeof req.query.userSearch === "string" ? req.query.userSearch.trim() : "";
   const userFilter = search
     ? {
-        $or: ["fullName", "username", "email", "phone", "profession", "city"].map((field) => ({
+        $or: ["fullName", "username", "email", "profession", "city"].map((field) => ({
           [field]: new RegExp(search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"),
         })),
       }

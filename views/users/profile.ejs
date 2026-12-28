@@ -21,21 +21,21 @@
       <input class="form-control" id="currentPassword" name="currentPassword" type="password" maxlength="128" autocomplete="current-password">
     </div>
     <div class="mb-3">
-      <label class="form-label" for="phone">Phone (Indian mobile)</label>
-      <input class="form-control" id="phone" name="phone" type="tel" inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" value="<%= currentUser.phone || '' %>" required>
+      <label class="form-label" for="phone">Phone (Indian mobile, optional)</label>
+      <input class="form-control" id="phone" name="phone" type="tel" inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" value="<%= currentUser.phone || '' %>">
     </div>
     <div class="mb-3">
-      <label class="form-label" for="profession">Profession</label>
-      <input class="form-control" id="profession" name="profession" maxlength="80" value="<%= currentUser.profession || '' %>" required>
+      <label class="form-label" for="profession">Profession (optional)</label>
+      <input class="form-control" id="profession" name="profession" maxlength="80" value="<%= currentUser.profession || '' %>">
     </div>
     <div class="row">
       <div class="col-md-6 mb-3">
-        <label class="form-label" for="city">City</label>
-        <input class="form-control" id="city" name="city" maxlength="100" value="<%= currentUser.city || '' %>" required>
+        <label class="form-label" for="city">City (optional)</label>
+        <input class="form-control" id="city" name="city" maxlength="100" value="<%= currentUser.city || '' %>">
       </div>
       <div class="col-md-6 mb-3">
-        <label class="form-label" for="state">State</label>
-        <input class="form-control" id="state" name="state" maxlength="100" value="<%= currentUser.state || '' %>" required>
+        <label class="form-label" for="state">State (optional)</label>
+        <input class="form-control" id="state" name="state" maxlength="100" value="<%= currentUser.state || '' %>">
       </div>
     </div>
     <div class="mb-3">
@@ -49,4 +49,4 @@
     <button class="btn btn-dark">Save profile</button>
     <a class="btn btn-outline-secondary" href="/dashboard">Cancel</a>
   </form>
-</main>
+</main>x

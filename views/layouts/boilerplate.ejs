@@ -25,6 +25,7 @@ Pages layout() ke zariye ise select karte hain; navbar, flash, body content aur 
         integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css">
     <link rel="stylesheet" href="/css/rating.css">
+    <link rel="stylesheet" href="/css/chat.css">
 
 <link href="https://api.mapbox.com/mapbox-gl-js/v3.37.0/mapbox-gl.css" rel="stylesheet">
 <script nonce="<%= cspNonce %>" src="https://api.mapbox.com/mapbox-gl-js/v3.37.0/mapbox-gl.js"></script>
@@ -50,6 +51,11 @@ Pages layout() ke zariye ise select karte hain; navbar, flash, body content aur 
                 integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
                 crossorigin="anonymous"></script>
             <script nonce="<%= cspNonce %>" src="/js/script.js"></script>
+            <%# Help chat sirf tab dikhta hai jab GEMINI_API_KEY set ho %>
+            <% if (process.env.GEMINI_API_KEY) { %>
+                <script nonce="<%= cspNonce %>" src="/js/chat.js"></script>
+            <% } %>
+            <script nonce="<%= cspNonce %>" src="/js/i18n.js"></script>
 </body>
 
 </html>

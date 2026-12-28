@@ -70,6 +70,7 @@ app.use(helmet({
         "https://api.mapbox.com",
         "https://events.mapbox.com",
       ],
+      frameSrc: ["'self'", "https://challenges.cloudflare.com"],
       fontSrc: ["'self'", "data:", "https://cdnjs.cloudflare.com"],
       formAction: ["'self'"],
       frameAncestors: ["'self'"],
@@ -86,6 +87,7 @@ app.use(helmet({
         cspNonceSource,
         "https://cdn.jsdelivr.net",
         "https://api.mapbox.com",
+        "https://challenges.cloudflare.com",
       ],
       scriptSrcAttr: ["'none'"],
       styleSrc: [
@@ -242,6 +244,7 @@ app.use(["/login", "/signup"], authLimiter);
 app.use("/listings", writeLimiter);
 app.use("/admin", writeLimiter);
 app.use("/settings", writeLimiter);
+app.use("/chat", require("./routes/chat.js"));
 app.use("/planner", require("./routes/planner.js"));
 app.use("/listings", listingsRouter);
 app.use("/listings/:id/reviews", reviewsRouter);
